@@ -1,0 +1,42 @@
+import { createAdminClient } from "@/lib/supabase/server";
+import { resolveUserId } from "@/lib/auth";
+
+export const FREE_DEAL_LIMIT = 5;
+
+/**
+ * Returns "pro" when the user's account is unlocked, null otherwise.
+ * Callers can use isFree(planId) exactly as before.
+ */
+export async function getUserPlanId(): Promise<string | null> {
+  // Dev bypass: the dev account always gets full Pro access in development.
+  if (process.env.NODE_ENV === "development" && process.env.DEV_USER_ID) {
+    return "pro";
+  }
+
+  const userId = await resolveUserId();
+  if (!userId) return null;
+
+  const admin = await createAdminClient();
+  const { data } = await admin
+    .from("profiles")
+    .select("is_unlocked")
+    .eq("id", userId)
+    .single();
+
+  return data?.is_unlocked === true ? "pro" : null;
+}
+
+/** True when user has no active paid subscription. */
+export function isFree(planId: string | null): boolean {
+  return planId === null;
+}
+
+/** Returns true when the user's account is unlocked (paid). */
+export async function isUnlocked(): Promise<boolean> {
+  return (await getUserPlanId()) !== null;
+}
+
+/** @deprecated No longer used — team features are part of Pro. */
+export function isTeamPlan(_planId: string | null): boolean {
+  return false;
+}

@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import UpgradeGate from "@/components/ui/UpgradeGate";
+
+interface FollowUp {
+  id: string;
+  buyer_name: string;
+  stage: string;
+  last_stage_change: string;
+  developer: string | null;
+  project: string | null;
+}
+
+const STAGE_LABELS: Record<string, string> = {
+  new_lead:               "New Lead",
+  site_visit_scheduled:   "Site Visit Scheduled",
+  site_visit_done:        "Site Visit Done",
+  reservation_fee_paid:   "Reservation Paid",
+  cts_signed:             "CTS Signed",
+  loan_financing:         "Loan / Financing",
+  rfo:                    "RFO",
+  turned_over:            "Turned Over",
+};
+
+function daysStale(iso: string): number {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+}
+
+interface Props {
+  open: boolean;
+  followUps: FollowUp[];
+  onClose: () => void;
+  onSnooze: (id: string) => void;
+  isFree?: boolean;
+}
+
+export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isFree = false }: Props) {
+  const [snoozing, setSnoozing] = useState<string | null>(null);
+
+  // Lock body scroll while open
+  useEffect(() => {
+    if (open) document.body.style.overflow = "hidden";
+    else       document.body.style.overflow = "";
+    return ()  => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  // Close on Escape
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+
+  async function handleSnooze(id: string) {
+    setSnoozing(id);
+    try {
+      await fetch(`/api/followups/${id}/snooze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ days: 2 }),
+      });
+      onSnooze(id);
+    } catch { /* silent */ }
+    finally { setSnoozing(null); }
+  }
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-40">
+      {/* Backdrop */}
+      <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} />
+
+      {/* Sheet */}
+      <div className="modal-sheet absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl max-h-[80vh] flex flex-col">
+        {/* Drag handle */}
+        <div className="flex justify-center pt-3 pb-1 shrink-0">
+          <div className="w-10 h-1 bg-gray-300 rounded-full" />
+        </div>
+
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 shrink-0">
+          <div>
+            <h2 className="text-base font-bold text-gray-900">Follow-up Needed</h2>
+            <p className="text-xs text-gray-400 mt-0.5">
+              {followUps.length === 0
+                ? "All caught up! 🎉"
+                : `${followUps.length} deal${followUps.length === 1 ? "" : "s"} haven't moved in 3+ days`}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 transition-colors p-1.5"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* List */}
+        <div
+          className="overflow-y-auto flex-1 px-4 pt-3 space-y-2"
+          style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)" }}
+        >
+          {isFree ? (
+            <UpgradeGate
+              feature="Follow-up Reminders"
+              description="Get daily alerts for deals that haven't moved in 3+ days so you never miss a follow-up. Available on Solo plan."
+            />
+          ) : followUps.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-4xl mb-3">🎉</p>
+              <p className="text-sm text-gray-500 font-medium">You&apos;re all caught up!</p>
+              <p className="text-xs text-gray-400 mt-1">No deals need follow-up right now.</p>
+            </div>
+          ) : (
+            followUps.map((f) => {
+              const days = daysStale(f.last_stage_change);
+              const urgent = days >= 7;
+              return (
+                <div
+                  key={f.id}
+                  className={`bg-white rounded-2xl border p-4 flex items-start gap-3 ${
+                    urgent ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50"
+                  }`}
+                >
+                  {/* Urgency indicator */}
+                  <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${urgent ? "bg-red-400" : "bg-amber-400"}`} />
+
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
+                    <Link
+                      href={`/dashboard/deals/${f.id}`}
+                      onClick={onClose}
+                      className="text-sm font-semibold text-gray-900 hover:text-blue-600 transition-colors leading-tight block truncate"
+                    >
+                      {f.buyer_name}
+                    </Link>
+                    <p className="text-xs text-gray-500 mt-0.5 truncate">
+                      {[STAGE_LABELS[f.stage] ?? f.stage, f.project, f.developer]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    <p className={`text-xs font-semibold mt-1 ${urgent ? "text-red-600" : "text-amber-600"}`}>
+                      {days === 1 ? "1 day" : `${days} days`} without update
+                    </p>
+                  </div>
+
+                  {/* Snooze */}
+                  <button
+                    onClick={() => handleSnooze(f.id)}
+                    disabled={snoozing === f.id}
+                    className="shrink-0 text-xs font-medium text-gray-500 hover:text-gray-700 bg-white border border-gray-200 px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
+                  >
+                    {snoozing === f.id ? "…" : "Snooze 2d"}
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

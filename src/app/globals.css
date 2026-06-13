@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode — ThemeProvider sets/removes .dark on <html> */
+@variant dark (&:is(.dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -12,15 +15,134 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Custom easing tokens */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Dark mode tokens */
+.dark {
+  --background: #0f0f10;
+  --foreground: #f0f0f0;
+}
+
+/* Hide scrollbar for filter pill rows */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Modal slide-up — CSS transition so it can be interrupted mid-animation */
+.modal-sheet {
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 0.28s var(--ease-drawer), opacity 0.2s ease;
+
+  @starting-style {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+/* Desktop modal scale-in */
+.modal-dialog {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 0.2s var(--ease-out), opacity 0.15s ease;
+
+  @starting-style {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+/* Backdrop fade */
+.modal-backdrop {
+  opacity: 1;
+  transition: opacity 0.2s ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Dropdown / popover scale-in from origin */
+.dropdown-menu {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 0.15s var(--ease-out), opacity 0.12s ease;
+  transform-origin: var(--dropdown-origin, top right);
+
+  @starting-style {
+    transform: scale(0.93);
+    opacity: 0;
+  }
+}
+
+/* Toast / notification enter */
+.modal-backdrop-enter {
+  animation: toast-enter 0.2s var(--ease-out) both;
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Tab content fade-in */
+.tab-panel {
+  animation: tab-fade 0.12s ease-out both;
+}
+
+@keyframes tab-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Deal card hover lift — gated so touch devices never get sticky hover state */
+@media (hover: hover) and (pointer: fine) {
+  .deal-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+  }
+}
+
+/* Deal card stagger entry */
+.deal-card-enter {
+  animation: deal-enter 250ms var(--ease-out) both;
+}
+
+@keyframes deal-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* prefers-reduced-motion: collapse all motion to opacity-only */
+@media (prefers-reduced-motion: reduce) {
+  .modal-sheet,
+  .modal-dialog,
+  .dropdown-menu {
+    transition: opacity 0.15s ease !important;
+    transform: none !important;
+  }
+  .modal-backdrop {
+    transition: opacity 0.1s ease !important;
+  }
+  .tab-panel {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .modal-backdrop-enter {
+    animation: none !important;
+  }
+  .deal-card-enter {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
