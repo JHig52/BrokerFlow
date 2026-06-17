@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
 
   if (incrementError || count === 0) {
     // Another request won the race — rollback by deleting the redemption row
-    await admin.from("beta_redemptions").delete().eq("user_id", userId);
+    await admin.from("beta_redemptions").delete().eq("user_id", userId).eq("code_id", betaCode.id);
     return NextResponse.json({ error: "All beta slots are full" }, { status: 409 });
   }
 
