@@ -72,6 +72,22 @@ export default function VerifyForm() {
       return;
     }
 
+    // After successful OTP, attempt beta redemption if cookie is present
+    const betaCode = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("pending_beta_code="))
+      ?.split("=")[1];
+
+    if (betaCode) {
+      await fetch("/api/beta/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: betaCode }),
+      });
+      // Clear the cookie regardless of result — don't retry
+      document.cookie = "pending_beta_code=; Max-Age=0; path=/";
+    }
+
     router.push(next);
   }
 
