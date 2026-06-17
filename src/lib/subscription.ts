@@ -19,11 +19,22 @@ export async function getUserPlanId(): Promise<string | null> {
   const admin = await createAdminClient();
   const { data } = await admin
     .from("profiles")
-    .select("is_unlocked")
+    .select("is_unlocked, beta_expires_at")
     .eq("id", userId)
     .single();
 
-  return data?.is_unlocked === true ? "pro" : null;
+  if (!data?.is_unlocked) return null;
+
+  // Lazy expiry: if this is a beta user whose trial has ended, revoke access
+  if (data.beta_expires_at && new Date(data.beta_expires_at) < new Date()) {
+    await admin
+      .from("profiles")
+      .update({ is_unlocked: false })
+      .eq("id", userId);
+    return null;
+  }
+
+  return "pro";
 }
 
 /** True when user has no active paid subscription. */
