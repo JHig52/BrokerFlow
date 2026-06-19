@@ -48,4 +48,7 @@ export interface InventoryItem {
   total_floor_area: number | null;
   num_floors: number | null;
   usage: string | null;
+  // ownership + team visibility (migration 015)
+  user_id: string;
+  team_visible: boolean;
 }

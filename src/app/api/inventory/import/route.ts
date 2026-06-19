@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
       floor_level:  typeof r.floor_level === "string" ? r.floor_level.trim().slice(0, 100) || null : null,
       status:       typeof r.status === "string" && VALID_STATUSES.has(r.status) ? r.status : "available",
       last_updated: new Date().toISOString(),
+      user_id:      userId,
     };
 
     if (typeof r.price === "number" && isFinite(r.price) && r.price >= 0) {

@@ -382,7 +382,10 @@ export default function InventoryPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [unitFilter, setUnitFilter]     = useState<InventoryUnitType | "All">("All");
   const [statusFilter, setStatusFilter] = useState<InventoryStatus | "All">("All");
-  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [togglingId, setTogglingId]           = useState<string | null>(null);
+  const [togglingTeamId, setTogglingTeamId]   = useState<string | null>(null);
+  const [isInTeam, setIsInTeam]               = useState(false);
+  const [currentUserId, setCurrentUserId]     = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   // Debounce search input 300ms
@@ -390,6 +393,17 @@ export default function InventoryPage() {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(t);
   }, [search]);
+
+  // Fetch team membership + current user id on mount
+  useEffect(() => {
+    fetch("/api/team/members")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { isOwner: boolean; isMember: boolean; currentUserId?: string } | null) => {
+        if (d && (d.isOwner || d.isMember)) setIsInTeam(true);
+        if (d?.currentUserId) setCurrentUserId(d.currentUserId);
+      })
+      .catch(() => {});
+  }, []);
 
   function buildUrl(p: number) {
     const params = new URLSearchParams({ page: String(p) });
@@ -475,6 +489,28 @@ export default function InventoryPage() {
       setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, status: item.status } : i));
     } finally {
       setTogglingId(null);
+    }
+  }
+
+  // ── Team visible toggle ───────────────────────────────────────────────────
+  async function handleTeamVisibleToggle(item: InventoryItem) {
+    if (togglingTeamId) return;
+    const next = !item.team_visible;
+    setTogglingTeamId(item.id);
+    setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, team_visible: next } : i));
+    try {
+      const res = await fetch(`/api/inventory/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ developer: item.developer, project_name: item.project_name, team_visible: next }),
+      });
+      if (!res.ok) throw new Error();
+      const updated = await res.json();
+      setItems((prev) => prev.map((i) => i.id === item.id ? updated : i));
+    } catch {
+      setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, team_visible: item.team_visible } : i));
+    } finally {
+      setTogglingTeamId(null);
     }
   }
 
@@ -693,6 +729,20 @@ export default function InventoryPage() {
                             <span className="text-[10px] font-semibold text-amber-600 flex items-center gap-0.5">
                               ⚠ May be outdated
                             </span>
+                          )}
+
+                          {isInTeam && item.user_id === currentUserId && (
+                            <button
+                              onClick={() => handleTeamVisibleToggle(item)}
+                              disabled={togglingTeamId === item.id}
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
+                                item.team_visible
+                                  ? "bg-blue-50 border-blue-200 text-blue-700"
+                                  : "bg-gray-50 border-gray-200 text-gray-400"
+                              }`}
+                            >
+                              {item.team_visible ? "Team Visible" : "Private"}
+                            </button>
                           )}
 
                           <span className="text-[10px] text-gray-300 ml-auto">

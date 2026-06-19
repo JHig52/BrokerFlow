@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import BrokerInviteSection from "@/components/settings/BrokerInviteSection";
+import LeaveTeamButton from "@/components/settings/LeaveTeamButton";
 import ProfileForm from "@/components/settings/ProfileForm";
 import SignOutButton from "@/components/settings/SignOutButton";
 import UpgradeGate from "@/components/ui/UpgradeGate";
@@ -37,6 +38,25 @@ async function getBrokerLinkCount(userId: string): Promise<number> {
   return count ?? 0;
 }
 
+async function getTeamMembership(userId: string): Promise<{ isMember: boolean; ownerName: string | null }> {
+  const admin = await createAdminClient();
+  const { data } = await admin
+    .from("broker_agent_links")
+    .select("broker_user_id")
+    .eq("agent_user_id", userId)
+    .maybeSingle();
+
+  if (!data) return { isMember: false, ownerName: null };
+
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("full_name")
+    .eq("id", data.broker_user_id)
+    .maybeSingle();
+
+  return { isMember: true, ownerName: profile?.full_name ?? "Your team owner" };
+}
+
 export default async function SettingsPage() {
   let userId: string;
 
@@ -57,10 +77,11 @@ export default async function SettingsPage() {
     googleName = user.user_metadata?.full_name ?? user.user_metadata?.name;
   }
 
-  const [profile, brokerLinkCount, planId] = await Promise.all([
+  const [profile, brokerLinkCount, planId, teamMembership] = await Promise.all([
     getProfile(userId, googleName),
     getBrokerLinkCount(userId),
     getUserPlanId(),
+    getTeamMembership(userId),
   ]);
   const free = isFree(planId);
 
@@ -140,6 +161,23 @@ export default async function SettingsPage() {
             </Link>
           )}
         </div>
+
+        {/* Team membership (member view) */}
+        {teamMembership.isMember && (
+          <section className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="px-5 py-4">
+              <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400 mb-3">Team</p>
+              <p className="text-sm text-gray-700 mb-1">
+                You are a member of{" "}
+                <span className="font-semibold">{teamMembership.ownerName}&apos;s</span> team.
+              </p>
+              <p className="text-xs text-gray-400 mb-4 leading-relaxed">
+                Your deals and contacts remain private. Toggle &quot;Team Visible&quot; on inventory listings to share them with your team.
+              </p>
+              <LeaveTeamButton />
+            </div>
+          </section>
+        )}
 
         <SignOutButton />
 
