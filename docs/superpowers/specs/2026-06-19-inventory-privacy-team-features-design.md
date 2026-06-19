@@ -38,7 +38,7 @@ Replace existing RLS policy "all authenticated users can read inventory" with:
 - **Own inventory:** `user_id = auth.uid()` — full read/write
 - **Team-visible inventory:** agent can read rows where `team_visible = true` AND a `broker_agent_links` row exists connecting them to the owner (either as owner or member)
 
-Existing inventory rows with no `user_id` are effectively orphaned (hidden). No auto-assignment — agents re-add their listings.
+Migration clears all existing inventory rows (`DELETE FROM inventory`) so there is no orphaned data. Fresh start — agents re-enter their listings after the migration.
 
 ### API Changes
 
@@ -130,7 +130,7 @@ Both happen in a single API call to avoid partial state.
 
 ## Edge Cases
 
-- **Agent in multiple teams:** The schema allows it (`broker_agent_links` unique on the pair, not on `agent_user_id` alone). A member can belong to more than one team. Their `team_visible` inventory is visible to all Team Owners they are linked to. Leave/remove only affects the specific team relationship.
+- **Agent in multiple teams:** Not allowed. An agent can belong to exactly one team at a time. Joining a new team automatically removes them from their current one (delete existing `broker_agent_links` row where `agent_user_id = joiner`, flip their `team_visible` inventory to false, then insert the new link).
 - **Team Owner with no members:** Valid state. Team dashboard shows empty member list, invite link is still generatable.
 - **Token expiry:** Expired tokens are rejected at `/api/team/invite/[token]/join`. Owner must regenerate. Existing members are not affected.
 - **Owner tries to join their own team:** Blocked server-side — `broker_user_id` cannot equal `agent_user_id`.
