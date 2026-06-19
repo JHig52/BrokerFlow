@@ -209,7 +209,7 @@ export function pickInventoryFields(body: unknown): Result {
   }
 
   // Boolean fields
-  for (const key of ["balcony", "corner_lot"]) {
+  for (const key of ["balcony", "corner_lot", "team_visible"]) {
     if (!(key in b)) continue;
     const v = b[key];
     if (v === null) { out[key] = null; continue; }

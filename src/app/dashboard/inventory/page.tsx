@@ -675,6 +675,7 @@ export default function InventoryPage() {
               {filtered.map((item) => {
                 const st = STATUS_CONFIG[item.status];
                 const outdated = isOutdated(item.last_updated);
+                const isOwn = !currentUserId || item.user_id === currentUserId;
                 return (
                   <div
                     key={item.id}
@@ -713,17 +714,23 @@ export default function InventoryPage() {
                         )}
 
                         <div className="flex items-center gap-3 mt-2">
-                          {/* Tappable status badge */}
-                          <button
-                            onClick={() => handleStatusToggle(item)}
-                            disabled={togglingId === item.id}
-                            title="Tap to change status"
-                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition-opacity ${st.color} ${
-                              togglingId === item.id ? "opacity-50" : "hover:opacity-80 active:scale-95"
-                            }`}
-                          >
-                            {st.label}
-                          </button>
+                          {/* Status badge — tappable only for own items */}
+                          {isOwn ? (
+                            <button
+                              onClick={() => handleStatusToggle(item)}
+                              disabled={togglingId === item.id}
+                              title="Tap to change status"
+                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition-opacity ${st.color} ${
+                                togglingId === item.id ? "opacity-50" : "hover:opacity-80 active:scale-95"
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          ) : (
+                            <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${st.color}`}>
+                              {st.label}
+                            </span>
+                          )}
 
                           {outdated && (
                             <span className="text-[10px] font-semibold text-amber-600 flex items-center gap-0.5">
@@ -751,13 +758,15 @@ export default function InventoryPage() {
                         </div>
                       </div>
 
-                      {/* 3-dot menu */}
-                      <CardMenu
-                        item={item}
-                        onEdit={() => setEditItem(item)}
-                        onDelete={() => setDeleteItem(item)}
-                        onCreateDeal={() => setCreateDealItem(item)}
-                      />
+                      {/* 3-dot menu — own items only */}
+                      {isOwn && (
+                        <CardMenu
+                          item={item}
+                          onEdit={() => setEditItem(item)}
+                          onDelete={() => setDeleteItem(item)}
+                          onCreateDeal={() => setCreateDealItem(item)}
+                        />
+                      )}
                     </div>
                   </div>
                 );
