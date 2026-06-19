@@ -1,50 +1,19 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import FollowUpDrawer from "./FollowUpDrawer";
-
-interface FollowUp {
-  id: string;
-  buyer_name: string;
-  stage: string;
-  last_stage_change: string;
-  developer: string | null;
-  project: string | null;
-}
+import { useDashboardData } from "@/components/providers/DashboardDataProvider";
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const [followUps, setFollowUps]   = useState<FollowUp[]>([]);
+  const { followUps, isFree, loadingBell, removeFollowUp } = useDashboardData();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [loadingBell, setLoadingBell] = useState(true);
-  const [isFree, setIsFree]         = useState(false);
-
-  const fetchFollowUps = useCallback(async () => {
-    try {
-      const res = await fetch("/api/followups");
-      if (res.ok) setFollowUps(await res.json());
-    } catch { /* silent */ }
-    finally { setLoadingBell(false); }
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/user/plan")
-      .then((r) => r.json())
-      .then((d) => { if (d.isFree) setIsFree(true); else fetchFollowUps(); })
-      .catch(() => fetchFollowUps());
-    const interval = setInterval(() => { if (!isFree) fetchFollowUps(); }, 5 * 60 * 1000);
-    return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchFollowUps]);
-
-  function handleSnooze(id: string) {
-    setFollowUps((prev) => prev.filter((f) => f.id !== id));
-  }
 
   const count       = followUps.length;
   const onPipeline  = pathname.startsWith("/dashboard/pipeline") || pathname.startsWith("/dashboard/deals");
+  const onContacts  = pathname.startsWith("/dashboard/contacts");
   const onInventory = pathname.startsWith("/dashboard/inventory");
   const onSettings  = pathname.startsWith("/dashboard/settings") || pathname.startsWith("/dashboard/broker");
   const onAlerts    = drawerOpen;
@@ -55,7 +24,7 @@ export default function BottomNav() {
         open={drawerOpen}
         followUps={followUps}
         onClose={() => setDrawerOpen(false)}
-        onSnooze={handleSnooze}
+        onSnooze={removeFollowUp}
         isFree={isFree}
       />
 
@@ -81,6 +50,24 @@ export default function BottomNav() {
             </svg>
             <span className={`text-[10px] leading-none tracking-wide ${onPipeline ? "font-bold" : "font-medium"}`}>
               Pipeline
+            </span>
+          </Link>
+
+          {/* Contacts */}
+          <Link
+            href="/dashboard/contacts"
+            className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
+              onContacts ? "text-blue-600" : "text-gray-400 hover:text-gray-600"
+            }`}
+          >
+            {onContacts && (
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+            )}
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onContacts ? 2.5 : 1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+            </svg>
+            <span className={`text-[10px] leading-none tracking-wide ${onContacts ? "font-bold" : "font-medium"}`}>
+              Contacts
             </span>
           </Link>
 

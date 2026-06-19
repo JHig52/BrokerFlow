@@ -11,6 +11,10 @@ interface FollowUp {
   last_stage_change: string;
   developer: string | null;
   project: string | null;
+  // From interactions table (Phase 9B)
+  next_action?: string | null;
+  next_action_date?: string | null;
+  reason?: "next_action" | "stale";
 }
 
 const STAGE_LABELS: Record<string, string> = {
@@ -87,8 +91,15 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
             <h2 className="text-base font-bold text-gray-900">Follow-up Needed</h2>
             <p className="text-xs text-gray-400 mt-0.5">
               {followUps.length === 0
-                ? "All caught up! 🎉"
-                : `${followUps.length} deal${followUps.length === 1 ? "" : "s"} haven't moved in 3+ days`}
+                ? "All caught up!"
+                : (() => {
+                    const na = followUps.filter((f) => f.reason === "next_action").length;
+                    const stale = followUps.length - na;
+                    const parts = [];
+                    if (na > 0) parts.push(`${na} action${na !== 1 ? "s" : ""} due`);
+                    if (stale > 0) parts.push(`${stale} stale`);
+                    return parts.join(" · ");
+                  })()}
             </p>
           </div>
           <button
@@ -119,8 +130,20 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
             </div>
           ) : (
             followUps.map((f) => {
+              const isNextAction = f.reason === "next_action";
               const days = daysStale(f.last_stage_change);
-              const urgent = days >= 7;
+              const urgent = isNextAction || days >= 7;
+
+              // Format next_action_date as relative string
+              const nextDate = f.next_action_date ? new Date(f.next_action_date) : null;
+              const today = new Date(); today.setHours(0, 0, 0, 0);
+              const daysOverdue = nextDate ? Math.floor((today.getTime() - nextDate.getTime()) / 86400000) : 0;
+              const nextDateLabel = nextDate
+                ? daysOverdue === 0 ? "today"
+                : daysOverdue === 1 ? "yesterday"
+                : `${daysOverdue} days ago`
+                : null;
+
               return (
                 <div
                   key={f.id}
@@ -145,9 +168,15 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
-                    <p className={`text-xs font-semibold mt-1 ${urgent ? "text-red-600" : "text-amber-600"}`}>
-                      {days === 1 ? "1 day" : `${days} days`} without update
-                    </p>
+                    {isNextAction && f.next_action ? (
+                      <p className="text-xs font-semibold mt-1 text-red-600 truncate">
+                        {f.next_action} · due {nextDateLabel}
+                      </p>
+                    ) : (
+                      <p className={`text-xs font-semibold mt-1 ${urgent ? "text-red-600" : "text-amber-600"}`}>
+                        {days === 1 ? "1 day" : `${days} days`} without update
+                      </p>
+                    )}
                   </div>
 
                   {/* Snooze */}

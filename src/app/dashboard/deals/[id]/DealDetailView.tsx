@@ -3,12 +3,12 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { DealDetail, ActivityEntry } from "@/types/deal-detail";
+import type { DealDetail } from "@/types/deal-detail";
 import { STAGES, type StageId } from "@/types/deals";
 import ContactSection from "@/components/deals/ContactSection";
-import DocumentChecklist from "@/components/deals/DocumentChecklist";
+import DocumentTracker from "@/components/deals/DocumentTracker";
 import CommissionCalc from "@/components/deals/CommissionCalc";
-import ActivityLog from "@/components/deals/ActivityLog";
+import InteractionLog from "@/components/deals/InteractionLog";
 import BlurGate from "@/components/ui/BlurGate";
 import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
 
@@ -37,17 +37,14 @@ function StageCounter({ iso, stageLabel }: { iso: string; stageLabel: string }) 
 
 interface Props {
   deal: DealDetail;
-  initialActivity: ActivityEntry[];
+  initialActivity?: unknown[];
   isFree?: boolean;
 }
 
-export default function DealDetailView({ deal, initialActivity, isFree = false }: Props) {
+export default function DealDetailView({ deal, isFree = false }: Props) {
   const router = useRouter();
   const [tab, setTab]                     = useState<TabId>("overview");
-  const [activity, setActivity]           = useState<ActivityEntry[]>(initialActivity);
-  const [noteText, setNoteText]           = useState("");
-  const [noteLoading, setNoteLoading]     = useState(false);
-  const [noteError, setNoteError]         = useState("");
+  const contentRef = useRef<HTMLDivElement>(null);
   const [currentStage, setCurrentStage]   = useState<StageId>(deal.stage as StageId);
   const [stageChangedAt, setStageChangedAt] = useState(deal.lastStageChange);
   const [stageLoading, setStageLoading]   = useState(false);
@@ -86,12 +83,11 @@ export default function DealDetailView({ deal, initialActivity, isFree = false }
       setStageChangedAt(new Date().toISOString()); // reset days counter
       const prevLabel = STAGES.find((s) => s.id === prevStage)?.label ?? prevStage;
       const newLabel  = STAGES.find((s) => s.id === newStage)?.label  ?? newStage;
-      const entry = await fetch(`/api/deals/${deal.id}/activity`, {
+      await fetch(`/api/deals/${deal.id}/activity`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "stage_change", text: `Moved: ${prevLabel} → ${newLabel}` }),
-      }).then((r) => r.json());
-      setActivity((prev) => [{ id: entry.id, type: entry.type, text: entry.text, at: entry.created_at, by: "You" }, ...prev]);
+      });
     } catch {
       setCurrentStage(prevStage);
       setStageError("Couldn't update stage — try again");
@@ -108,48 +104,6 @@ export default function DealDetailView({ deal, initialActivity, isFree = false }
       body: JSON.stringify(fields),
     });
     if (!res.ok) throw new Error("Failed to update");
-  }
-
-  // ── Document checklist save ───────────────────────────────────────────────
-  async function handleDocChange(checkedDocs: string[], docLabel: string, checked: boolean) {
-    const res = await fetch(`/api/deals/${deal.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ checked_docs: checkedDocs }),
-    });
-    if (!res.ok) throw new Error("Failed to save documents");
-    try {
-      const entry = await fetch(`/api/deals/${deal.id}/activity`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "doc_received", text: checked ? `Received: ${docLabel}` : `Unmarked: ${docLabel}` }),
-      }).then((r) => r.json());
-      setActivity((prev) => [{ id: entry.id, type: entry.type, text: entry.text, at: entry.created_at, by: "You" }, ...prev]);
-    } catch {}
-  }
-
-  // ── Manual note ───────────────────────────────────────────────────────────
-  async function handleAddNote(e: React.FormEvent) {
-    e.preventDefault();
-    const text = noteText.trim();
-    if (!text) return;
-    setNoteError("");
-    setNoteLoading(true);
-    try {
-      const res = await fetch(`/api/deals/${deal.id}/activity`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "note", text }),
-      });
-      if (!res.ok) throw new Error("Failed to save note");
-      const entry = await res.json();
-      setActivity((prev) => [{ id: entry.id, type: entry.type, text: entry.text, at: entry.created_at, by: "You" }, ...prev]);
-      setNoteText("");
-    } catch {
-      setNoteError("Couldn't save note — try again");
-    } finally {
-      setNoteLoading(false);
-    }
   }
 
   // ── Duplicate deal ────────────────────────────────────────────────────────
@@ -233,8 +187,8 @@ export default function DealDetailView({ deal, initialActivity, isFree = false }
           {/* Tabs */}
           <div className="flex gap-1 overflow-x-auto -mx-1 px-1 no-scrollbar">
             {TABS.map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                className={`shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              <button key={t.id} onClick={() => { setTab(t.id); window.scrollTo({ top: 0, behavior: "instant" }); }}
+                className={`shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 transition-[color,border-color,transform] duration-150 active:scale-[0.95] ${
                   tab === t.id ? "border-blue-600 text-blue-600" : "border-transparent text-gray-500 hover:text-gray-700"
                 }`}>
                 {t.label}
@@ -302,10 +256,10 @@ export default function DealDetailView({ deal, initialActivity, isFree = false }
           <div key="documents" className="tab-panel">
             {isFree ? (
               <BlurGate banner="Stay on top of every requirement — unlock with Solo" onUnlock={() => setShowUpgradeModal(true)}>
-                <DocumentChecklist financingType={deal.financingType} initialChecked={deal.checkedDocs} dealId={deal.id} onSave={handleDocChange} />
+                <DocumentTracker dealId={deal.id} />
               </BlurGate>
             ) : (
-              <DocumentChecklist financingType={deal.financingType} initialChecked={deal.checkedDocs} dealId={deal.id} onSave={handleDocChange} />
+              <DocumentTracker dealId={deal.id} />
             )}
           </div>
         )}
@@ -313,64 +267,30 @@ export default function DealDetailView({ deal, initialActivity, isFree = false }
         {/* ── Commission ── */}
         {tab === "commission" && (
           <div key="commission" className="tab-panel">
-            {isFree ? (
-              <BlurGate banner="Know exactly what you're taking home — unlock with Solo" onUnlock={() => setShowUpgradeModal(true)}>
-                <CommissionCalc defaultUnitPrice={deal.unitPrice} />
-              </BlurGate>
-            ) : (
-              <CommissionCalc defaultUnitPrice={deal.unitPrice} />
-            )}
+            <CommissionCalc defaultUnitPrice={deal.unitPrice} developer={deal.developer} />
           </div>
         )}
 
         {/* ── Activity ── */}
         {tab === "activity" && (
           <div key="activity" className="tab-panel">
-          {isFree ? (
-            <BlurGate banner="Keep a clear record of every interaction — unlock with Solo" onUnlock={() => setShowUpgradeModal(true)}>
-              <div className="space-y-4">
-                <div className="bg-white rounded-2xl border border-gray-200 p-4">
-                  <div className="w-full h-16 bg-gray-50 rounded-lg" />
-                  <div className="flex justify-end mt-2 pt-2 border-t border-gray-100">
-                    <div className="h-7 w-20 bg-blue-100 rounded-lg" />
-                  </div>
-                </div>
-                <div className="space-y-3">
+            {isFree ? (
+              <BlurGate banner="Keep a clear record of every interaction — unlock with Solo" onUnlock={() => setShowUpgradeModal(true)}>
+                <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="flex gap-3">
-                      <div className="w-2 h-2 mt-1.5 rounded-full bg-gray-200 shrink-0" />
-                      <div className="flex-1 space-y-1">
-                        <div className="h-3 bg-gray-200 rounded w-3/4" />
+                      <div className="w-8 h-8 rounded-full bg-gray-100 shrink-0" />
+                      <div className="flex-1 space-y-1.5 pt-1">
+                        <div className="h-3 bg-gray-100 rounded w-3/4" />
                         <div className="h-2.5 bg-gray-100 rounded w-1/2" />
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            </BlurGate>
-          ) : (
-            <div className="space-y-4">
-              <form onSubmit={handleAddNote} className="bg-white rounded-2xl border border-gray-200 p-4">
-                <textarea
-                  placeholder="Add a note… (call outcome, next step, anything)"
-                  value={noteText}
-                  onChange={(e) => setNoteText(e.target.value)}
-                  onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleAddNote(e as unknown as React.FormEvent); }}
-                  rows={3}
-                  className="w-full text-sm text-gray-900 placeholder-gray-400 resize-none focus:outline-none leading-relaxed"
-                />
-                <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
-                  <span className="text-xs text-gray-300 hidden sm:block">⌘ + Enter to save</span>
-                  <button type="submit" disabled={noteLoading || !noteText.trim()}
-                    className="text-xs font-semibold bg-blue-600 text-white px-4 py-1.5 rounded-lg hover:bg-blue-700 active:scale-[0.96] disabled:opacity-40 disabled:cursor-not-allowed transition-colors ml-auto">
-                    {noteLoading ? "Saving…" : "Add Note"}
-                  </button>
-                </div>
-                {noteError && <p className="text-xs text-red-500 mt-2">{noteError}</p>}
-              </form>
-              <ActivityLog entries={activity} notes={deal.notes} />
-            </div>
-          )}
+              </BlurGate>
+            ) : (
+              <InteractionLog dealId={deal.id} />
+            )}
           </div>
         )}
       </div>

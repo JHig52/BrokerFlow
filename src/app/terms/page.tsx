@@ -24,7 +24,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3">1. Agreement to Terms</h2>
             <p className="leading-relaxed">
-              By creating an account or using BrokerFlow ("Service"), you agree to be bound
+              By creating an account or using BrokerFlow (&quot;Service&quot;), you agree to be bound
               by these Terms of Service. If you do not agree, do not use the Service.
             </p>
           </section>
@@ -56,7 +56,7 @@ export default function TermsPage() {
               <li><strong>Free tier</strong> — limited to 5 active deals. No credit card required.</li>
               <li><strong>Solo plan</strong> — paid monthly or annually via GCash or card through PayMongo. Unlocks unlimited deals, follow-up reminders, broker invite links, and commission export.</li>
               <li>Payments are non-refundable except where required by Philippine consumer protection laws.</li>
-              <li>We reserve the right to change pricing with 30 days' notice. Existing subscribers retain their price until the next renewal period.</li>
+              <li>We reserve the right to change pricing with 30 days&apos; notice. Existing subscribers retain their price until the next renewal period.</li>
               <li>Failed payments will result in a grace period of 7 days before access is downgraded to the free tier.</li>
             </ul>
           </section>
@@ -67,7 +67,7 @@ export default function TermsPage() {
             <ul className="list-disc pl-5 space-y-2 leading-relaxed">
               <li>Use the Service for any unlawful purpose or in violation of any Philippine law.</li>
               <li>Enter false, misleading, or fraudulent client data.</li>
-              <li>Attempt to access other users' data or accounts.</li>
+              <li>Attempt to access other users&apos; data or accounts.</li>
               <li>Reverse-engineer, scrape, or use automated tools against the Service.</li>
               <li>Resell, sublicense, or white-label the Service without written permission.</li>
             </ul>
@@ -107,7 +107,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3">9. Disclaimer of warranties</h2>
             <p className="leading-relaxed">
-              The Service is provided "as is" and "as available" without warranties of any kind,
+              The Service is provided &quot;as is&quot; and &quot;as available&quot; without warranties of any kind,
               express or implied. BrokerFlow is a productivity tool — it does not constitute
               legal, financial, or real estate advice. Commission calculations are estimates
               only; verify figures with your developer and broker.

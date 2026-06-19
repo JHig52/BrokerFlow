@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import BrokerInviteSection from "@/components/settings/BrokerInviteSection";
 import ProfileForm from "@/components/settings/ProfileForm";
 import SignOutButton from "@/components/settings/SignOutButton";
-import ThemeToggle from "@/components/settings/ThemeToggle";
 import UpgradeGate from "@/components/ui/UpgradeGate";
 import { getUserPlanId, isFree } from "@/lib/subscription";
 
@@ -142,6 +141,8 @@ export default async function SettingsPage() {
           )}
         </div>
 
+        <SignOutButton />
+
         {/* Broker Invite */}
         <section className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           <div className="px-5 pt-4 pb-1">
@@ -162,20 +163,7 @@ export default async function SettingsPage() {
           </div>
         </section>
 
-        {/* Appearance */}
-        <section className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-          <div className="px-5 pt-4 pb-1">
-            <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400">Appearance</p>
-            <p className="text-xs text-gray-500 mt-1.5">Light, dark, or follow your device.</p>
-          </div>
-          <div className="px-5 py-4">
-            <ThemeToggle />
-          </div>
-        </section>
-
-        <SignOutButton />
-
-        <p className="text-center text-xs text-gray-300 pb-2">BrokerFlow PH · v0.7.0</p>
+<p className="text-center text-xs text-gray-300 pb-2">BrokerFlow PH · v0.7.0</p>
       </div>
     </div>
   );

@@ -139,7 +139,7 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
             {suffix}
             <button
               onClick={() => { setDraft(value); setEditing(true); }}
-              className="opacity-0 group-hover/field:opacity-100 transition-opacity shrink-0 text-gray-300 hover:text-blue-500"
+              className="opacity-100 sm:opacity-0 group-hover/field:opacity-100 transition-opacity shrink-0 text-gray-300 hover:text-blue-500"
               title="Edit"
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

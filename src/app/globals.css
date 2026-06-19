@@ -113,6 +113,12 @@ body {
   }
 }
 
+/* Deal card press feedback on touch — only fires during active drag isn't happening */
+.deal-card:active:not(.is-dragging) {
+  transform: scale(0.985);
+  transition: transform 100ms ease-out;
+}
+
 /* Deal card stagger entry */
 .deal-card-enter {
   animation: deal-enter 250ms var(--ease-out) both;

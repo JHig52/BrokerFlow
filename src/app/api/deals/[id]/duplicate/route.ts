@@ -17,15 +17,16 @@ export async function POST(
   // Free-tier cap check (resilient to migration 008 columns not existing)
   const planId = await getUserPlanId();
   if (isFree(planId)) {
-    let countQuery = admin
+    const countQuery = admin
       .from("deals")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .neq("stage", "turned_over");
 
-    let { count, error: countErr } = await countQuery
+    const { count: rawCount, error: countErr } = await countQuery
       .is("deleted_at", null)
       .is("archived_at", null);
+    let count = rawCount;
 
     // Fallback: lifecycle columns don't exist yet
     if (countErr?.message?.includes("does not exist")) {

@@ -196,6 +196,151 @@ Store device tokens in the profiles table.
 
 ---
 
+---
+
+## Phase 9 — Client Intelligence & CRM Layer
+**Goal:** Graduate from pipeline tracker to a tool agents can't work without. Every weak point identified vs. the current market gets addressed here. The north star: the agent's entire relationship with a buyer lives in one place.
+
+### 9A — Contact Layer (Buyer Profiles)
+Right now every deal is an island. A buyer can appear in two deals with no connection.
+
+**Schema additions:**
+```sql
+create table contacts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users not null,
+  full_name text not null,
+  phone text,
+  alt_phone text,
+  email text,
+  occupation text,
+  address text,
+  notes text,
+  created_at timestamptz default now()
+);
+
+-- Link existing deals to contacts (nullable — legacy deals without a contact still work)
+alter table deals add column contact_id uuid references contacts(id);
+
+create index on contacts(user_id);
+create index on deals(contact_id);
+```
+
+**Tasks:**
+- [ ] Create `contacts` table and `contact_id` FK on `deals`
+- [ ] Build `/dashboard/contacts` — searchable list of all buyers, sorted by most-recently-active deal
+- [ ] Contact detail page `/dashboard/contacts/[id]` — shows all deals linked to this buyer across all developers, total commission earned from them, timeline of interactions
+- [ ] On "Add Deal" modal: type-ahead search existing contacts by name/phone; if found, auto-fill buyer fields and link `contact_id`; if not found, create contact on deal creation
+- [ ] Duplicate detection: when saving a buyer phone number already in contacts, show a warning banner "Possible duplicate — Pedro Ocampo has the same number"
+- [ ] Migrate existing `buyer_name / buyer_phone / buyer_email` etc. from deals into contacts on first load (lazy migration, not a data script)
+- [ ] RLS: contacts are private per `user_id`
+
+### 9B — Communication Log & Next Action
+The follow-up drawer shows *who* to call. This makes the app help agents *actually do it*.
+
+**Schema additions:**
+```sql
+create type interaction_type as enum ('call', 'message', 'site_visit', 'email', 'meeting', 'note');
+
+create table interactions (
+  id uuid primary key default gen_random_uuid(),
+  deal_id uuid references deals(id) on delete cascade not null,
+  user_id uuid references auth.users not null,
+  type interaction_type not null,
+  summary text,                  -- what happened / what was said
+  next_action text,              -- what the agent plans to do next
+  next_action_date date,         -- when
+  created_at timestamptz default now()
+);
+
+create index on interactions(deal_id);
+create index on interactions(next_action_date) where next_action_date is not null;
+```
+
+**Tasks:**
+- [ ] Replace the current free-text activity log with a structured interaction log in the Activity tab
+- [ ] Log entry form: type selector (Call / Message / Visit / Email / Meeting / Note) + summary textarea + optional "Next action" text + optional date picker
+- [ ] Each log entry renders as a timeline row: icon for type, summary, next action pill if set
+- [ ] Follow-ups drawer: pull from `next_action_date` (not just `last_stage_change`) — agents who set a next action date see it here first; stale deals are the fallback
+- [ ] Deal card on pipeline board: show next action badge if one is due today or overdue (small orange dot)
+- [ ] "Quick log" from the follow-ups drawer — tap a deal name → bottom sheet with just the log form (type + summary + next action), closes and refreshes without navigating away
+
+### 9C — Document Tracker Upgrade
+The current checklist tells agents *what* is needed. This tells them *what's still missing* and *whose fault it is*.
+
+**Schema additions:**
+```sql
+-- Replace the current checked_docs text[] with per-item status rows
+create type doc_status as enum ('not_requested', 'requested', 'received', 'rejected', 'expired');
+
+create table deal_documents (
+  id uuid primary key default gen_random_uuid(),
+  deal_id uuid references deals(id) on delete cascade not null,
+  doc_key text not null,         -- e.g. 'valid_id_1', 'tin', 'payslip_1'
+  label text not null,           -- human readable
+  status doc_status default 'not_requested',
+  received_at timestamptz,
+  expires_at date,               -- for IDs, medical certs etc.
+  notes text,
+  updated_at timestamptz default now(),
+  unique(deal_id, doc_key)
+);
+```
+
+**Tasks:**
+- [ ] Migrate Docs tab from `checked_docs text[]` to `deal_documents` rows (on first open of Docs tab, seed rows for the deal's financing type if none exist)
+- [ ] Each document row shows: label, status chip (Not Requested / Requested / Received / Rejected / Expired), tap to cycle status
+- [ ] "Requested" status: show a date — when was it asked for
+- [ ] "Expired" status: show expiry date with red indicator (common for IDs with 5-year validity)
+- [ ] Docs tab header shows progress: "4 of 7 received" — the number agents actually care about
+- [ ] Filter: "Missing only" toggle — hides received docs so agent sees only what's still pending
+- [ ] Keep backward compat: `checked_docs` column stays on `deals` but is no longer the source of truth once `deal_documents` rows exist
+
+### 9D — Commission Calculator Fixes
+Two specific gaps that make the current calculator produce wrong numbers for many agents.
+
+**Tasks:**
+- [ ] Add BIR creditable withholding tax (CWT) input — default 10% for brokers/agents, but some developers use 5%. This is deducted from gross commission before VAT calculation.
+  - New toggle: "Developer withholds CWT" — if on, show rate input (default 10%)
+  - Calculation order: `gross → minus co-broker → minus CWT → minus VAT (if applicable) = net`
+  - Export PDF: show CWT line separately so agent can file it for tax credits
+- [ ] Add a "Developer preset" system — agent can save developer name + default rate + CWT rate. Next time they calculate for that developer, one tap fills the rates. Store in `localStorage` (never synced — commission data stays private).
+- [ ] Show the effective tax rate as a summary line: "₱X total deductions (Y%)" so agents immediately understand their real net.
+
+### 9E — Inventory Import
+Manual entry means stale data. This makes the inventory tab actually useful.
+
+**Tasks:**
+- [ ] CSV import: button on `/dashboard/inventory` → file picker → parse CSV with headers `developer, project_name, unit_type, floor_level, price, status` → preview table → confirm import → upsert rows (match on `developer + project_name + unit_type + floor_level`, update price/status if exists)
+- [ ] Each imported batch tagged with `import_source text` and `imported_at timestamptz` — shown in the UI so agents know when data came from
+- [ ] "Stale" threshold: items not updated in 7 days show ⚠ badge (already exists) — add a "Mark all as verified today" button for when the agent has confirmed prices are current without re-importing
+- [ ] Share inventory item: tap a unit → share sheet pre-filled with "Unit available: [project] [unit_type] [floor] — ₱[price] — via BrokerFlow" — one tap to Viber/Messenger
+- [ ] External (no app code): Make.com workflow — receive email from developer → extract PDF attachment → parse with Google Document AI → POST to `/api/inventory/import` endpoint (create this endpoint to accept JSON array of units, same schema as CSV import)
+
+### 9F — Monetization Fix
+The current model gates features before agents see value. This flips it.
+
+**Tasks:**
+- [ ] Free tier: unlimited deals, unlimited pipeline, full commission calculator (including new CWT) — remove all feature gates on core workflow
+- [ ] Solo plan unlocks: contact layer (9A), interaction log (9B), document tracker upgrade (9C), inventory CSV import (9E), broker invite link
+- [ ] Per-deal charge (₱199) fires at `turned_over` — keep this, it's the right moment. BUT: show a "You've earned ~₱[commission] on this deal" message alongside the charge prompt so the fee feels proportionate, not punitive.
+- [ ] Add an annual plan option with 2 months free — monthly churn is too easy; annual commitment changes the retention math entirely.
+- [ ] Remove the current `/checkout?plan=solo_monthly` gate from the commission calculator — the calculator is a core trust-builder, not a premium feature.
+
+---
+
+## Phase 10 — Owned Communication (Stretch)
+**Goal:** The agent's relationship with the buyer lives entirely in BrokerFlow. This is the moat.
+
+This phase is explicitly post-beta. Do not start until Phase 9 is complete and agents are using the interaction log daily.
+
+- [ ] In-app Viber/SMS send via Semaphore API (PH SMS gateway) — agent taps "Message" on a deal and sends directly, auto-logged as an interaction
+- [ ] Message templates: pre-written follow-up scripts for each stage (e.g. "Hi [name], just checking in on your interest in [project]...") — agent edits and sends, template usage tracked so they can see what converts
+- [ ] Email delivery receipts: if buyer email is set, send a "Your documents have been received" automated email when all required docs hit "received" status
+- [ ] Deal health score: simple formula (days in stage + interaction recency + document completeness) shown as a color bar on deal cards — red means at risk, green means on track
+
+---
+
 ## How to Use This File
 Start every Claude Code session with:
 ```

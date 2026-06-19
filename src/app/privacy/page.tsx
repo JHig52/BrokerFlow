@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3">1. Who we are</h2>
             <p className="leading-relaxed">
-              BrokerFlow ("we", "our", "us") is a pipeline and operations tool built for independent
+              BrokerFlow (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) is a pipeline and operations tool built for independent
               Philippine real estate agents. This Privacy Policy explains what data we collect, how
               we use it, and your rights over it.
             </p>

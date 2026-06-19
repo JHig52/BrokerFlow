@@ -68,9 +68,10 @@ export async function POST(req: NextRequest) {
       .eq("user_id", userId)
       .neq("stage", "turned_over");
 
-    let { count, error: countErr } = await baseCountQuery
+    const { count: rawCount, error: countErr } = await baseCountQuery
       .is("deleted_at", null)
       .is("archived_at", null);
+    let count = rawCount;
 
     // Migration 008 not applied — fall back without lifecycle filters
     if (countErr?.message?.includes("does not exist")) {
@@ -105,12 +106,13 @@ export async function POST(req: NextRequest) {
 
   let { data, error } = await tryInsert(fields);
 
-  // Retry without migration-008 columns if they don't exist yet
+  // Retry without migration-008/013 columns if they don't exist yet
   if (error?.message?.includes("does not exist")) {
     const safeFields = { ...fields };
     delete (safeFields as Record<string, unknown>).property_type;
     delete (safeFields as Record<string, unknown>).deleted_at;
     delete (safeFields as Record<string, unknown>).archived_at;
+    delete (safeFields as Record<string, unknown>).contact_id;
     ({ data, error } = await tryInsert(safeFields));
   }
 

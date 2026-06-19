@@ -132,7 +132,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
         onTouchEnd={onTouchEnd}
         className={`deal-card bg-white rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group ${
           isDragging
-            ? "shadow-xl rotate-1 scale-105 border-blue-400"
+            ? "is-dragging shadow-xl rotate-1 scale-105 border-blue-400"
             : isStale
             ? "border-amber-200"
             : "border-gray-100"

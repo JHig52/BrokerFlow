@@ -2,14 +2,16 @@ import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import DealDetailView from "./DealDetailView";
-import type { DealDetail, ActivityEntry } from "@/types/deal-detail";
+import type { DealDetail } from "@/types/deal-detail";
 import { getUserPlanId, isFree } from "@/lib/subscription";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
-async function getDeal(id: string): Promise<{ deal: DealDetail; activity: ActivityEntry[] } | null> {
+const DEAL_COLUMNS = "id, stage, last_stage_change, updated_at, created_at, buyer_name, buyer_phone, buyer_alt_phone, buyer_email, buyer_address, buyer_occupation, developer, project, property_type, unit_type, unit_no, floor_level, unit_price, financing_type, reservation_fee, checked_docs, notes, tower_name, parking_included, lot_area_sqm, floor_area_sqm, bedrooms, bathrooms, storeys, price_per_sqm, lot_classification, corner_lot, tct_cct, block_no";
+
+async function getDeal(id: string): Promise<{ deal: DealDetail } | null> {
   let userId: string | null = null;
 
   if (process.env.NODE_ENV === "development" && process.env.DEV_USER_ID) {
@@ -23,10 +25,12 @@ async function getDeal(id: string): Promise<{ deal: DealDetail; activity: Activi
   if (!userId) return null;
 
   const admin = await createAdminClient();
-  const [dealRes, activityRes] = await Promise.all([
-    admin.from("deals").select("*").eq("id", id).eq("user_id", userId).single(),
-    admin.from("deal_activity").select("*").eq("deal_id", id).order("created_at", { ascending: false }),
-  ]);
+  const dealRes = await admin
+    .from("deals")
+    .select(DEAL_COLUMNS)
+    .eq("id", id)
+    .eq("user_id", userId)
+    .single();
 
   if (dealRes.error || !dealRes.data) return null;
 
@@ -75,15 +79,7 @@ async function getDeal(id: string): Promise<{ deal: DealDetail; activity: Activi
     blockNo:         row.block_no ?? undefined,
   };
 
-  const activity: ActivityEntry[] = (activityRes.data ?? []).map((a) => ({
-    id: a.id,
-    type: a.type,
-    text: a.text,
-    at: a.created_at,
-    by: a.by_name ?? "You",
-  }));
-
-  return { deal, activity };
+  return { deal };
 }
 
 export default async function DealDetailPage({ params }: Props) {
@@ -93,7 +89,6 @@ export default async function DealDetailPage({ params }: Props) {
   return (
     <DealDetailView
       deal={result.deal}
-      initialActivity={result.activity}
       isFree={isFree(planId)}
     />
   );

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import BottomNav from "@/components/layout/BottomNav";
 import SideNav from "@/components/layout/SideNav";
 import FAB from "@/components/layout/FAB";
+import DashboardDataProvider from "@/components/providers/DashboardDataProvider";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const isDev = process.env.NODE_ENV === "development" && !!process.env.DEV_USER_ID;
@@ -18,16 +19,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <div className="min-h-screen lg:flex">
-      {/* Desktop sidebar — hidden on mobile, fixed on lg+ */}
-      <SideNav />
+    <DashboardDataProvider>
+      <div className="min-h-screen lg:flex">
+        {/* Desktop sidebar — hidden on mobile, fixed on lg+ */}
+        <SideNav />
 
-      {/* Content area — shifts right on desktop to clear the sidebar */}
-      <div className="flex-1 min-w-0 pb-16 lg:pb-0 lg:pl-56">
-        {children}
-        <FAB />
-        <BottomNav />
+        {/* Content area — shifts right on desktop to clear the sidebar */}
+        <div className="flex-1 min-w-0 pb-16 lg:pb-0 lg:pl-56">
+          {children}
+          <FAB />
+          <BottomNav />
+        </div>
       </div>
-    </div>
+    </DashboardDataProvider>
   );
 }

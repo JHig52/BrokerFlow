@@ -149,6 +149,13 @@ export function pickDealFields(
     out.checked_docs = b.checked_docs;
   }
 
+  if ("contact_id" in b) {
+    if (b.contact_id === null) { out.contact_id = null; }
+    else if (typeof b.contact_id === "string" && /^[0-9a-f-]{36}$/.test(b.contact_id))
+      out.contact_id = b.contact_id;
+    else return { fields: {}, error: "contact_id must be a valid UUID" };
+  }
+
   if (opts.requireBuyerName) {
     if (typeof out.buyer_name !== "string" || out.buyer_name.length === 0)
       return { fields: {}, error: "buyer_name is required" };

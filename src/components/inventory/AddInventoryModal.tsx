@@ -155,6 +155,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
       propertyType === "commercial_lot"  ? form.lot_area_sqm  : "";
     const area = parseFloat(areaStr);
     if (!isNaN(ppsm) && !isNaN(area) && ppsm > 0 && area > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setForm((f) => ({ ...f, price: (ppsm * area).toFixed(0) }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -163,6 +164,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
   // ── Reset for_lease status when switching to a type that doesn't support it
   useEffect(() => {
     if (!LEASE_TYPES.includes(propertyType) && form.status === "for_lease") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setForm((f) => ({ ...f, status: "available" }));
     }
   }, [propertyType, form.status]);

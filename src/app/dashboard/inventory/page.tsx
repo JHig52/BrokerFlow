@@ -401,9 +401,11 @@ export default function InventoryPage() {
 
   // Reset + fetch page 0 when filters change
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setLoading(true);
     setError("");
     setPage(0);
+    /* eslint-enable react-hooks/set-state-in-effect */
     fetch(buildUrl(0))
       .then((r) => { if (!r.ok) throw new Error(`Server error ${r.status}`); return r.json(); })
       .then(({ data, total: t, hasMore: more }: { data: InventoryItem[]; total: number; hasMore: boolean }) => {

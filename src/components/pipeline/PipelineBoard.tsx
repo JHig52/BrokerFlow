@@ -152,6 +152,7 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
 
   // ── Summary strip metrics ─────────────────────────────────────────────────
   const summaryMetrics = useMemo(() => {
+    // eslint-disable-next-line react-hooks/purity
     const now = Date.now();
     const startOfMonth = new Date(); startOfMonth.setDate(1); startOfMonth.setHours(0,0,0,0);
     const totalValue = deals.reduce((s, d) => s + (d.unitPrice ?? 0), 0);

@@ -1,7 +1,16 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type { Deal, StageId, PropertyType } from "@/types/deals";
+
+interface ContactSuggestion {
+  id: string;
+  full_name: string;
+  phone?: string;
+  email?: string;
+  occupation?: string;
+  deals?: { id: string; stage: string; developer?: string; project?: string }[];
+}
 
 interface Props {
   onClose: () => void;
@@ -46,10 +55,29 @@ function Field({ label, required, children }: { label: string; required?: boolea
 
 const INPUT = "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 
+const STAGE_LABELS: Record<string, string> = {
+  new_lead: "Lead", site_visit_scheduled: "Site Visit", site_visit_done: "Visit Done",
+  reservation_fee_paid: "Reserved", cts_signed: "CTS", loan_financing: "Financing",
+  rfo: "RFO", turned_over: "Closed",
+};
+
+function initials(name: string) {
+  return name.split(" ").slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
+}
+
 export default function AddDealModal({ onClose, onDealAdded }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const firstInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const suggestionRef = useRef<HTMLDivElement>(null);
+
+  // Contact search state
+  const [linkedContact, setLinkedContact] = useState<ContactSuggestion | null>(null);
+  const [suggestions, setSuggestions] = useState<ContactSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [dupWarning, setDupWarning] = useState<string | null>(null);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [propertyType, setPropertyType] = useState<PropertyType>("condo");
 
@@ -80,12 +108,90 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     block_no:       "",
   });
 
+  // Search contacts by name (debounced)
+  const searchByName = useCallback(async (q: string) => {
+    if (linkedContact || q.length < 2) { setSuggestions([]); setShowSuggestions(false); return; }
+    try {
+      const res = await fetch(`/api/contacts?q=${encodeURIComponent(q)}`);
+      if (res.ok) {
+        const data: ContactSuggestion[] = await res.json();
+        setSuggestions(data.slice(0, 5));
+        setShowSuggestions(data.length > 0);
+      }
+    } catch { /* silent */ }
+  }, [linkedContact]);
+
+  // Check phone for duplicate contact
+  const checkPhoneDup = useCallback(async (phone: string) => {
+    if (linkedContact || phone.length < 10) { setDupWarning(null); return; }
+    const normalized = phone.replace(/\D/g, "").replace(/^0/, "63").replace(/^(?!63)/, "63");
+    try {
+      const res = await fetch(`/api/contacts?q=${encodeURIComponent(normalized)}`);
+      if (res.ok) {
+        const data: ContactSuggestion[] = await res.json();
+        const match = data.find((c) => c.phone?.replace(/\D/g, "").replace(/^0/, "63").replace(/^(?!63)/, "63") === normalized);
+        if (match) {
+          setDupWarning(`Possible duplicate — ${match.full_name} already has this number`);
+          setSuggestions([match]);
+          setShowSuggestions(true);
+        } else {
+          setDupWarning(null);
+        }
+      }
+    } catch { /* silent */ }
+  }, [linkedContact]);
+
+  function handleNameChange(val: string) {
+    set("buyer_name", val);
+    setLinkedContact(null);
+    setDupWarning(null);
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => searchByName(val), 280);
+  }
+
+  function handlePhoneChange(val: string) {
+    set("buyer_phone", val.replace(/\D/g, "").slice(0, 11));
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => checkPhoneDup(val), 500);
+  }
+
+  function selectContact(c: ContactSuggestion) {
+    setLinkedContact(c);
+    set("buyer_name", c.full_name);
+    if (c.phone) set("buyer_phone", c.phone.replace(/^\+63/, "").replace(/^63/, ""));
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setDupWarning(null);
+  }
+
+  function unlinkContact() {
+    setLinkedContact(null);
+    setDupWarning(null);
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setTimeout(() => nameInputRef.current?.focus(), 50);
+  }
+
+  // Close suggestions on outside click
+  useEffect(() => {
+    if (!showSuggestions) return;
+    function handler(e: MouseEvent) {
+      if (suggestionRef.current && !suggestionRef.current.contains(e.target as Node) &&
+          nameInputRef.current && !nameInputRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [showSuggestions]);
+
   // Auto-compute unit price from lot area × price per sqm
   useEffect(() => {
     if (propertyType !== "lot_only") return;
     const area = parseFloat(form.lot_area_sqm);
     const ppsm = parseFloat(form.price_per_sqm.replace(/,/g, ""));
     if (!isNaN(area) && !isNaN(ppsm) && area > 0 && ppsm > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setForm((p) => ({ ...p, unit_price: (area * ppsm).toFixed(0) }));
     }
   }, [form.lot_area_sqm, form.price_per_sqm, propertyType]);
@@ -121,6 +227,8 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
       financing_type: form.financing_type,
       stage:          "new_lead",
     };
+
+    if (linkedContact) payload.contact_id = linkedContact.id;
 
     if (form.buyer_phone.trim()) {
       const raw = form.buyer_phone.replace(/\D/g, "");
@@ -195,7 +303,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="modal-sheet sm:modal-dialog relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden">
+      <div className="modal-sheet sm:modal-dialog relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden flex flex-col sm:max-h-[90vh]">
         <div className="flex justify-center pt-3 pb-0 sm:hidden">
           <div className="w-10 h-1 rounded-full bg-gray-200" />
         </div>
@@ -231,11 +339,72 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
             </div>
           </div>
 
-          {/* Client Name */}
+          {/* Client Name with contact type-ahead */}
           <Field label="Client Name" required>
-            <input ref={firstInputRef} type="text" placeholder="e.g. Maria Santos"
-              value={form.buyer_name} onChange={(e) => set("buyer_name", e.target.value)}
-              className={INPUT} required />
+            <div className="relative">
+              {linkedContact ? (
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-blue-300 bg-blue-50">
+                  <div className="w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center shrink-0">
+                    <span className="text-[9px] font-bold text-blue-700">{initials(linkedContact.full_name)}</span>
+                  </div>
+                  <span className="flex-1 text-sm font-semibold text-blue-800 truncate">{linkedContact.full_name}</span>
+                  <span className="text-[10px] text-blue-500 shrink-0">linked</span>
+                  <button type="button" onClick={unlinkContact}
+                    className="ml-1 text-blue-400 hover:text-blue-600 transition-colors" aria-label="Unlink contact">
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              ) : (
+                <input
+                  ref={(el) => { (firstInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; (nameInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; }}
+                  type="text" placeholder="e.g. Maria Santos"
+                  value={form.buyer_name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
+                  className={INPUT} required autoComplete="off" />
+              )}
+
+              {/* Suggestions dropdown */}
+              {showSuggestions && suggestions.length > 0 && (
+                <div ref={suggestionRef}
+                  className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-gray-200 shadow-lg z-50 overflow-hidden">
+                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide px-3 pt-2.5 pb-1">Existing contacts</p>
+                  {suggestions.map((c) => {
+                    const latestDeal = c.deals?.[0];
+                    return (
+                      <button key={c.id} type="button"
+                        onMouseDown={(e) => { e.preventDefault(); selectContact(c); }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-blue-50 transition-colors text-left">
+                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                          <span className="text-xs font-bold text-blue-600">{initials(c.full_name)}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-gray-900 truncate">{c.full_name}</p>
+                          <p className="text-xs text-gray-400 truncate">{c.phone ?? c.email ?? "No contact info"}</p>
+                        </div>
+                        {latestDeal && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 shrink-0">
+                            {STAGE_LABELS[latestDeal.stage] ?? latestDeal.stage}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Duplicate warning */}
+            {dupWarning && !linkedContact && (
+              <p className="mt-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 flex items-start gap-1.5">
+                <svg className="w-3.5 h-3.5 shrink-0 mt-px" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                {dupWarning}
+              </p>
+            )}
           </Field>
 
           {/* Mobile */}
@@ -244,8 +413,9 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
               <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm select-none">🇵🇭 +63</span>
               <input type="tel" inputMode="numeric" placeholder="9XX XXX XXXX"
                 value={form.buyer_phone}
-                onChange={(e) => set("buyer_phone", e.target.value.replace(/\D/g, "").slice(0, 11))}
-                className="flex-1 rounded-r-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                onChange={(e) => handlePhoneChange(e.target.value)}
+                readOnly={!!linkedContact}
+                className={`flex-1 rounded-r-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${linkedContact ? "bg-gray-50 text-gray-500" : ""}`} />
             </div>
           </Field>
 
