@@ -38,9 +38,9 @@ export default function DocumentTracker({ dealId }: Props) {
   useEffect(() => {
     if (hasFetched.current) return;
     fetch(`/api/deals/${dealId}/documents`)
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error("api"); return r.json(); })
       .then((data) => { setDocs(Array.isArray(data) ? data : []); setLoading(false); hasFetched.current = true; })
-      .catch(() => { setError("Failed to load documents"); setLoading(false); });
+      .catch(() => { setError("Failed to load documents"); setLoading(false); hasFetched.current = true; });
   }, [dealId]);
 
   async function cycleStatus(doc: DealDocument) {

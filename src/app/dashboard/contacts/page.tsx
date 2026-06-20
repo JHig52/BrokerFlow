@@ -46,13 +46,17 @@ type ContactWithDeals = Contact & {
 export default function ContactsPage() {
   const [contacts, setContacts] = useState<ContactWithDeals[]>([]);
   const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState(false);
   const [query, setQuery]       = useState("");
   const debouncedQuery          = useDebounce(query, 250);
 
   const fetchContacts = useCallback(async (q: string) => {
     const url = q ? `/api/contacts?q=${encodeURIComponent(q)}` : "/api/contacts";
-    const res = await fetch(url);
-    if (res.ok) setContacts(await res.json());
+    try {
+      const res = await fetch(url);
+      if (res.ok) { setContacts(await res.json()); setError(false); }
+      else setError(true);
+    } catch { setError(true); }
     setLoading(false);
   }, []);
 
@@ -88,6 +92,10 @@ export default function ContactsPage() {
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="bg-white rounded-2xl border border-gray-100 p-4 h-20 animate-pulse" />
             ))}
+          </div>
+        ) : error ? (
+          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
+            <p className="text-sm text-red-500">Failed to load contacts. Please refresh.</p>
           </div>
         ) : contacts.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
