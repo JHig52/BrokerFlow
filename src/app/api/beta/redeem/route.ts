@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
+import { logAuditEvent } from "@/lib/audit";
 
 export async function POST(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`beta-redeem:${ip}:${userId}`, LIMITS.bruteForce);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const body = await req.json().catch(() => ({})) as { code?: string };
   const code = (body.code ?? "").trim().toLowerCase();
@@ -56,8 +63,7 @@ export async function POST(req: NextRequest) {
     .insert({ code_id: betaCode.id, user_id: userId, expires_at: expiresAt.toISOString() });
 
   if (redemptionError) {
-    console.error("beta redeem: failed to insert redemption row", redemptionError);
-    return NextResponse.json({ error: "Redemption failed" }, { status: 500 });
+    return serverError(redemptionError, "beta/redeem:insert");
   }
 
   // Atomically increment redeemed_count only if it hasn't changed (optimistic lock)
@@ -81,9 +87,15 @@ export async function POST(req: NextRequest) {
     .eq("id", userId);
 
   if (profileError) {
-    console.error("beta redeem: failed to update profile", profileError);
-    return NextResponse.json({ error: "Profile update failed" }, { status: 500 });
+    return serverError(profileError, "beta/redeem:profile");
   }
+
+  void logAuditEvent(admin, {
+    userId,
+    eventType: "beta_redeemed",
+    payload: { code, expires_at: expiresAt.toISOString() },
+    ip,
+  });
 
   return NextResponse.json({ ok: true });
 }

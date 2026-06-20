@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 
 type Params = { params: Promise<{ token: string }> };
 
 // POST /api/team/invite/[token]/join — join a team via invite token
-export async function POST(_req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, { params }: Params) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`team-join:${ip}:${userId}`, { max: 20, windowMs: 10 * 60_000 });
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const { token } = await params;
   const admin = await createAdminClient();
@@ -51,7 +57,7 @@ export async function POST(_req: NextRequest, { params }: Params) {
 
   if (error) {
     if (error.code === "23505") return NextResponse.json({ ok: true });
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverError(error, "team/invite/[token]/join");
   }
 
   return NextResponse.json({ ok: true });

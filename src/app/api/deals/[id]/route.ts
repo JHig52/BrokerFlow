@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { pickDealFields } from "@/lib/validate";
@@ -58,7 +59,7 @@ export async function PATCH(
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]");
 
   return NextResponse.json(data);
 }
@@ -88,10 +89,10 @@ export async function DELETE(
       .delete()
       .eq("id", id)
       .eq("user_id", userId);
-    if (delError) return NextResponse.json({ error: delError.message }, { status: 500 });
+    if (delError) return serverError(delError, "deals/[id]");
     return NextResponse.json({ ok: true });
   }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]");
   return NextResponse.json({ ok: true });
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 
@@ -26,7 +27,7 @@ export async function POST(
     .eq("id", id)
     .eq("user_id", userId);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "followups/[id]/snooze");
 
   return NextResponse.json({ snoozed_until: snoozedUntil });
 }

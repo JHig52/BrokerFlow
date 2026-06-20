@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { staleCutoffISO } from "@/lib/constants";
@@ -88,7 +89,7 @@ export async function GET() {
     ({ data: staleDeals, error } = await buildStaleQuery());
   }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "followups");
 
   // Filter out deals already in overdueDeals or that have a future next_action
   const staleOnly = (staleDeals ?? [])

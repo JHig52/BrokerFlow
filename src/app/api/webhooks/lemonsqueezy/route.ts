@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/server";
+import { logAuditEvent } from "@/lib/audit";
 
 const SECRET = process.env.LEMONSQUEEZY_WEBHOOK_SECRET ?? "";
+
+if (!SECRET) {
+  console.error("[SECURITY] LEMONSQUEEZY_WEBHOOK_SECRET is not set — all webhook events will be rejected silently");
+}
 
 function verifySignature(payload: string, sig: string): boolean {
   if (!SECRET) return false;
@@ -50,11 +55,21 @@ export async function POST(req: NextRequest) {
       subscription_id:     payload.data.id,
       payment_verified:    true,
     }).eq("id", userId);
+    void logAuditEvent(admin, {
+      userId,
+      eventType: "subscription_updated",
+      payload: { event: eventName, subscription_id: payload.data.id },
+    });
   } else if (eventName === "subscription_payment_failed" || eventName === "subscription_cancelled") {
     await admin.from("profiles").update({
       is_unlocked:         false,
       subscription_status: "inactive",
     }).eq("id", userId);
+    void logAuditEvent(admin, {
+      userId,
+      eventType: "unlock_revoked",
+      payload: { event: eventName, subscription_id: payload.data.id },
+    });
   }
 
   return NextResponse.json({ ok: true });

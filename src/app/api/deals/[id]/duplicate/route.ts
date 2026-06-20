@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { getUserPlanId, isFree, FREE_DEAL_LIMIT } from "@/lib/subscription";
@@ -67,6 +68,6 @@ export async function POST(
     .select()
     .single();
 
-  if (insertErr) return NextResponse.json({ error: insertErr.message }, { status: 500 });
+  if (insertErr) return serverError(insertErr, "deals/[id]/duplicate");
   return NextResponse.json(newDeal, { status: 201 });
 }

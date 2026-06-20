@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 
 interface ImportRow {
   developer: string;
@@ -17,6 +19,9 @@ const VALID_STATUSES = new Set(["available", "reserved", "sold", "for_lease"]);
 export async function POST(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`inventory-import:${userId}`, { max: 10, windowMs: 60 * 60_000 });
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const body = await req.json().catch(() => null);
   if (!Array.isArray(body) || body.length === 0) {
@@ -70,7 +75,7 @@ export async function POST(req: NextRequest) {
   if (error) {
     // Fallback: insert without onConflict if the unique constraint doesn't exist
     const { data: inserted, error: insertErr } = await admin.from("inventory").insert(rows).select("id");
-    if (insertErr) return NextResponse.json({ error: insertErr.message }, { status: 500 });
+    if (insertErr) return serverError(insertErr, "inventory/import");
     return NextResponse.json({ imported: inserted?.length ?? 0 });
   }
 

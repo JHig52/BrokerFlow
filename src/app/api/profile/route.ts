@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 
@@ -49,6 +50,6 @@ export async function PATCH(req: NextRequest) {
     .from("profiles")
     .upsert({ id: userId, ...update }, { onConflict: "id" });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "profile");
   return NextResponse.json({ ok: true });
 }

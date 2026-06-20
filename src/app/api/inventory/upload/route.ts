@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
         { status: 503 }
       );
     }
-    return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    return serverError(uploadError, "inventory/upload");
   }
 
   const { data: { publicUrl } } = admin.storage.from(BUCKET).getPublicUrl(path);
@@ -82,6 +83,6 @@ export async function DELETE(req: NextRequest) {
 
   const admin = await createAdminClient();
   const { error } = await admin.storage.from(BUCKET).remove([path]);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "inventory/upload");
   return NextResponse.json({ ok: true });
 }

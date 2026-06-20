@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { DOC_ITEMS, type FinancingType } from "@/types/deal-detail";
@@ -57,7 +58,7 @@ export async function GET(
     .upsert(rows, { onConflict: "deal_id,doc_key" })
     .select();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]/documents");
   return NextResponse.json(seeded ?? rows);
 }
 
@@ -107,6 +108,6 @@ export async function PATCH(
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]/documents");
   return NextResponse.json(data);
 }

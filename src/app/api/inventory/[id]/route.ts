@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { pickInventoryFields } from "@/lib/validate";
@@ -38,7 +39,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   if (!data && !error) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "inventory/[id]");
   return NextResponse.json(data);
 }
 
@@ -55,6 +56,6 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     .eq("id", id)
     .eq("user_id", userId);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "inventory/[id]");
   return new NextResponse(null, { status: 204 });
 }

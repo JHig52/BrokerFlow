@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { pickInventoryFields, sanitizeSearchTerm } from "@/lib/validate";
@@ -89,7 +90,7 @@ export async function GET(req: NextRequest) {
     ));
   }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "inventory");
 
   return NextResponse.json({
     data:     data ?? [],
@@ -136,6 +137,6 @@ export async function POST(req: NextRequest) {
     ({ data, error } = await tryInsert(safeFields));
   }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "inventory");
   return NextResponse.json(data, { status: 201 });
 }

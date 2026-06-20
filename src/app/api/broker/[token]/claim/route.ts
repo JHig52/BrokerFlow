@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 
@@ -52,7 +53,7 @@ export async function POST(
     );
 
   if (linkErr) {
-    return NextResponse.json({ error: linkErr.message }, { status: 500 });
+    return serverError(linkErr, "broker/[token]/claim");
   }
 
   return NextResponse.json({ ok: true, agent_user_id: invite.agent_user_id });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 
@@ -25,7 +26,7 @@ export async function GET(
     .eq("deal_id", dealId)
     .order("created_at", { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]/interactions");
   return NextResponse.json(data ?? []);
 }
 
@@ -70,7 +71,7 @@ export async function POST(
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]/interactions");
   return NextResponse.json(data, { status: 201 });
 }
 
@@ -94,6 +95,6 @@ export async function DELETE(
     .eq("deal_id", dealId)
     .eq("user_id", userId);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals/[id]/interactions");
   return NextResponse.json({ ok: true });
 }

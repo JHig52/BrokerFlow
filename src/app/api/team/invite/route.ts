@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 
@@ -41,7 +42,7 @@ export async function POST() {
     .single();
 
   if (error || !data) {
-    return NextResponse.json({ error: error?.message ?? "Failed to create invite" }, { status: 500 });
+    return serverError(error ?? new Error("Failed to create invite"), "team/invite");
   }
 
   return NextResponse.json({ ...data, link: `${baseUrl()}/team/join/${data.token}` });

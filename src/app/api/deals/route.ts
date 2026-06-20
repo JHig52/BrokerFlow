@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { getUserPlanId, isFree, FREE_DEAL_LIMIT } from "@/lib/subscription";
@@ -44,12 +45,12 @@ export async function GET(req: NextRequest) {
       .eq("user_id", userId)
       .order("updated_at", { ascending: false });
 
-    if (fallbackError) return NextResponse.json({ error: fallbackError.message }, { status: 500 });
+    if (fallbackError) return serverError(error, "deals");
     // In fallback mode only return non-archived view (no lifecycle columns to filter on)
     return NextResponse.json(archived ? [] : fallback);
   }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals");
   return NextResponse.json(data);
 }
 
@@ -116,6 +117,6 @@ export async function POST(req: NextRequest) {
     ({ data, error } = await tryInsert(safeFields));
   }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "deals");
   return NextResponse.json(data, { status: 201 });
 }

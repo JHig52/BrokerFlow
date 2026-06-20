@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { staleCutoffISO } from "@/lib/constants";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 
 // All pipeline stages in order
 const STAGES = [
@@ -29,9 +30,13 @@ const STAGE_LABELS: Record<string, string> = {
 // Public — validates the invite token then returns agent's pipeline summary.
 // No auth required; the token IS the access credential.
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`broker-token:${ip}`, LIMITS.public);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
+
   const { token } = await params;
   const admin = await createAdminClient();
   const now   = new Date().toISOString();
@@ -52,19 +57,14 @@ export async function GET(
 
   const agentId = invite.agent_user_id;
 
-  // Fetch agent profile
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("full_name, phone")
-    .eq("id", agentId)
-    .maybeSingle();
-
-  // Fetch all deals for the agent
-  const { data: deals } = await admin
-    .from("deals")
-    .select("id, buyer_name, stage, unit_price, developer, project, last_stage_change, created_at")
-    .eq("user_id", agentId)
-    .order("last_stage_change", { ascending: false });
+  // Fetch profile + deals in parallel — independent queries
+  const [{ data: profile }, { data: deals }] = await Promise.all([
+    admin.from("profiles").select("full_name, phone").eq("id", agentId).maybeSingle(),
+    admin.from("deals")
+      .select("id, buyer_name, stage, unit_price, developer, project, last_stage_change, created_at")
+      .eq("user_id", agentId)
+      .order("last_stage_change", { ascending: false }),
+  ]);
 
   if (!deals) {
     return NextResponse.json({ error: "Could not fetch pipeline" }, { status: 500 });
