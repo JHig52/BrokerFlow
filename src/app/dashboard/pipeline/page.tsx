@@ -1,7 +1,7 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import PipelineBoard from "@/components/pipeline/PipelineBoard";
 import type { Deal, StageId } from "@/types/deals";
-import { getUserPlanId, isFree, FREE_DEAL_LIMIT } from "@/lib/subscription";
+import { getUserPlanId, isFree } from "@/lib/subscription";
 
 async function getDeals(): Promise<Deal[]> {
   let userId: string | null = null;
@@ -19,7 +19,7 @@ async function getDeals(): Promise<Deal[]> {
   const admin = await createAdminClient();
   const { data, error } = await admin
     .from("deals")
-    .select("id, stage, buyer_name, project, developer, unit_no, updated_at, last_stage_change")
+    .select("id, stage, buyer_name, project, developer, unit_no, unit_price, updated_at, last_stage_change")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false });
 
@@ -31,6 +31,7 @@ async function getDeals(): Promise<Deal[]> {
     clientName:      row.buyer_name,
     property:        [row.unit_no, row.project].filter(Boolean).join(" · "),
     developer:       row.developer ?? "",
+    unitPrice:       row.unit_price ? Number(row.unit_price) / 100 : undefined,
     lastStageChange: row.last_stage_change ?? row.updated_at ?? new Date().toISOString(),
   }));
 }
@@ -43,7 +44,6 @@ export default async function PipelinePage() {
       <PipelineBoard
         initialDeals={deals}
         isFree={free}
-        dealLimit={free ? FREE_DEAL_LIMIT : undefined}
       />
     </div>
   );

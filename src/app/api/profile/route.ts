@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { serverError } from "@/lib/api-error";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 
 // GET /api/profile — returns { full_name, phone, email }
-export async function GET() {
+export async function GET(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`profile:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const [admin, supabase] = await Promise.all([
     createAdminClient(),
@@ -29,6 +33,9 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`profile:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const body = await req.json().catch(() => ({})) as { full_name?: string; phone?: string };
 

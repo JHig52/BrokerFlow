@@ -11,9 +11,9 @@ import { STAGES, type Deal, type StageId } from "@/types/deals";
 import Column from "./Column";
 import DealCard from "./DealCard";
 import AddDealModal from "./AddDealModal";
-import FreeLimitModal from "./FreeLimitModal";
 import DeleteDealModal from "./DeleteDealModal";
 import PerDealPrompt from "./PerDealPrompt";
+import TurnedOverCelebration from "./TurnedOverCelebration";
 import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
 
 const CACHE_KEY = "brokerflow_pipeline_v1";
@@ -67,10 +67,9 @@ function formatPHP(n: number) {
 interface Props {
   initialDeals: Deal[];
   isFree?: boolean;
-  dealLimit?: number;
 }
 
-export default function PipelineBoard({ initialDeals, isFree = false, dealLimit }: Props) {
+export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
   const [deals, setDeals]               = useState<Deal[]>(initialDeals);
   const [activeId, setActiveId]         = useState<string | null>(null);
   const [saving, setSaving]             = useState<Set<string>>(new Set());
@@ -82,7 +81,7 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
   const [sortKey, setSortKey]           = useState<SortKey>("date_added");
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [perDealPrompt, setPerDealPrompt] = useState<{ dealName: string; checkoutUrl: string } | null>(null);
-  const [showLimitModal, setShowLimitModal]   = useState(false);
+  const [turnedOverCelebration, setTurnedOverCelebration] = useState<{ dealName: string; unitPrice?: number } | null>(null);
   const [showBellTooltip, setShowBellTooltip] = useState(false);
   const [showFollowUpModal, setShowFollowUpModal] = useState(false);
   const [dealToDelete, setDealToDelete] = useState<Deal | null>(null);
@@ -222,6 +221,9 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
       savedStages.current.set(id, stage);
       if (data.perDealCheckoutUrl) {
         setPerDealPrompt({ dealName: data.buyer_name ?? "this deal", checkoutUrl: data.perDealCheckoutUrl });
+      } else if (stage === "turned_over") {
+        const deal = deals.find((d) => d.id === id);
+        setTurnedOverCelebration({ dealName: data.buyer_name ?? "this deal", unitPrice: deal?.unitPrice });
       }
       await fetch(`/api/deals/${id}/activity`, {
         method: "POST",
@@ -407,24 +409,10 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
 
             {/* Add Deal button */}
             {view === "board" && (
-              isFree && dealLimit !== undefined ? (
-                activeDealCount >= dealLimit ? (
-                  <button onClick={() => setShowLimitModal(true)}
-                    className="text-xs font-bold bg-amber-500 hover:bg-amber-600 active:scale-[0.96] text-white px-3.5 py-1.5 rounded-full transition-[transform,background-color] duration-150 whitespace-nowrap">
-                    {activeDealCount}/{dealLimit} · Upgrade
-                  </button>
-                ) : (
-                  <button onClick={() => setShowAddDeal(true)}
-                    className="text-xs font-bold bg-blue-600 text-white px-3.5 py-1.5 rounded-full hover:bg-blue-700 active:scale-[0.96] transition-[transform,background-color] duration-150">
-                    + Add ({activeDealCount}/{dealLimit})
-                  </button>
-                )
-              ) : (
-                <button onClick={() => setShowAddDeal(true)}
-                  className="text-xs font-bold bg-blue-600 text-white px-3.5 py-1.5 rounded-full hover:bg-blue-700 active:scale-[0.96] transition-[transform,background-color] duration-150">
-                  + Add Deal
-                </button>
-              )
+              <button onClick={() => setShowAddDeal(true)}
+                className="text-xs font-bold bg-blue-600 text-white px-3.5 py-1.5 rounded-full hover:bg-blue-700 active:scale-[0.96] transition-[transform,background-color] duration-150">
+                + Add Deal
+              </button>
             )}
           </div>
         </div>
@@ -511,19 +499,6 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
         </div>
       )}
       </div>{/* ── /Header ── */}
-
-      {/* ── Free tier upgrade banner ── */}
-      {isFree && dealLimit !== undefined && activeDealCount >= dealLimit && view === "board" && (
-        <div className="bg-blue-50 border-b border-blue-100 px-4 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-          <p className="text-xs text-blue-800">
-            <span className="font-semibold">Free plan limit reached.</span>{" "}Upgrade to track unlimited deals.
-          </p>
-          <button onClick={() => setShowLimitModal(true)}
-            className="text-xs font-semibold text-blue-700 underline underline-offset-2 shrink-0">
-            Upgrade →
-          </button>
-        </div>
-      )}
 
       {/* ── Archived view ── */}
       {view === "archived" && (
@@ -773,7 +748,6 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
 
       {/* ── Modals ── */}
       {showAddDeal && <AddDealModal onClose={() => setShowAddDeal(false)} onDealAdded={handleDealAdded} />}
-      {showLimitModal && <FreeLimitModal onClose={() => setShowLimitModal(false)} />}
       {showFollowUpModal && <SoftUpgradeModal onClose={() => setShowFollowUpModal(false)} />}
       {dealToDelete && (
         <DeleteDealModal
@@ -787,6 +761,13 @@ export default function PipelineBoard({ initialDeals, isFree = false, dealLimit 
           dealName={perDealPrompt.dealName}
           checkoutUrl={perDealPrompt.checkoutUrl}
           onClose={() => setPerDealPrompt(null)}
+        />
+      )}
+      {turnedOverCelebration && (
+        <TurnedOverCelebration
+          dealName={turnedOverCelebration.dealName}
+          unitPrice={turnedOverCelebration.unitPrice}
+          onClose={() => setTurnedOverCelebration(null)}
         />
       )}
     </>

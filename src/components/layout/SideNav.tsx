@@ -101,7 +101,7 @@ export default function SideNav() {
             </div>
             <div className="min-w-0">
               <p className="font-extrabold text-[13px] text-gray-900 leading-none tracking-tight">BrokerFlow</p>
-              <p className="text-[10px] text-gray-400 mt-0.5 leading-none">Philippines</p>
+              <p className="text-[10px] text-gray-400 mt-0.5 leading-none">Real Estate Pipeline</p>
             </div>
           </div>
         </div>

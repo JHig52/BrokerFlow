@@ -1,11 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-function buildCsp(nonce: string): string {
+function buildCsp(): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
-    `style-src 'self' 'unsafe-inline'`,
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self'",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.lemonsqueezy.com",
@@ -13,21 +13,12 @@ function buildCsp(nonce: string): string {
   ].join("; ");
 }
 
-function applySecurityHeaders(res: NextResponse, nonce: string): void {
-  res.headers.set("x-nonce", nonce);
-  res.headers.set("Content-Security-Policy", buildCsp(nonce));
-}
-
-function generateNonce(): string {
-  // 16 raw random bytes → base64 (128 bits of entropy)
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Buffer.from(bytes).toString("base64");
+function applySecurityHeaders(res: NextResponse): void {
+  res.headers.set("Content-Security-Policy", buildCsp());
 }
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const nonce = generateNonce();
 
   // --- Origin guard ---
   // Reject API requests from foreign origins. Exemption: /api/webhooks/ receives
@@ -50,14 +41,14 @@ export async function proxy(request: NextRequest) {
   // Skip auth enforcement when Supabase isn't configured (local dev without credentials)
   if (!supabaseUrl || supabaseUrl.startsWith("your_") || !supabaseKey || supabaseKey.startsWith("your_")) {
     const res = NextResponse.next({ request });
-    applySecurityHeaders(res, nonce);
+    applySecurityHeaders(res);
     return res;
   }
 
   // API routes handle their own auth — no session check needed here
   if (pathname.startsWith("/api/")) {
     const res = NextResponse.next({ request });
-    applySecurityHeaders(res, nonce);
+    applySecurityHeaders(res);
     return res;
   }
 
@@ -107,7 +98,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  applySecurityHeaders(supabaseResponse, nonce);
+  applySecurityHeaders(supabaseResponse);
   return supabaseResponse;
 }
 

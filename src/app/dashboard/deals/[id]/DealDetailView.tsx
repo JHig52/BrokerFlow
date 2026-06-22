@@ -11,6 +11,7 @@ import CommissionCalc from "@/components/deals/CommissionCalc";
 import InteractionLog from "@/components/deals/InteractionLog";
 import BlurGate from "@/components/ui/BlurGate";
 import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
+import TurnedOverCelebration from "@/components/pipeline/TurnedOverCelebration";
 
 const TABS = [
   { id: "overview",    label: "Overview"  },
@@ -52,6 +53,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [menuOpen, setMenuOpen]           = useState(false);
   const [duplicating, setDuplicating]     = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const stageMeta = STAGES.find((s) => s.id === currentStage);
@@ -80,7 +82,8 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
         body: JSON.stringify({ stage: newStage }),
       });
       if (!res.ok) throw new Error("Failed to update stage");
-      setStageChangedAt(new Date().toISOString()); // reset days counter
+      setStageChangedAt(new Date().toISOString());
+      if (newStage === "turned_over") setShowCelebration(true);
       const prevLabel = STAGES.find((s) => s.id === prevStage)?.label ?? prevStage;
       const newLabel  = STAGES.find((s) => s.id === newStage)?.label  ?? newStage;
       await fetch(`/api/deals/${deal.id}/activity`, {
@@ -296,6 +299,14 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
       </div>
 
       {showUpgradeModal && <SoftUpgradeModal onClose={() => setShowUpgradeModal(false)} />}
+      {showCelebration && (
+        <TurnedOverCelebration
+          dealName={deal.contact.name}
+          unitPrice={deal.unitPrice}
+          developer={deal.developer}
+          onClose={() => setShowCelebration(false)}
+        />
+      )}
     </div>
   );
 }

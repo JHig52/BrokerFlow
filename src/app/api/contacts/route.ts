@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 
 // GET /api/contacts?q=search — list all contacts, optionally filtered
 export async function GET(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`contacts:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const q = req.nextUrl.searchParams.get("q")?.trim().slice(0, 100) ?? "";
 
@@ -34,6 +38,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`contacts:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {

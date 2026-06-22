@@ -149,16 +149,10 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     searchTimer.current = setTimeout(() => searchByName(val), 280);
   }
 
-  function handlePhoneChange(val: string) {
-    set("buyer_phone", val.replace(/\D/g, "").slice(0, 11));
-    if (searchTimer.current) clearTimeout(searchTimer.current);
-    searchTimer.current = setTimeout(() => checkPhoneDup(val), 500);
-  }
-
   function selectContact(c: ContactSuggestion) {
     setLinkedContact(c);
     set("buyer_name", c.full_name);
-    if (c.phone) set("buyer_phone", c.phone.replace(/^\+63/, "").replace(/^63/, ""));
+    if (c.phone) set("buyer_phone", c.phone);
     setSuggestions([]);
     setShowSuggestions(false);
     setDupWarning(null);
@@ -359,7 +353,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
               ) : (
                 <input
                   ref={(el) => { (firstInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; (nameInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; }}
-                  type="text" placeholder="e.g. Maria Santos"
+                  type="text" placeholder="e.g. Jordan Smith"
                   value={form.buyer_name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
@@ -407,16 +401,13 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
             )}
           </Field>
 
-          {/* Mobile */}
-          <Field label="Mobile Number">
-            <div className="flex">
-              <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm select-none">🇵🇭 +63</span>
-              <input type="tel" inputMode="numeric" placeholder="9XX XXX XXXX"
-                value={form.buyer_phone}
-                onChange={(e) => handlePhoneChange(e.target.value)}
-                readOnly={!!linkedContact}
-                className={`flex-1 rounded-r-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${linkedContact ? "bg-gray-50 text-gray-500" : ""}`} />
-            </div>
+          {/* Phone */}
+          <Field label="Phone Number">
+            <input type="tel" placeholder="e.g. +1 555 000 0000"
+              value={form.buyer_phone}
+              onChange={(e) => set("buyer_phone", e.target.value)}
+              readOnly={!!linkedContact}
+              className={`w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${linkedContact ? "bg-gray-50 text-gray-500" : ""}`} />
           </Field>
 
           {/* Developer */}

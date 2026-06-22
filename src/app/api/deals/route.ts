@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
-import { getUserPlanId, isFree, FREE_DEAL_LIMIT } from "@/lib/subscription";
 import { pickDealFields } from "@/lib/validate";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 
 const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_type, unit_price, updated_at, last_stage_change";
 
@@ -16,6 +16,9 @@ const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_ty
 export async function GET(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`deals:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const url = new URL(req.url);
   const archived = url.searchParams.get("archived") === "1";
@@ -59,33 +62,8 @@ export async function POST(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // Free tier: cap at FREE_DEAL_LIMIT *active* (not turned-over, not deleted/archived) deals
-  const planId = await getUserPlanId();
-  if (isFree(planId)) {
-    const admin = await createAdminClient();
-    const baseCountQuery = admin
-      .from("deals")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .neq("stage", "turned_over");
-
-    const { count: rawCount, error: countErr } = await baseCountQuery
-      .is("deleted_at", null)
-      .is("archived_at", null);
-    let count = rawCount;
-
-    // Migration 008 not applied — fall back without lifecycle filters
-    if (countErr?.message?.includes("does not exist")) {
-      ({ count } = await baseCountQuery);
-    }
-
-    if ((count ?? 0) >= FREE_DEAL_LIMIT) {
-      return NextResponse.json(
-        { error: "free_limit_reached", limit: FREE_DEAL_LIMIT },
-        { status: 402 }
-      );
-    }
-  }
+  const rl = checkRateLimit(`deals:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const body = await req.json().catch(() => null);
   const { fields, error: validationError } = pickDealFields(body, { requireBuyerName: true });

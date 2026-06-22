@@ -47,7 +47,7 @@ export interface Deal {
 }
 
 export const PLACEHOLDER_DEALS: Deal[] = [
-  { id: "d1",  stage: "new_lead",             clientName: "Maria Santos",    property: "Unit 12B, Shore Residences",    developer: "SMDC",       lastStageChange: "2026-06-09" },
+  { id: "d1",  stage: "new_lead",             clientName: "Jordan Smith",    property: "Unit 12B, Shore Residences",    developer: "SMDC",       lastStageChange: "2026-06-09" },
   { id: "d2",  stage: "new_lead",             clientName: "Jose Reyes",      property: "Lot 5, Block 3, Vermosa",       developer: "Ayala Land", lastStageChange: "2026-06-08" },
   { id: "d3",  stage: "new_lead",             clientName: "Ana Lim",         property: "Unit 8A, Grass Residences",     developer: "SMDC",       lastStageChange: "2026-06-07" },
   { id: "d4",  stage: "site_visit_scheduled", clientName: "Ramon Cruz",      property: "Unit 3F, Mezza II",             developer: "SMDC",       lastStageChange: "2026-06-08" },

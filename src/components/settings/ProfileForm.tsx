@@ -68,7 +68,7 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
           id="profile-name"
           type="text"
           autoComplete="name"
-          placeholder="e.g. Maria Santos"
+          placeholder="e.g. Jordan Smith"
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors"
@@ -78,26 +78,18 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
       {/* Phone */}
       <div>
         <label htmlFor="profile-phone" className="block text-[10px] font-bold tracking-[0.12em] uppercase text-gray-400 mb-1">
-          Mobile number
+          Phone number
         </label>
-        <div className="flex">
-          <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-gray-200 bg-gray-100 text-gray-500 text-sm select-none shrink-0">
-            🇵🇭 +63
-          </span>
-          <input
-            id="profile-phone"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            placeholder="9XX XXX XXXX"
-            value={phone.replace(/^\+63/, "")}
-            onChange={(e) => {
-              const digits = e.target.value.replace(/\D/g, "").replace(/^0/, "").slice(0, 10);
-              setPhone(digits ? `+63${digits}` : "");
-            }}
-            className="flex-1 min-w-0 rounded-r-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors"
-          />
-        </div>
+        <input
+          id="profile-phone"
+          type="tel"
+          autoComplete="tel"
+          placeholder="e.g. +1 555 000 0000"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors"
+        />
+        <p className="mt-1.5 text-xs text-gray-400">Used for account recovery and future notifications</p>
       </div>
 
       {error && (
