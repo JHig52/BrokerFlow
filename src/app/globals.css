@@ -129,6 +129,29 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* Landing page enter animations */
+@keyframes lp-fade-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lp-slide-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.lp-fade-in {
+  animation: lp-fade-in 0.35s var(--ease-out) both;
+}
+
+.lp-fade-in-delay {
+  animation: lp-fade-in 0.35s 0.15s var(--ease-out) both;
+}
+
+.lp-slide-up {
+  animation: lp-slide-up 0.4s var(--ease-out) both;
+}
+
 /* prefers-reduced-motion: collapse all motion to opacity-only */
 @media (prefers-reduced-motion: reduce) {
   .modal-sheet,
@@ -148,6 +171,12 @@ body {
     animation: none !important;
   }
   .deal-card-enter {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .lp-fade-in,
+  .lp-fade-in-delay,
+  .lp-slide-up {
     animation: none !important;
     opacity: 1 !important;
   }
