@@ -2,17 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { InventoryItem, InventoryStatus, InventoryPropertyType, InventoryUnitType } from "@/types/inventory";
+import { formatWithCommas } from "@/lib/format";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const UNIT_TYPES: InventoryUnitType[] = [
   "Studio", "1BR", "2BR", "3BR", "Penthouse", "Commercial", "Parking",
-];
-
-const PH_DEVELOPERS = [
-  "Ayala Land", "SM Development", "DMCI Homes", "Megaworld", "Robinsons Land",
-  "Vista Land", "Rockwell Land", "Federal Land", "Shang Properties", "Arthaland",
-  "Crown Asia", "Camella Homes", "Eton Properties", "8990 Holdings",
 ];
 
 const PROPERTY_TYPE_OPTIONS: { value: InventoryPropertyType; label: string }[] = [
@@ -156,7 +151,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
     const area = parseFloat(areaStr);
     if (!isNaN(ppsm) && !isNaN(area) && ppsm > 0 && area > 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setForm((f) => ({ ...f, price: (ppsm * area).toFixed(0) }));
+      setForm((f) => ({ ...f, price: formatWithCommas((ppsm * area).toFixed(0)) }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.price_per_sqm, form.unit_area_sqm, form.lot_area_sqm, propertyType]);
@@ -403,15 +398,11 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
             <input
               ref={firstInputRef}
               type="text"
-              list="inv-devs"
               value={form.developer}
               onChange={(e) => set("developer", e.target.value)}
-              placeholder="e.g. Ayala Land"
+              placeholder="e.g. Developer name"
               className={inputCls}
             />
-            <datalist id="inv-devs">
-              {PH_DEVELOPERS.map((d) => <option key={d} value={d} />)}
-            </datalist>
           </div>
 
           {/* ── 3. Project / Building (always visible) ───────────────────── */}
@@ -459,7 +450,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                   <label className={labelCls}>Price / sqm (₱)</label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", e.target.value.replace(/[^0-9.,]/g, ""))} placeholder="0" className={`${inputCls} pl-7`} />
+                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", formatWithCommas(e.target.value))} placeholder="0" className={`${inputCls} pl-7`} />
                   </div>
                 </div>
               </div>
@@ -521,7 +512,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                   <label className={labelCls}>Price / sqm (₱)</label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", e.target.value.replace(/[^0-9.,]/g, ""))} placeholder="0" className={`${inputCls} pl-7`} />
+                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", formatWithCommas(e.target.value))} placeholder="0" className={`${inputCls} pl-7`} />
                   </div>
                 </div>
               </div>
@@ -604,7 +595,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                   <label className={labelCls}>Price / sqm (₱)</label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", e.target.value.replace(/[^0-9.,]/g, ""))} placeholder="0" className={`${inputCls} pl-7`} />
+                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", formatWithCommas(e.target.value))} placeholder="0" className={`${inputCls} pl-7`} />
                   </div>
                 </div>
               </div>
@@ -659,7 +650,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                 type="text"
                 inputMode="numeric"
                 value={form.price}
-                onChange={(e) => set("price", e.target.value.replace(/[^0-9.,]/g, ""))}
+                onChange={(e) => set("price", formatWithCommas(e.target.value))}
                 readOnly={isAutoPrice}
                 placeholder="0"
                 className={`${inputCls} pl-7 ${isAutoPrice ? "bg-gray-50 text-gray-500" : ""}`}
