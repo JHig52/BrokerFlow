@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-type LogType = "call" | "message" | "visit" | "email" | "meeting" | "note";
+type LogType = "call" | "message" | "site_visit" | "email" | "meeting" | "note";
 
 const LOG_TYPES: { value: LogType; label: string }[] = [
   { value: "call",    label: "Call" },
   { value: "message", label: "Message" },
-  { value: "visit",   label: "Visit" },
+  { value: "site_visit",   label: "Site Visit" },
   { value: "email",   label: "Email" },
   { value: "meeting", label: "Meeting" },
   { value: "note",    label: "Note" },
@@ -39,7 +39,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type,
-          note: note.trim(),
+          summary: note.trim(),
           next_action: nextAction.trim() || null,
           next_action_date: nextDate || null,
         }),
