@@ -162,6 +162,18 @@ function timeAgo(iso: string): string {
   return `${Math.floor(days / 30)}mo ago`;
 }
 
+function formatShareText(item: InventoryItem): string {
+  const price = item.price
+    ? `₱${(item.price / 100).toLocaleString("en-PH")}`
+    : "Price on request";
+  return [
+    `${item.developer} — ${item.project_name}`,
+    item.unit_type ? `${item.unit_type}` : null,
+    `${price}`,
+    item.notes ? `\n${item.notes}` : null,
+  ].filter(Boolean).join("\n");
+}
+
 // ─── Card menu ────────────────────────────────────────────────────────────────
 
 interface CardMenuProps {
@@ -393,6 +405,7 @@ export default function InventoryPage() {
   const [isInTeam, setIsInTeam]               = useState(false);
   const [currentUserId, setCurrentUserId]     = useState<string | null>(null);
   const [verifying, setVerifying]             = useState(false);
+  const [copiedId, setCopiedId]               = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   // Debounce search input 300ms
@@ -545,6 +558,26 @@ export default function InventoryPage() {
       console.error(err);
     } finally {
       setVerifying(false);
+    }
+  }
+
+  // ── Share item ─────────────────────────────────────────────────────────────
+  async function handleShare(item: InventoryItem) {
+    const text = formatShareText(item);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: item.project_name, text });
+      } catch {
+        /* user cancelled */
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopiedId(item.id);
+        setTimeout(() => setCopiedId(null), 1500);
+      } catch {
+        /* clipboard not available */
+      }
     }
   }
 
@@ -814,15 +847,38 @@ export default function InventoryPage() {
                         </div>
                       </div>
 
-                      {/* 3-dot menu — own items only */}
-                      {isOwn && (
-                        <CardMenu
-                          item={item}
-                          onEdit={() => setEditItem(item)}
-                          onDelete={() => setDeleteItem(item)}
-                          onCreateDeal={() => setCreateDealItem(item)}
-                        />
-                      )}
+                      {/* Share + Menu buttons */}
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleShare(item)}
+                          className={`w-8 h-8 flex items-center justify-center rounded-lg cursor-pointer transition-colors ${
+                            copiedId === item.id
+                              ? "bg-green-100 text-green-600"
+                              : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                          }`}
+                          title={copiedId === item.id ? "Copied!" : "Share"}
+                        >
+                          {copiedId === item.id ? (
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                          ) : (
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                            </svg>
+                          )}
+                        </button>
+
+                        {/* 3-dot menu — own items only */}
+                        {isOwn && (
+                          <CardMenu
+                            item={item}
+                            onEdit={() => setEditItem(item)}
+                            onDelete={() => setDeleteItem(item)}
+                            onCreateDeal={() => setCreateDealItem(item)}
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
