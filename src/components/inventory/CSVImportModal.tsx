@@ -46,6 +46,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [importedCount, setImportedCount] = useState(0);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -91,6 +92,9 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
         const body = await res.json().catch(() => ({}));
         throw new Error((body as { error?: string }).error ?? "Import failed");
       }
+      const body = await res.json().catch(() => ({}));
+      const count = (body as { imported?: number }).imported ?? rows.length;
+      setImportedCount(count);
       setDone(true);
       setTimeout(() => { onImported(); onClose(); }, 1500);
     } catch (err) {
@@ -103,7 +107,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50 cursor-pointer" onClick={onClose} />
 
       {/* Sheet / dialog */}
       <div className="modal-sheet sm:modal-dialog relative w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col">
@@ -120,7 +124,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 cursor-pointer transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-1.5 text-gray-400 hover:text-gray-600 cursor-pointer transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-1"
             aria-label="Close"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -148,7 +152,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="font-semibold text-gray-900">Imported {rows.length} items</p>
+              <p className="font-semibold text-gray-900">Imported {importedCount} items</p>
             </div>
           ) : rows.length === 0 ? (
             <div
@@ -236,7 +240,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
             <button
               onClick={handleImport}
               disabled={importing}
-              className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-transform min-h-[44px]"
+              className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-transform min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:ring-offset-2"
               style={{ background: "var(--ds-brand, #6C47FF)" }}
             >
               {importing ? (
