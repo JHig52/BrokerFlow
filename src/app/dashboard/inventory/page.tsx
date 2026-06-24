@@ -167,9 +167,8 @@ function formatShareText(item: InventoryItem): string {
     ? `₱${(item.price / 100).toLocaleString("en-PH")}`
     : "Price on request";
   return [
-    `${item.developer} — ${item.project_name}`,
-    item.unit_type ? `${item.unit_type}` : null,
-    `${price}`,
+    `${item.developer} — ${item.project_name}${item.unit_type ? ` (${item.unit_type})` : ""}`,
+    `${item.unit_no ? item.unit_no + " | " : ""}${price}`,
     item.notes ? `\n${item.notes}` : null,
   ].filter(Boolean).join("\n");
 }
@@ -851,7 +850,7 @@ export default function InventoryPage() {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleShare(item)}
-                          className={`w-8 h-8 flex items-center justify-center rounded-lg cursor-pointer transition-colors ${
+                          className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer transition-colors ${
                             copiedId === item.id
                               ? "bg-green-100 text-green-600"
                               : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"

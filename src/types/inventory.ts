@@ -21,6 +21,7 @@ export interface InventoryItem {
   project_name: string;
   unit_type: InventoryUnitType | null;
   floor_level: string | null;
+  unit_no: string | null;       // unit number (e.g., "1301" or "A-1301")
   price: number | null;        // centavos from DB
   status: InventoryStatus;
   notes: string | null;
