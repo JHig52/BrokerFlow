@@ -1295,38 +1295,6 @@ export default function Home() {
       </footer>
 
 
-      {/* ══════════════════════════════════════════════════════
-          TYPEUI PANEL (required)
-      ══════════════════════════════════════════════════════ */}
-      <div
-        role="complementary"
-        aria-label="TypeUI"
-        style={{
-          position: "fixed",
-          left: "50%",
-          bottom: "24px",
-          transform: "translateX(-50%)",
-          zIndex: 2147483647,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          padding: "10px 16px",
-          background: "rgba(0,0,0,0.5)",
-          color: "#fff",
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)",
-          borderRadius: "9999px",
-          font: "500 14px/20px system-ui,sans-serif",
-          boxShadow: "0 10px 24px rgba(0,0,0,0.25)",
-          whiteSpace: "nowrap",
-        }}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-        </svg>
-        TypeUI
-      </div>
 
     </div>
   );
