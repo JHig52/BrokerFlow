@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import UpgradeGate from "@/components/ui/UpgradeGate";
+
+const QuickLogSheet = dynamic(() => import("@/components/pipeline/QuickLogSheet"), { ssr: false });
 
 interface FollowUp {
   id: string;
@@ -42,6 +45,7 @@ interface Props {
 
 export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isFree = false }: Props) {
   const [snoozing, setSnoozing] = useState<string | null>(null);
+  const [quickLogDeal, setQuickLogDeal] = useState<{ id: string; name: string } | null>(null);
 
   // Lock body scroll while open
   useEffect(() => {
@@ -181,20 +185,42 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                     )}
                   </div>
 
-                  {/* Snooze */}
-                  <button
-                    onClick={() => handleSnooze(f.id)}
-                    disabled={snoozing === f.id}
-                    className="shrink-0 text-xs font-medium text-gray-500 hover:text-gray-700 bg-white border border-gray-200 px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
-                  >
-                    {snoozing === f.id ? "…" : "Snooze 2d"}
-                  </button>
+                  {/* Actions */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setQuickLogDeal({ id: f.id, name: f.buyer_name }); }}
+                      className="text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer transition-colors"
+                      style={{ color: "var(--ds-brand)", borderColor: "var(--ds-brand-medium)" }}
+                    >
+                      Log
+                    </button>
+                    <button
+                      onClick={() => handleSnooze(f.id)}
+                      disabled={snoozing === f.id}
+                      className="text-xs font-medium text-gray-500 hover:text-gray-700 bg-white border border-gray-200 px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      {snoozing === f.id ? "…" : "Snooze 2d"}
+                    </button>
+                  </div>
                 </div>
               );
             })
           )}
         </div>
       </div>
+
+      {quickLogDeal && (
+        <QuickLogSheet
+          dealId={quickLogDeal.id}
+          dealName={quickLogDeal.name}
+          onClose={() => setQuickLogDeal(null)}
+          onSaved={() => {
+            setQuickLogDeal(null);
+            // Optionally snooze the follow-up after logging
+            onSnooze(quickLogDeal.id);
+          }}
+        />
+      )}
     </div>
   );
 }
