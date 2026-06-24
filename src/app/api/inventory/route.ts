@@ -3,6 +3,7 @@ import { serverError } from "@/lib/api-error";
 import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { pickInventoryFields, sanitizeSearchTerm } from "@/lib/validate";
+import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 
 const PAGE_SIZE = 20;
 
@@ -139,4 +140,23 @@ export async function POST(req: NextRequest) {
 
   if (error) return serverError(error, "inventory");
   return NextResponse.json(data, { status: 201 });
+}
+
+// PATCH /api/inventory — mark all items as verified today
+export async function PATCH(req: NextRequest) {
+  const userId = await resolveUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rl = checkRateLimit(`inventory:patch:${getClientIp(req)}:${userId}`, LIMITS.general);
+  if (!rl.ok) return rateLimitedResponse(rl.resetAt);
+
+  const admin = await createAdminClient();
+  const { error } = await admin
+    .from("inventory")
+    .update({ last_updated: new Date().toISOString() })
+    .eq("user_id", userId)
+    .is("deleted_at", null);
+
+  if (error) return serverError(error, "inventory");
+  return NextResponse.json({ ok: true });
 }

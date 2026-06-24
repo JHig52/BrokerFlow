@@ -392,6 +392,7 @@ export default function InventoryPage() {
   const [togglingTeamId, setTogglingTeamId]   = useState<string | null>(null);
   const [isInTeam, setIsInTeam]               = useState(false);
   const [currentUserId, setCurrentUserId]     = useState<string | null>(null);
+  const [verifying, setVerifying]             = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   // Debounce search input 300ms
@@ -520,6 +521,33 @@ export default function InventoryPage() {
     }
   }
 
+  // ── Verify all ────────────────────────────────────────────────────────────
+  async function handleVerifyAll() {
+    if (!window.confirm("Update all units to verified today?")) return;
+    setVerifying(true);
+    try {
+      const res = await fetch("/api/inventory", { method: "PATCH" });
+      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      // Refresh the list
+      setItems([]);
+      setPage(0);
+      setLoading(true);
+      fetch(buildUrl(0))
+        .then((r) => r.json())
+        .then(({ data, total: t, hasMore: more }: { data: InventoryItem[]; total: number; hasMore: boolean }) => {
+          setItems(data);
+          setTotal(t);
+          setHasMore(more);
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   // ── Add / Edit ────────────────────────────────────────────────────────────
   function handleSaved(saved: InventoryItem) {
     if (editItem) {
@@ -557,6 +585,16 @@ export default function InventoryPage() {
               )}
             </div>
             <div className="flex items-center gap-2">
+              <button
+                onClick={handleVerifyAll}
+                disabled={verifying}
+                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-700 disabled:opacity-50 cursor-pointer transition-colors min-h-[44px]"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {verifying ? "Updating…" : "Verify All"}
+              </button>
               <button
                 onClick={() => setShowImport(true)}
                 className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border cursor-pointer transition-colors min-h-[44px]"
