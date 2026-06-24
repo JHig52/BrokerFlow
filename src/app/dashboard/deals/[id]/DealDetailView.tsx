@@ -277,23 +277,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
         {/* ── Activity ── */}
         {tab === "activity" && (
           <div key="activity" className="tab-panel">
-            {isFree ? (
-              <BlurGate banner="Keep a clear record of every interaction — unlock with Solo" onUnlock={() => setShowUpgradeModal(true)}>
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-100 shrink-0" />
-                      <div className="flex-1 space-y-1.5 pt-1">
-                        <div className="h-3 bg-gray-100 rounded w-3/4" />
-                        <div className="h-2.5 bg-gray-100 rounded w-1/2" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </BlurGate>
-            ) : (
-              <InteractionLog dealId={deal.id} />
-            )}
+            <InteractionLog dealId={deal.id} />
           </div>
         )}
       </div>
