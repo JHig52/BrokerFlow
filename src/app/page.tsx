@@ -65,31 +65,6 @@ const Icon = {
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
     </svg>
   ),
-  Phone: () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3.06a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.06 6.06l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-    </svg>
-  ),
-  Mail: () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-    </svg>
-  ),
-  MapPin: () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-    </svg>
-  ),
-  Star: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-    </svg>
-  ),
-  Globe: () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-    </svg>
-  ),
 };
 
 /* ─── Design token shorthands ──────────────────────────────────────────── */
@@ -292,30 +267,10 @@ const plans = [
   },
 ];
 
-/* ─── Footer sitemap ────────────────────────────────────────────────────── */
-const sitemapColumns = [
-  {
-    heading: "Product",
-    links: ["Pipeline", "Commissions", "Inventory", "Documents", "Reminders"],
-  },
-  {
-    heading: "Company",
-    links: ["About", "Blog", "Careers", "Press"],
-  },
-  {
-    heading: "Resources",
-    links: ["Help Center", "API Docs", "Status", "Changelog"],
-  },
-  {
-    heading: "Legal",
-    links: ["Privacy Policy", "Terms of Service", "Cookie Policy"],
-  },
-];
-
-const contactItems = [
-  { icon: <Icon.Phone />, label: "Sales & Support", value: "+63 917 BF-AGENT" },
-  { icon: <Icon.Mail />,  label: "Email us",        value: "hello@brokerflow.ph" },
-  { icon: <Icon.MapPin />,label: "Based in",        value: "Metro Manila, PH" },
+/* ─── Footer legal links ─────────────────────────────────────────────────── */
+const legalLinks = [
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1281,277 +1236,64 @@ export default function Home() {
         }}
         role="contentinfo"
       >
-        <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "80px 24px 0" }}>
-
-          {/* Newsletter band */}
-          <div
-            style={{
-              textAlign: "center",
-              paddingBottom: "72px",
-              borderBottom: `1px solid rgba(255,255,255,0.08)`,
-            }}
+        <div
+          style={{
+            maxWidth: "1200px",
+            margin: "0 auto",
+            padding: "40px 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "16px",
+          }}
+        >
+          {/* Brand */}
+          <Link
+            href="/"
+            style={{ display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none" }}
+            aria-label="BrokerFlow home"
           >
-            <h2
+            <span
               style={{
-                fontSize: "clamp(24px, 3vw, 36px)",
-                fontWeight: "700",
-                color: ds.white,
-                lineHeight: "1.2",
-                letterSpacing: "-0.5px",
-                margin: "0 0 24px",
-                maxWidth: "480px",
-                marginLeft: "auto",
-                marginRight: "auto",
-              }}
-            >
-              Stay ahead of the market
-            </h2>
-
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="newsletter-form"
-              style={{
+                width: "28px",
+                height: "28px",
+                borderRadius: "6px",
+                background: `linear-gradient(135deg, ${ds.brand} 0%, ${ds.brandStrong} 100%)`,
                 display: "flex",
-                gap: "8px",
-                maxWidth: "420px",
-                margin: "0 auto",
-              }}
-              aria-label="Newsletter sign-up"
-            >
-              <div
-                style={{
-                  flex: 1,
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: "12px",
-                    color: "rgba(255,255,255,0.4)",
-                    display: "flex",
-                    alignItems: "center",
-                    pointerEvents: "none",
-                  }}
-                >
-                  <Icon.Mail />
-                </span>
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  aria-label="Email address"
-                  style={{
-                    width: "100%",
-                    padding: "10px 14px 10px 42px",
-                    background: "rgba(255,255,255,0.07)",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    borderRadius: ds.rDefault,
-                    color: ds.white,
-                    fontSize: "14px",
-                    outline: "2px solid transparent",
-                    outlineOffset: "2px",
-                    boxSizing: "border-box",
-                  }}
-                />
-              </div>
-              <button
-                type="submit"
-                style={{
-                  ...btnBrand,
-                  padding: "10px 20px",
-                  flexShrink: 0,
-                }}
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-
-          {/* Sitemap band */}
-          <div
-            className="sitemap-grid"
-            style={{
-              display: "grid",
-              gap: "48px",
-              padding: "64px 0",
-              borderBottom: `1px solid rgba(255,255,255,0.08)`,
-            }}
-          >
-            {sitemapColumns.map((col) => (
-              <div key={col.heading}>
-                <h3
-                  style={{
-                    fontSize: "13px",
-                    fontWeight: "700",
-                    color: ds.white,
-                    letterSpacing: "0.05em",
-                    textTransform: "uppercase",
-                    margin: "0 0 20px",
-                  }}
-                >
-                  {col.heading}
-                </h3>
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {col.links.map((link) => (
-                    <li key={link}>
-                      <a
-                        href="#"
-                        style={{
-                          fontSize: "14px",
-                          color: "rgba(255,255,255,0.6)",
-                          textDecoration: "none",
-                          transition: "color 0.15s",
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = ds.white)}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
-                      >
-                        {link}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          {/* Contact band */}
-          <div
-            className="contact-band"
-            style={{
-              display: "flex",
-              gap: "48px",
-              padding: "64px 0",
-              borderBottom: `1px solid rgba(255,255,255,0.08)`,
-              flexWrap: "wrap",
-            }}
-          >
-            {contactItems.map((c) => (
-              <div
-                key={c.label}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "12px",
-                  flex: "1 1 200px",
-                }}
-              >
-                <span
-                  style={{
-                    color: ds.brand,
-                    display: "flex",
-                    alignItems: "center",
-                    marginTop: "2px",
-                    flexShrink: 0,
-                  }}
-                  aria-hidden="true"
-                >
-                  {c.icon}
-                </span>
-                <div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginBottom: "4px" }}>
-                    {c.label}
-                  </div>
-                  <div style={{ fontSize: "14px", color: ds.white, fontWeight: "500" }}>
-                    {c.value}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom bar */}
-          <div
-            className="footer-bottom"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "24px 0",
-              flexWrap: "wrap",
-              gap: "16px",
-            }}
-          >
-            {/* Brand */}
-            <Link
-              href="/"
-              style={{
-                display: "inline-flex",
                 alignItems: "center",
-                gap: "8px",
-                textDecoration: "none",
+                justifyContent: "center",
+                color: ds.white,
+                fontWeight: "700",
+                fontSize: "11px",
               }}
-              aria-label="BrokerFlow home"
+              aria-hidden="true"
             >
-              <span
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "6px",
-                  background: `linear-gradient(135deg, ${ds.brand} 0%, ${ds.brandStrong} 100%)`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: ds.white,
-                  fontWeight: "700",
-                  fontSize: "11px",
-                }}
-                aria-hidden="true"
-              >
-                BF
-              </span>
-              <span style={{ fontSize: "14px", fontWeight: "600", color: ds.white }}>
-                BrokerFlow
-              </span>
-            </Link>
-
-            {/* Copyright */}
-            <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.4)", textAlign: "center", flex: "1" }}>
-              © {new Date().getFullYear()} BrokerFlow PH. All rights reserved.
+              BF
             </span>
+            <span style={{ fontSize: "14px", fontWeight: "600", color: ds.white }}>BrokerFlow</span>
+          </Link>
 
-            {/* Language selector */}
-            <button
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "6px 10px",
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: ds.rDefault,
-                color: "rgba(255,255,255,0.6)",
-                fontSize: "13px",
-                cursor: "pointer",
-                fontWeight: "500",
-              }}
-              aria-label="Select language: English (PH)"
-            >
-              <Icon.Globe />
-              English (PH)
-              <Icon.ChevronDown />
-            </button>
+          {/* Copyright */}
+          <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.4)" }}>
+            © {new Date().getFullYear()} BrokerFlow PH. All rights reserved.
+          </span>
+
+          {/* Legal links */}
+          <div style={{ display: "flex", gap: "20px" }}>
+            {legalLinks.map((l) => (
+              <Link
+                key={l.label}
+                href={l.href}
+                style={{ fontSize: "13px", color: "rgba(255,255,255,0.5)", textDecoration: "none" }}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
         </div>
       </footer>
 
-      <style>{`
-        .sitemap-grid { grid-template-columns: repeat(4, 1fr); }
-        .newsletter-form { flex-direction: row; }
-        @media (max-width: 768px) {
-          .sitemap-grid { grid-template-columns: repeat(2, 1fr); }
-          .footer-bottom { flex-direction: column; align-items: flex-start; }
-          .footer-bottom span { text-align: left; }
-        }
-        @media (max-width: 480px) {
-          .sitemap-grid { grid-template-columns: 1fr; }
-          .newsletter-form { flex-direction: column; }
-          .newsletter-form input { width: 100%; }
-          .newsletter-form button { width: 100%; justify-content: center; }
-        }
-      `}</style>
 
       {/* ══════════════════════════════════════════════════════
           TYPEUI PANEL (required)
