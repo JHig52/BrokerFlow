@@ -71,7 +71,7 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
           placeholder="e.g. Jordan Smith"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors"
+          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent focus:bg-white transition-colors"
         />
       </div>
 
@@ -87,7 +87,7 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
           placeholder="e.g. +1 555 000 0000"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors"
+          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent focus:bg-white transition-colors"
         />
         <p className="mt-1.5 text-xs text-gray-400">Used for account recovery and future notifications</p>
       </div>
@@ -106,7 +106,7 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
           className={`w-full py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] ${
             saved
               ? "bg-green-500 text-white"
-              : "bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              : "bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] text-white disabled:opacity-50 disabled:cursor-not-allowed"
           }`}
         >
           {saving ? "Saving…" : saved ? "Saved ✓" : "Save changes"}

@@ -121,8 +121,8 @@ export default async function SettingsPage() {
             className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 active:bg-gray-100 transition-colors"
           >
             <div className="flex items-center gap-3.5">
-              <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
-                <svg className="w-4.5 h-4.5 w-[18px] h-[18px] text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <div className="w-9 h-9 bg-[var(--ds-brand-softer)] rounded-xl flex items-center justify-center shrink-0">
+                <svg className="w-4.5 h-4.5 w-[18px] h-[18px] text-[var(--ds-brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                 </svg>
               </div>

@@ -129,7 +129,7 @@ export default function BrokerInviteSection() {
                 href={invite.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-[var(--ds-brand)] hover:underline"
               >
                 Preview ↗
               </a>
@@ -152,7 +152,7 @@ export default function BrokerInviteSection() {
           <button
             onClick={generate}
             disabled={generating}
-            className="inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[var(--ds-brand)] text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-[var(--ds-brand-strong)] active:scale-95 transition-all disabled:opacity-50"
           >
             {generating ? (
               <>

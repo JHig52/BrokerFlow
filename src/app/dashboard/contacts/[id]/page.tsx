@@ -16,7 +16,7 @@ const STAGE_LABELS: Record<string, string> = {
 
 const STAGE_COLORS: Record<string, string> = {
   new_lead:             "bg-gray-100 text-gray-500",
-  site_visit_scheduled: "bg-blue-100 text-blue-600",
+  site_visit_scheduled: "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]",
   site_visit_done:      "bg-indigo-100 text-indigo-600",
   reservation_fee_paid: "bg-violet-100 text-violet-600",
   cts_signed:           "bg-purple-100 text-purple-600",
@@ -83,8 +83,8 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
           </Link>
-          <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-            <span className="text-sm font-bold text-blue-600">{initials(contact.full_name)}</span>
+          <div className="w-9 h-9 rounded-full bg-[var(--ds-brand-soft)] flex items-center justify-center shrink-0">
+            <span className="text-sm font-bold text-[var(--ds-brand)]">{initials(contact.full_name)}</span>
           </div>
           <div>
             <h1 className="text-lg font-extrabold tracking-tight text-gray-900 leading-none">{contact.full_name}</h1>
@@ -105,7 +105,7 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
             <p className="text-xs text-gray-400 mt-0.5">Closed</p>
           </div>
           <div className="bg-white rounded-2xl border border-gray-100 p-4 text-center">
-            <p className="text-lg font-extrabold text-blue-700 leading-tight">{phpFmt(totalCommission)}</p>
+            <p className="text-lg font-extrabold text-[var(--ds-brand)] leading-tight">{phpFmt(totalCommission)}</p>
             <p className="text-xs text-gray-400 mt-0.5">Unit value</p>
           </div>
         </div>

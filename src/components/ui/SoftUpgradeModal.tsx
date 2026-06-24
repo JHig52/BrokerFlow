@@ -40,8 +40,8 @@ export default function SoftUpgradeModal({ onClose }: Props) {
 
         <div className="px-6 pt-6 pb-2">
           {/* Icon */}
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
-            <svg className="w-6 h-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style={{ background: "var(--ds-brand-softer)" }}>
+            <svg className="w-6 h-6 text-[var(--ds-brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round"
                 d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
@@ -68,7 +68,7 @@ export default function SoftUpgradeModal({ onClose }: Props) {
         >
           <a
             href="/checkout"
-            className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold py-3 rounded-xl text-center transition-all"
+            className="w-full text-white text-sm font-semibold py-3 rounded-xl text-center transition-all active:scale-[0.98]" style={{ background: "linear-gradient(180deg,var(--ds-brand) 0%,var(--ds-brand-strong) 100%)" }}
           >
             Try Solo free for 30 days
           </a>

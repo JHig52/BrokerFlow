@@ -19,7 +19,7 @@ function initials(name: string) {
 
 const STAGE_COLORS: Record<string, string> = {
   new_lead:              "bg-gray-100 text-gray-500",
-  site_visit_scheduled:  "bg-blue-100 text-blue-600",
+  site_visit_scheduled:  "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]",
   site_visit_done:       "bg-indigo-100 text-indigo-600",
   reservation_fee_paid:  "bg-violet-100 text-violet-600",
   cts_signed:            "bg-purple-100 text-purple-600",
@@ -83,7 +83,7 @@ export default function ContactsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name, phone, or email…"
-            className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)]"
           />
         </div>
 
@@ -119,11 +119,11 @@ export default function ContactsPage() {
                 <li key={c.id}>
                   <Link
                     href={`/dashboard/contacts/${c.id}`}
-                    className="flex items-center gap-3.5 bg-white rounded-2xl border border-gray-100 p-4 hover:border-blue-200 hover:shadow-sm active:scale-[0.99] transition-all"
+                    className="flex items-center gap-3.5 bg-white rounded-2xl border border-gray-100 p-4 hover:border-[var(--ds-brand-medium)] hover:shadow-sm active:scale-[0.99] transition-all"
                   >
                     {/* Avatar */}
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                      <span className="text-sm font-bold text-blue-600">{initials(c.full_name)}</span>
+                    <div className="w-10 h-10 rounded-full bg-[var(--ds-brand-soft)] flex items-center justify-center shrink-0">
+                      <span className="text-sm font-bold text-[var(--ds-brand)]">{initials(c.full_name)}</span>
                     </div>
 
                     {/* Info */}

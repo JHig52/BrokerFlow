@@ -6,7 +6,7 @@ interface Props {
 }
 
 const TYPE_CONFIG: Record<ActivityEntry["type"], { icon: string; color: string }> = {
-  stage_change: { icon: "→", color: "bg-blue-100 text-blue-600" },
+  stage_change: { icon: "→", color: "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]" },
   note:         { icon: "✎", color: "bg-yellow-100 text-yellow-700" },
   doc_received: { icon: "✓", color: "bg-green-100 text-green-700" },
   call:         { icon: "☎", color: "bg-violet-100 text-violet-600" },

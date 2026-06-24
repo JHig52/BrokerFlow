@@ -19,18 +19,30 @@ function NavItem({
   children: React.ReactNode;
   badge?: number;
 }) {
-  const cls = `flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm transition-colors ${
+  const cls = [
+    "flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors",
     active
-      ? "bg-blue-50 text-blue-700 font-semibold"
-      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium"
-  }`;
+      ? "font-semibold"
+      : "font-medium",
+  ].join(" ");
+
+  const activeStyle = active
+    ? { background: "var(--ds-brand-softer)", color: "var(--ds-brand)" }
+    : undefined;
 
   const inner = (
     <>
-      <span className="shrink-0">{icon}</span>
-      <span className="flex-1">{children}</span>
+      <span className="shrink-0" style={active ? { color: "var(--ds-brand)" } : { color: "var(--ds-text-subtle)" }}>
+        {icon}
+      </span>
+      <span className="flex-1" style={active ? { color: "var(--ds-brand)" } : { color: "var(--ds-text-body)" }}>
+        {children}
+      </span>
       {badge != null && badge > 0 && (
-        <span className="shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
+        <span
+          className="shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-white text-[10px] font-bold leading-none"
+          style={{ background: "#EF4444" }}
+        >
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -38,15 +50,42 @@ function NavItem({
   );
 
   if (href) {
-    return <Link href={href} className={cls}>{inner}</Link>;
+    return (
+      <Link
+        href={href}
+        className={cls}
+        style={activeStyle}
+        onMouseEnter={(e) => {
+          if (!active) e.currentTarget.style.background = "var(--ds-bg-medium)";
+        }}
+        onMouseLeave={(e) => {
+          if (!active) e.currentTarget.style.background = "";
+        }}
+      >
+        {inner}
+      </Link>
+    );
   }
-  return <div className={cls}>{inner}</div>;
+  return (
+    <div
+      className={cls}
+      style={activeStyle}
+      onMouseEnter={(e) => {
+        if (!active) (e.currentTarget as HTMLElement).style.background = "var(--ds-bg-medium)";
+      }}
+      onMouseLeave={(e) => {
+        if (!active) (e.currentTarget as HTMLElement).style.background = "";
+      }}
+    >
+      {inner}
+    </div>
+  );
 }
 
 export default function SideNav() {
   const pathname = usePathname();
   const { followUps, isFree, loadingBell, removeFollowUp } = useDashboardData();
-  const [drawerOpen, setDrawerOpen]   = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const count       = followUps.length;
   const onPipeline  = pathname.startsWith("/dashboard/pipeline") || pathname.startsWith("/dashboard/deals");
@@ -61,9 +100,21 @@ export default function SideNav() {
     </svg>
   );
 
+  const contactsIcon = (active: boolean) => (
+    <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.5 : 1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+    </svg>
+  );
+
   const inventoryIcon = (active: boolean) => (
     <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.5 : 1.8}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+    </svg>
+  );
+
+  const teamIcon = (active: boolean) => (
+    <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.5 : 1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
     </svg>
   );
 
@@ -90,23 +141,38 @@ export default function SideNav() {
         isFree={isFree}
       />
 
-      <nav className="hidden lg:flex flex-col fixed left-0 top-0 bottom-0 w-56 bg-white border-r border-gray-100 z-20"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      <nav
+        className="hidden lg:flex flex-col fixed left-0 top-0 bottom-0 w-56 z-20"
+        style={{
+          background: "var(--ds-bg)",
+          borderRight: "1px solid var(--ds-border)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+        }}
       >
         {/* Brand mark */}
         <div className="px-5 pt-6 pb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
+          <Link href="/dashboard/pipeline" className="flex items-center gap-2.5 no-underline">
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+              style={{
+                background: "linear-gradient(135deg, var(--ds-brand) 0%, var(--ds-brand-strong) 100%)",
+                boxShadow: "var(--shadow-sm)",
+              }}
+            >
               <span className="text-white font-black text-xs leading-none tracking-tight">BF</span>
             </div>
             <div className="min-w-0">
-              <p className="font-extrabold text-[13px] text-gray-900 leading-none tracking-tight">BrokerFlow</p>
-              <p className="text-[10px] text-gray-400 mt-0.5 leading-none">Real Estate Pipeline</p>
+              <p className="font-bold text-[13px] leading-none tracking-tight" style={{ color: "var(--ds-text-heading)" }}>
+                BrokerFlow
+              </p>
+              <p className="text-[10px] mt-0.5 leading-none" style={{ color: "var(--ds-text-subtle)" }}>
+                Real Estate Pipeline
+              </p>
             </div>
-          </div>
+          </Link>
         </div>
 
-        <div className="h-px bg-gray-100 mx-4" />
+        <div className="h-px mx-4" style={{ background: "var(--ds-border)" }} />
 
         {/* Navigation */}
         <div className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
@@ -114,11 +180,7 @@ export default function SideNav() {
             Pipeline
           </NavItem>
 
-          <NavItem href="/dashboard/contacts" active={onContacts} icon={
-            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onContacts ? 2.5 : 1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-            </svg>
-          }>
+          <NavItem href="/dashboard/contacts" active={onContacts} icon={contactsIcon(onContacts)}>
             Contacts
           </NavItem>
 
@@ -126,28 +188,45 @@ export default function SideNav() {
             Inventory
           </NavItem>
 
-          <NavItem href="/dashboard/team" active={onTeam} icon={
-            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onTeam ? 2.5 : 1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          }>
+          <NavItem href="/dashboard/team" active={onTeam} icon={teamIcon(onTeam)}>
             Team
           </NavItem>
 
           <button
             onClick={() => setDrawerOpen(true)}
-            className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
+            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors text-left font-medium"
+            style={
               drawerOpen
-                ? "bg-blue-50 text-blue-700 font-semibold"
+                ? { background: "var(--ds-brand-softer)", color: "var(--ds-brand)" }
                 : !loadingBell && count > 0
-                ? "text-amber-600 hover:bg-amber-50 font-medium"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium"
-            }`}
+                ? { color: "#D97706" }
+                : { color: "var(--ds-text-body)" }
+            }
+            onMouseEnter={(e) => {
+              if (!drawerOpen) e.currentTarget.style.background = "var(--ds-bg-medium)";
+            }}
+            onMouseLeave={(e) => {
+              if (!drawerOpen) e.currentTarget.style.background = "";
+            }}
           >
-            <span className="shrink-0">{bellIcon(drawerOpen)}</span>
+            <span
+              className="shrink-0"
+              style={{
+                color: drawerOpen
+                  ? "var(--ds-brand)"
+                  : !loadingBell && count > 0
+                  ? "#D97706"
+                  : "var(--ds-text-subtle)",
+              }}
+            >
+              {bellIcon(drawerOpen)}
+            </span>
             <span className="flex-1">Follow-ups</span>
             {!loadingBell && count > 0 && (
-              <span className="shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none">
+              <span
+                className="shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-white text-[10px] font-bold leading-none"
+                style={{ background: "#EF4444" }}
+              >
                 {count > 99 ? "99+" : count}
               </span>
             )}
@@ -158,17 +237,28 @@ export default function SideNav() {
           </NavItem>
         </div>
 
-        <div className="h-px bg-gray-100 mx-4" />
+        <div className="h-px mx-4" style={{ background: "var(--ds-border)" }} />
 
         {/* Plan badge */}
         {isFree && (
           <div className="px-4 py-4">
-            <div className="bg-blue-50 border border-blue-100 rounded-xl px-3.5 py-3">
-              <p className="text-xs font-bold text-blue-800 leading-none">Free plan</p>
-              <p className="text-[11px] text-blue-600/70 mt-1 leading-relaxed">Limited to 5 active deals</p>
+            <div
+              className="rounded-xl px-3.5 py-3"
+              style={{
+                background: "var(--ds-brand-softer)",
+                border: "1px solid var(--ds-brand-medium)",
+              }}
+            >
+              <p className="text-xs font-bold leading-none" style={{ color: "var(--ds-brand)" }}>
+                Free plan
+              </p>
+              <p className="text-[11px] mt-1 leading-relaxed" style={{ color: "var(--ds-text-body)" }}>
+                Upgrade for unlimited deals
+              </p>
               <Link
                 href="/dashboard/settings/billing"
-                className="mt-2.5 flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 transition-colors"
+                className="mt-2.5 flex items-center gap-1 text-xs font-bold transition-colors no-underline"
+                style={{ color: "var(--ds-brand)" }}
               >
                 Upgrade
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

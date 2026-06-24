@@ -30,16 +30,16 @@ export default function PerDealPrompt({ dealName, checkoutUrl, onClose }: Props)
           </p>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-5">
-          <p className="text-sm font-semibold text-blue-800 mb-1">Per-Deal Charge — ₱199</p>
-          <p className="text-xs text-blue-600 leading-relaxed">
+        <div className="bg-[var(--ds-brand-softer)] border border-[var(--ds-brand-medium)] rounded-2xl p-4 mb-5">
+          <p className="text-sm font-semibold text-[var(--ds-brand)] mb-1">Per-Deal Charge — ₱199</p>
+          <p className="text-xs text-[var(--ds-brand)] leading-relaxed">
             Your plan charges ₱199 for each closed deal. Pay now to keep your account in good standing.
           </p>
         </div>
 
         <button
           onClick={() => { window.location.href = checkoutUrl; }}
-          className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-2xl transition-colors"
+          className="w-full py-3.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] text-white font-semibold text-sm rounded-2xl transition-colors"
         >
           Pay ₱199 Now
         </button>

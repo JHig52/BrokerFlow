@@ -132,7 +132,7 @@ const STATUS_CONFIG: Record<InventoryStatus, { label: string; color: string; nex
   available: { label: "Available", color: "bg-green-100 text-green-700",  next: "reserved"  },
   reserved:  { label: "Reserved",  color: "bg-amber-100 text-amber-700",  next: "sold"       },
   sold:      { label: "Sold",       color: "bg-gray-100 text-gray-500",   next: "available"  },
-  for_lease: { label: "For Lease", color: "bg-blue-100 text-blue-700",    next: "available"  },
+  for_lease: { label: "For Lease", color: "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]",    next: "available"  },
 };
 
 function formatPrice(centavos: number | null): string {
@@ -195,7 +195,7 @@ function CardMenu({ item, onEdit, onDelete, onCreateDeal }: CardMenuProps) {
         <div className="absolute right-0 top-8 z-50 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 overflow-hidden">
           <button
             onClick={() => { setOpen(false); onCreateDeal(); }}
-            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[var(--ds-brand)] hover:bg-[var(--ds-brand-softer)] transition-colors font-medium"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -351,7 +351,7 @@ function CreateDealSheet({ item, onClose }: CreateDealSheetProps) {
           </button>
           <a
             href="/dashboard/pipeline"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] text-white text-sm font-semibold transition-colors"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -552,7 +552,7 @@ export default function InventoryPage() {
             </div>
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.96] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.96] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -571,7 +571,7 @@ export default function InventoryPage() {
               placeholder="Search developer or project…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-9 py-2.5 text-sm bg-gray-100 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-9 pr-9 py-2.5 text-sm bg-gray-100 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)]"
             />
             {search && (
               <button
@@ -593,7 +593,7 @@ export default function InventoryPage() {
                 onClick={() => setStatusFilter(s)}
                 className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors active:scale-[0.95] capitalize ${
                   statusFilter === s
-                    ? "bg-blue-600 text-white border-blue-600"
+                    ? "bg-[var(--ds-brand)] text-white border-[var(--ds-brand)]"
                     : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
                 }`}
               >
@@ -607,7 +607,7 @@ export default function InventoryPage() {
                 onClick={() => setUnitFilter(t)}
                 className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors active:scale-[0.95] ${
                   unitFilter === t
-                    ? "bg-blue-600 text-white border-blue-600"
+                    ? "bg-[var(--ds-brand)] text-white border-[var(--ds-brand)]"
                     : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
                 }`}
               >
@@ -634,7 +634,7 @@ export default function InventoryPage() {
         {error && (
           <div className="text-center py-16">
             <p className="text-sm text-red-500">{error}</p>
-            <button onClick={() => window.location.reload()} className="mt-3 text-sm text-blue-600 hover:underline">
+            <button onClick={() => window.location.reload()} className="mt-3 text-sm text-[var(--ds-brand)] hover:underline">
               Retry
             </button>
           </div>
@@ -651,7 +651,7 @@ export default function InventoryPage() {
                 </p>
                 <button
                   onClick={() => setShowModal(true)}
-                  className="bg-blue-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-blue-700 active:scale-[0.97] transition-colors"
+                  className="bg-[var(--ds-brand)] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[var(--ds-brand-strong)] active:scale-[0.97] transition-colors"
                 >
                   Add First Unit
                 </button>
@@ -744,7 +744,7 @@ export default function InventoryPage() {
                               disabled={togglingTeamId === item.id}
                               className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
                                 item.team_visible
-                                  ? "bg-blue-50 border-blue-200 text-blue-700"
+                                  ? "bg-[var(--ds-brand-softer)] border-[var(--ds-brand-medium)] text-[var(--ds-brand)]"
                                   : "bg-gray-50 border-gray-200 text-gray-400"
                               }`}
                             >
@@ -777,7 +777,7 @@ export default function InventoryPage() {
             <div ref={sentinelRef} className="h-1" />
             {loadingMore && (
               <div className="flex justify-center py-6">
-                <svg className="w-5 h-5 text-blue-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[var(--ds-brand-medium)] animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"/>
                 </svg>

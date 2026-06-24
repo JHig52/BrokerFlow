@@ -19,7 +19,8 @@ export default function FAB() {
   return (
     <button
       onClick={() => router.push("/dashboard/pipeline")}
-      className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center hover:bg-blue-700 active:scale-95 transition-all md:hidden"
+      className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full text-white shadow-lg flex items-center justify-center active:scale-95 transition-all md:hidden"
+      style={{ background: "linear-gradient(180deg,var(--ds-brand) 0%,var(--ds-brand-strong) 100%)" }}
       aria-label="Go to pipeline"
     >
       <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

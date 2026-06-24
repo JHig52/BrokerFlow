@@ -96,7 +96,7 @@ export default function TeamInviteSection() {
           <button
             onClick={generate}
             disabled={generating}
-            className="inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-blue-700 active:scale-[0.97] transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[var(--ds-brand)] text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-[var(--ds-brand-strong)] active:scale-[0.97] transition-all disabled:opacity-50"
           >
             {generating ? "Generating..." : "Generate Invite Link"}
           </button>

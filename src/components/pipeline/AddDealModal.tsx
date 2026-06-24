@@ -53,7 +53,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-const INPUT = "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+const INPUT = "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent";
 
 const STAGE_LABELS: Record<string, string> = {
   new_lead: "Lead", site_visit_scheduled: "Site Visit", site_visit_done: "Visit Done",
@@ -323,8 +323,8 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                 <button key={pt.value} type="button" onClick={() => setPropertyType(pt.value)}
                   className={`flex flex-col items-center gap-1 py-2 rounded-xl text-xs font-medium border transition-colors ${
                     propertyType === pt.value
-                      ? "bg-blue-600 border-blue-600 text-white"
-                      : "border-gray-200 text-gray-600 hover:border-blue-300 bg-gray-50"
+                      ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
+                      : "border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)] bg-gray-50"
                   }`}>
                   <span className="text-base">{pt.icon}</span>
                   <span className="leading-none text-center" style={{ fontSize: "10px" }}>{pt.label}</span>
@@ -337,14 +337,14 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
           <Field label="Client Name" required>
             <div className="relative">
               {linkedContact ? (
-                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-blue-300 bg-blue-50">
-                  <div className="w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center shrink-0">
-                    <span className="text-[9px] font-bold text-blue-700">{initials(linkedContact.full_name)}</span>
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[var(--ds-brand-medium)] bg-[var(--ds-brand-softer)]">
+                  <div className="w-6 h-6 rounded-full bg-[var(--ds-brand-medium)] flex items-center justify-center shrink-0">
+                    <span className="text-[9px] font-bold text-[var(--ds-brand)]">{initials(linkedContact.full_name)}</span>
                   </div>
-                  <span className="flex-1 text-sm font-semibold text-blue-800 truncate">{linkedContact.full_name}</span>
-                  <span className="text-[10px] text-blue-500 shrink-0">linked</span>
+                  <span className="flex-1 text-sm font-semibold text-[var(--ds-brand)] truncate">{linkedContact.full_name}</span>
+                  <span className="text-[10px] text-[var(--ds-brand)] shrink-0">linked</span>
                   <button type="button" onClick={unlinkContact}
-                    className="ml-1 text-blue-400 hover:text-blue-600 transition-colors" aria-label="Unlink contact">
+                    className="ml-1 text-[var(--ds-brand-medium)] hover:text-[var(--ds-brand)] transition-colors" aria-label="Unlink contact">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -370,16 +370,16 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                     return (
                       <button key={c.id} type="button"
                         onMouseDown={(e) => { e.preventDefault(); selectContact(c); }}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-blue-50 transition-colors text-left">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                          <span className="text-xs font-bold text-blue-600">{initials(c.full_name)}</span>
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--ds-brand-softer)] transition-colors text-left">
+                        <div className="w-8 h-8 rounded-full bg-[var(--ds-brand-soft)] flex items-center justify-center shrink-0">
+                          <span className="text-xs font-bold text-[var(--ds-brand)]">{initials(c.full_name)}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-gray-900 truncate">{c.full_name}</p>
                           <p className="text-xs text-gray-400 truncate">{c.phone ?? c.email ?? "No contact info"}</p>
                         </div>
                         {latestDeal && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 shrink-0">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ds-brand-soft)] text-[var(--ds-brand)] shrink-0">
                             {STAGE_LABELS[latestDeal.stage] ?? latestDeal.stage}
                           </span>
                         )}
@@ -407,7 +407,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
               value={form.buyer_phone}
               onChange={(e) => set("buyer_phone", e.target.value)}
               readOnly={!!linkedContact}
-              className={`w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${linkedContact ? "bg-gray-50 text-gray-500" : ""}`} />
+              className={`w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent ${linkedContact ? "bg-gray-50 text-gray-500" : ""}`} />
           </Field>
 
           {/* Developer */}
@@ -464,7 +464,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                 </Field>
               </div>
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                <div className={`relative w-9 h-5 rounded-full transition-colors ${form.parking_included ? "bg-blue-600" : "bg-gray-200"}`}
+                <div className={`relative w-9 h-5 rounded-full transition-colors ${form.parking_included ? "bg-[var(--ds-brand)]" : "bg-gray-200"}`}
                   onClick={() => set("parking_included", !form.parking_included)}>
                   <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.parking_included ? "translate-x-4" : "translate-x-0.5"}`} />
                 </div>
@@ -527,8 +527,8 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                     <button key={lc.value} type="button" onClick={() => set("lot_classification", lc.value)}
                       className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
                         form.lot_classification === lc.value
-                          ? "bg-blue-600 border-blue-600 text-white"
-                          : "border-gray-300 text-gray-600 hover:border-blue-400"
+                          ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
+                          : "border-gray-300 text-gray-600 hover:border-[var(--ds-brand-medium)]"
                       }`}>
                       {lc.label}
                     </button>
@@ -542,7 +542,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                 </Field>
                 <div className="flex items-end pb-0.5">
                   <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                    <div className={`relative w-9 h-5 rounded-full transition-colors ${form.corner_lot ? "bg-blue-600" : "bg-gray-200"}`}
+                    <div className={`relative w-9 h-5 rounded-full transition-colors ${form.corner_lot ? "bg-[var(--ds-brand)]" : "bg-gray-200"}`}
                       onClick={() => set("corner_lot", !form.corner_lot)}>
                       <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.corner_lot ? "translate-x-4" : "translate-x-0.5"}`} />
                     </div>
@@ -560,8 +560,8 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                 <button key={opt.value} type="button" onClick={() => set("financing_type", opt.value)}
                   className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
                     form.financing_type === opt.value
-                      ? "bg-blue-600 border-blue-600 text-white"
-                      : "border-gray-300 text-gray-600 hover:border-blue-400"
+                      ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
+                      : "border-gray-300 text-gray-600 hover:border-[var(--ds-brand-medium)]"
                   }`}>
                   {opt.label}
                 </button>
@@ -584,7 +584,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
           {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
           <button type="submit" disabled={loading || !form.buyer_name.trim()}
-            className="w-full bg-blue-600 text-white rounded-xl py-3 text-sm font-semibold hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-colors mt-1">
+            className="w-full bg-[var(--ds-brand)] text-white rounded-xl py-3 text-sm font-semibold hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-colors mt-1">
             {loading ? "Creating…" : "Add to Pipeline"}
           </button>
         </form>

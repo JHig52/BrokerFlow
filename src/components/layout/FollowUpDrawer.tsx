@@ -159,7 +159,9 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                     <Link
                       href={`/dashboard/deals/${f.id}`}
                       onClick={onClose}
-                      className="text-sm font-semibold text-gray-900 hover:text-blue-600 transition-colors leading-tight block truncate"
+                      className="text-sm font-semibold transition-colors leading-tight block truncate" style={{ color: "var(--ds-text-heading)" }}
+                      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ds-brand)")}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = "var(--ds-text-heading)")}
                     >
                       {f.buyer_name}
                     </Link>

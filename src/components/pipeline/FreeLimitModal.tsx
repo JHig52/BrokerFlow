@@ -66,7 +66,7 @@ export default function FreeLimitModal({ onClose }: Props) {
         >
           <a
             href="/checkout"
-            className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold py-3 rounded-xl text-center transition-all"
+            className="w-full bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] text-white text-sm font-semibold py-3 rounded-xl text-center transition-all"
           >
             {PAYMENT_LIVE ? "Upgrade Now" : "Get Full Access"}
           </a>

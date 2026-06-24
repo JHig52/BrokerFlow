@@ -31,7 +31,7 @@ export default function UpgradeGate({
       </div>
       <Link
         href={`/checkout?plan=${plan}`}
-        className="shrink-0 text-xs font-bold text-blue-600 border border-blue-200 px-3 py-1.5 rounded-full hover:bg-blue-50 transition-colors whitespace-nowrap active:scale-95"
+        className="shrink-0 text-xs font-bold text-[var(--ds-brand)] border border-[var(--ds-brand-medium)] px-3 py-1.5 rounded-full hover:bg-[var(--ds-brand-softer)] transition-colors whitespace-nowrap active:scale-95"
       >
         Upgrade →
       </Link>

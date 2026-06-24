@@ -30,7 +30,7 @@ const STATUS_COLORS: Record<InventoryStatus, string> = {
   available: "bg-green-600 text-white border-green-600",
   reserved:  "bg-amber-500 text-white border-amber-500",
   sold:      "bg-gray-600 text-white border-gray-600",
-  for_lease: "bg-blue-600 text-white border-blue-600",
+  for_lease: "bg-[var(--ds-brand)] text-white border-[var(--ds-brand)]",
 };
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -82,7 +82,7 @@ function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: bool
         role="switch"
         aria-checked={value}
         onClick={() => onChange(!value)}
-        className={`relative w-9 h-5 rounded-full transition-colors duration-150 ${value ? "bg-blue-600" : "bg-gray-200"}`}
+        className={`relative w-9 h-5 rounded-full transition-colors duration-150 ${value ? "bg-[var(--ds-brand)]" : "bg-gray-200"}`}
       >
         <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-150 ${value ? "translate-x-4" : "translate-x-0.5"}`} />
       </button>
@@ -329,7 +329,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
   }
 
   // ─── Styles ──────────────────────────────────────────────────────────────
-  const inputCls = "w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
+  const inputCls = "w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent";
   const labelCls = "block text-xs font-semibold text-gray-500 mb-1.5";
   const isAutoPrice = (propertyType === "condo" && !!form.unit_area_sqm && !!form.price_per_sqm)
     || (propertyType === "lot" && !!form.lot_area_sqm && !!form.price_per_sqm)
@@ -382,8 +382,8 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                   onClick={() => setPropertyType(value)}
                   className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-[background-color,color,border-color] duration-150 active:scale-[0.96] ${
                     propertyType === value
-                      ? "bg-blue-600 border-blue-600 text-white"
-                      : "bg-white border-gray-200 text-gray-600 hover:border-blue-300"
+                      ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
+                      : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"
                   }`}
                 >
                   {label}
@@ -462,7 +462,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                 <div className="flex gap-1">
                   {(["Q1", "Q2", "Q3", "Q4"] as const).map((q) => (
                     <button key={q} type="button" onClick={() => set("turnover_quarter", form.turnover_quarter === q ? "" : q)}
-                      className={`text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100 ${form.turnover_quarter === q ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-gray-200 text-gray-600 hover:border-blue-300"}`}>
+                      className={`text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100 ${form.turnover_quarter === q ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white" : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"}`}>
                       {q}
                     </button>
                   ))}
@@ -558,7 +558,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
               <div className="flex gap-2">
                 {(["1", "2", "3+"] as const).map((s) => (
                   <button key={s} type="button" onClick={() => set("storeys", form.storeys === s ? "" : s)}
-                    className={`text-xs font-medium px-4 py-2 rounded-lg border transition-colors duration-100 ${form.storeys === s ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-gray-200 text-gray-600 hover:border-blue-300"}`}>
+                    className={`text-xs font-medium px-4 py-2 rounded-lg border transition-colors duration-100 ${form.storeys === s ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white" : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"}`}>
                     {s}
                   </button>
                 ))}
@@ -572,7 +572,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
                   <div className="flex gap-1">
                     {(["Q1","Q2","Q3","Q4"] as const).map((q) => (
                       <button key={q} type="button" onClick={() => set("turnover_quarter", form.turnover_quarter === q ? "" : q)}
-                        className={`text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100 ${form.turnover_quarter === q ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-gray-200 text-gray-600 hover:border-blue-300"}`}>
+                        className={`text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100 ${form.turnover_quarter === q ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white" : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"}`}>
                         {q}
                       </button>
                     ))}
@@ -642,7 +642,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
           <div className="mb-4">
             <label className={labelCls}>
               List Price (₱)
-              {isAutoPrice && <span className="ml-1.5 text-blue-500 font-normal">auto-computed</span>}
+              {isAutoPrice && <span className="ml-1.5 text-[var(--ds-brand)] font-normal">auto-computed</span>}
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
@@ -713,7 +713,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
               <>
                 <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,.heic,.heif" multiple className="sr-only" onChange={handleFileChange} />
                 <button type="button" onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-3 border-2 border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors flex items-center justify-center gap-2">
+                  className="w-full py-3 border-2 border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:border-[var(--ds-brand-medium)] hover:text-[var(--ds-brand)] transition-colors flex items-center justify-center gap-2">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -736,7 +736,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
           <div className="pb-4">
             <button type="submit" disabled={saving}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm rounded-2xl transition-[transform,background-color] duration-150">
+              className="w-full py-3.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm rounded-2xl transition-[transform,background-color] duration-150">
               {saving ? (isEdit ? "Saving…" : "Adding…") : (isEdit ? "Save Changes" : "Add to Inventory")}
             </button>
           </div>

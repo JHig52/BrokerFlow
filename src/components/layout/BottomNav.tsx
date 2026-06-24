@@ -30,8 +30,12 @@ export default function BottomNav() {
       />
 
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-100 lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="fixed bottom-0 left-0 right-0 z-30 lg:hidden"
+        style={{
+          background: "var(--ds-bg)",
+          borderTop: "1px solid var(--ds-border)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+        }}
       >
         <div className="max-w-3xl mx-auto flex items-stretch h-16">
 
@@ -39,11 +43,11 @@ export default function BottomNav() {
           <Link
             href="/dashboard/pipeline"
             className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
-              onPipeline ? "text-blue-600" : "text-gray-400 hover:text-gray-600"
+              onPipeline ? "text-[var(--ds-brand)]" : "text-gray-400 hover:text-gray-600"
             }`}
           >
             {onPipeline && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] rounded-b-full" style={{ background: "var(--ds-brand)" }} />
             )}
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onPipeline ? 2.5 : 1.8}>
               <path strokeLinecap="round" strokeLinejoin="round"
@@ -58,11 +62,11 @@ export default function BottomNav() {
           <Link
             href="/dashboard/contacts"
             className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
-              onContacts ? "text-blue-600" : "text-gray-400 hover:text-gray-600"
+              onContacts ? "text-[var(--ds-brand)]" : "text-gray-400 hover:text-gray-600"
             }`}
           >
             {onContacts && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] rounded-b-full" style={{ background: "var(--ds-brand)" }} />
             )}
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onContacts ? 2.5 : 1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -76,11 +80,11 @@ export default function BottomNav() {
           <Link
             href="/dashboard/inventory"
             className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
-              onInventory ? "text-blue-600" : "text-gray-400 hover:text-gray-600"
+              onInventory ? "text-[var(--ds-brand)]" : "text-gray-400 hover:text-gray-600"
             }`}
           >
             {onInventory && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] rounded-b-full" style={{ background: "var(--ds-brand)" }} />
             )}
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onInventory ? 2.5 : 1.8}>
               <path strokeLinecap="round" strokeLinejoin="round"
@@ -95,11 +99,11 @@ export default function BottomNav() {
           <Link
             href="/dashboard/team"
             className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
-              onTeam ? "text-blue-600" : "text-gray-400 hover:text-gray-600"
+              onTeam ? "text-[var(--ds-brand)]" : "text-gray-400 hover:text-gray-600"
             }`}
           >
             {onTeam && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] rounded-b-full" style={{ background: "var(--ds-brand)" }} />
             )}
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onTeam ? 2.5 : 1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -113,11 +117,11 @@ export default function BottomNav() {
           <Link
             href="/dashboard/settings"
             className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
-              onSettings ? "text-blue-600" : "text-gray-400 hover:text-gray-600"
+              onSettings ? "text-[var(--ds-brand)]" : "text-gray-400 hover:text-gray-600"
             }`}
           >
             {onSettings && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] rounded-b-full" style={{ background: "var(--ds-brand)" }} />
             )}
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onSettings ? 2.5 : 1.8}>
               <path strokeLinecap="round" strokeLinejoin="round"
@@ -134,14 +138,14 @@ export default function BottomNav() {
             onClick={() => setDrawerOpen(true)}
             className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88] ${
               onAlerts
-                ? "text-blue-600"
+                ? "text-[var(--ds-brand)]"
                 : count > 0
                 ? "text-amber-500 hover:text-amber-600"
                 : "text-gray-400 hover:text-gray-600"
             }`}
           >
             {onAlerts && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] bg-blue-600 rounded-b-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[4px] rounded-b-full" style={{ background: "var(--ds-brand)" }} />
             )}
             <span className="relative inline-flex">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={onAlerts ? 2.5 : 1.8}>

@@ -132,7 +132,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
         onTouchEnd={onTouchEnd}
         className={`deal-card bg-white rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group ${
           isDragging
-            ? "is-dragging shadow-xl rotate-1 scale-105 border-blue-400"
+            ? "is-dragging shadow-xl rotate-1 scale-105 border-[var(--ds-brand)]"
             : isStale
             ? "border-amber-200"
             : "border-gray-100"
@@ -145,7 +145,10 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
             onClick={(e) => e.stopPropagation()}
             draggable={false}
           >
-            <p className="font-bold text-sm text-gray-900 leading-tight truncate group-hover:text-blue-600 transition-colors">
+            <p className="font-bold text-sm leading-tight truncate transition-colors" style={{ color: "var(--ds-text-heading)" }}
+               onMouseEnter={(e) => { const p = (e.target as HTMLElement); p.style.color = "var(--ds-brand)"; }}
+               onMouseLeave={(e) => { const p = (e.target as HTMLElement); p.style.color = "var(--ds-text-heading)"; }}
+            >
               {highlight(deal.clientName, searchQuery)}
             </p>
           </Link>

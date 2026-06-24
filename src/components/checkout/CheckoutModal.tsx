@@ -92,7 +92,7 @@ export default function CheckoutModal({ plan }: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors"
+        className="bg-[var(--ds-brand)] text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--ds-brand-strong)] transition-colors"
       >
         Proceed to Payment →
       </button>
@@ -133,7 +133,7 @@ export default function CheckoutModal({ plan }: Props) {
                   onClick={() => setMethod(m.id)}
                   className={`flex flex-col justify-between gap-2 p-3 rounded-xl border-2 text-left transition-all ${
                     method === m.id
-                      ? "border-blue-600 bg-blue-50"
+                      ? "border-[var(--ds-brand)] bg-[var(--ds-brand-softer)]"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -178,7 +178,7 @@ export default function CheckoutModal({ plan }: Props) {
             <button
               onClick={handlePay}
               disabled={!method || loading}
-              className="w-full bg-blue-600 text-white rounded-xl py-3 font-semibold text-sm hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full bg-[var(--ds-brand)] text-white rounded-xl py-3 font-semibold text-sm hover:bg-[var(--ds-brand-strong)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading
                 ? "Redirecting to payment…"

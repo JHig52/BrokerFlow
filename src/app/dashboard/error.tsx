@@ -35,7 +35,7 @@ export default function DashboardError({
           </button>
           <Link
             href="/dashboard/pipeline"
-            className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors text-center"
+            className="flex-1 py-3 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] text-white text-sm font-semibold rounded-xl transition-colors text-center"
           >
             Go to Pipeline
           </Link>

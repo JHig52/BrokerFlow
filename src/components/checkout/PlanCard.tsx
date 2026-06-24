@@ -12,11 +12,11 @@ export default function PlanCard({ plan, selected, onSelect }: Props) {
     <button
       type="button"
       onClick={onSelect}
-      className={`relative text-left rounded-2xl p-6 border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+      className={`relative text-left rounded-2xl p-6 border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-brand)] ${
         selected
-          ? "border-blue-600 bg-blue-50 shadow-md"
+          ? "border-[var(--ds-brand)] bg-[var(--ds-brand-softer)] shadow-md"
           : plan.highlighted
-          ? "border-blue-200 bg-white shadow-sm"
+          ? "border-[var(--ds-brand-medium)] bg-white shadow-sm"
           : "border-gray-200 bg-white hover:border-gray-300"
       }`}
     >
@@ -26,7 +26,7 @@ export default function PlanCard({ plan, selected, onSelect }: Props) {
         </span>
       )}
       {plan.highlighted && !plan.badge && (
-        <span className="absolute top-4 right-4 bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        <span className="absolute top-4 right-4 bg-[var(--ds-brand-soft)] text-[var(--ds-brand)] text-xs font-bold px-2 py-0.5 rounded-full">
           Popular
         </span>
       )}
@@ -45,15 +45,15 @@ export default function PlanCard({ plan, selected, onSelect }: Props) {
       <ul className="mt-4 space-y-2">
         {plan.features.map((f) => (
           <li key={f} className="flex items-start gap-2 text-sm text-gray-600">
-            <CheckIcon className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <CheckIcon className="w-4 h-4 text-[var(--ds-brand)] shrink-0 mt-0.5" />
             {f}
           </li>
         ))}
       </ul>
 
       {selected && (
-        <div className="mt-4 flex items-center gap-1.5 text-blue-600 text-sm font-medium">
-          <div className="w-2 h-2 rounded-full bg-blue-600" />
+        <div className="mt-4 flex items-center gap-1.5 text-[var(--ds-brand)] text-sm font-medium">
+          <div className="w-2 h-2 rounded-full bg-[var(--ds-brand)]" />
           Selected
         </div>
       )}

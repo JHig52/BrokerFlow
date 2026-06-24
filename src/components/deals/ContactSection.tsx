@@ -48,7 +48,7 @@ function CopyButton({ text }: { text: string }) {
     } catch {}
   }
   return (
-    <button onClick={copy} title="Copy" className="ml-1.5 text-gray-300 hover:text-blue-500 transition-colors shrink-0">
+    <button onClick={copy} title="Copy" className="ml-1.5 text-gray-300 hover:text-[var(--ds-brand)] transition-colors shrink-0">
       {copied ? (
         <svg className="w-3.5 h-3.5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -108,7 +108,7 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
               onKeyDown={handleKeyDown}
               autoFocus
               rows={2}
-              className="w-full text-sm text-gray-900 border border-blue-400 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full text-sm text-gray-900 border border-[var(--ds-brand-medium)] rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] resize-none"
             />
           ) : (
             <input
@@ -119,19 +119,19 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               autoFocus
-              className="w-full text-sm text-gray-900 border border-blue-400 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full text-sm text-gray-900 border border-[var(--ds-brand-medium)] rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)]"
             />
           )
         ) : (
           <div className="flex items-center gap-1">
             <span
               onClick={() => { setDraft(value); setEditing(true); }}
-              className={`text-sm cursor-text rounded px-1 -mx-1 hover:bg-blue-50 transition-colors flex-1 min-w-0 ${
+              className={`text-sm cursor-text rounded px-1 -mx-1 hover:bg-[var(--ds-brand-softer)] transition-colors flex-1 min-w-0 ${
                 value ? "text-gray-700" : "text-gray-300 italic"
               } ${saving ? "opacity-50" : ""}`}
             >
               {value ? (
-                href ? <a href={href} className="text-blue-600 hover:underline" onClick={(e) => e.stopPropagation()}>{value}</a> : value
+                href ? <a href={href} className="text-[var(--ds-brand)] hover:underline" onClick={(e) => e.stopPropagation()}>{value}</a> : value
               ) : (
                 <span className="text-gray-300">{placeholder ?? "—"}</span>
               )}
@@ -139,7 +139,7 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
             {suffix}
             <button
               onClick={() => { setDraft(value); setEditing(true); }}
-              className="opacity-100 sm:opacity-0 group-hover/field:opacity-100 transition-opacity shrink-0 text-gray-300 hover:text-blue-500"
+              className="opacity-100 sm:opacity-0 group-hover/field:opacity-100 transition-opacity shrink-0 text-gray-300 hover:text-[var(--ds-brand)]"
               title="Edit"
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

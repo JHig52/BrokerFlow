@@ -118,10 +118,10 @@ export default function BillingView({ profile }: Props) {
                 className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors"
               >
                 <div>
-                  <p className="text-sm font-semibold text-blue-600">Subscribe (Card / PayPal)</p>
+                  <p className="text-sm font-semibold text-[var(--ds-brand)]">Subscribe (Card / PayPal)</p>
                   <p className="text-xs text-gray-400 mt-0.5">GCash Virtual Cards accepted · ₱499/month</p>
                 </div>
-                <svg className="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-4 h-4 text-[var(--ds-brand-medium)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                 </svg>
               </a>
@@ -144,7 +144,7 @@ export default function BillingView({ profile }: Props) {
             <div className="px-5 py-4">
               <p className="text-xs text-gray-400">
                 Your subscription is managed by Lemon Squeezy. To cancel, contact{" "}
-                <a href="mailto:support@brokerflow.ph" className="text-blue-500 underline">
+                <a href="mailto:support@brokerflow.ph" className="text-[var(--ds-brand)] underline">
                   support@brokerflow.ph
                 </a>
                 .

@@ -3,9 +3,52 @@
 /* Class-based dark mode — ThemeProvider sets/removes .dark on <html> */
 @variant dark (&:is(.dark *));
 
+/* ===== Clean Design System Tokens ===== */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Backgrounds */
+  --ds-bg:            #FFFFFF;
+  --ds-bg-soft:       #FAFBFC;
+  --ds-bg-medium:     #F2F2F5;
+  --ds-bg-strong:     #EDEDF0;
+
+  /* Brand */
+  --ds-brand:         #6C47FF;
+  --ds-brand-strong:  #5535DC;
+  --ds-brand-soft:    #E8DEFF;
+  --ds-brand-softer:  #F4F0FF;
+  --ds-brand-medium:  #D4C4FF;
+
+  /* Text */
+  --ds-text-heading:  #131316;
+  --ds-text-body:     #5E5F6E;
+  --ds-text-subtle:   #747686;
+  --ds-text-brand:    #6C47FF;
+  --ds-text-white:    #FFFFFF;
+
+  /* Borders */
+  --ds-border:        #E8E8EC;
+  --ds-border-medium: #DFDFE3;
+  --ds-border-dark:   #1F1F25;
+
+  /* Shadows */
+  --shadow-2xs: 0 1px rgb(0 0 0 / 0.04);
+  --shadow-xs:  0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-sm:  0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-md:  0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg:  0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.07);
+  --shadow-xl:  0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+
+  /* Button glint */
+  --color-1-400: rgba(255,255,255,0.15);
+  --color-1-700: rgba(0,0,0,0.08);
+
+  /* Radii */
+  --ds-radius-base:    12px;
+  --ds-radius-default: 8px;
+  --ds-radius-sm:      4px;
 }
 
 @theme inline {
@@ -32,6 +75,17 @@ body {
 .dark {
   --background: #0f0f10;
   --foreground: #f0f0f0;
+}
+
+/* Scroll offset so sticky navbar (≈112px) doesn't clip anchor targets */
+html {
+  scroll-padding-top: 120px;
+}
+
+/* Focus-visible ring — global fallback for interactive elements */
+:focus-visible {
+  outline: 2px solid var(--ds-brand);
+  outline-offset: 2px;
 }
 
 /* Hide scrollbar for filter pill rows */

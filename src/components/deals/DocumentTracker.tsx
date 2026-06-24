@@ -105,7 +105,7 @@ export default function DocumentTracker({ dealId }: Props) {
       {/* Progress bar */}
       <div className="h-1.5 bg-gray-100 rounded-full mb-4 overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${pct === 100 ? "bg-green-500" : "bg-blue-500"}`}
+          className={`h-full rounded-full transition-all duration-500 ${pct === 100 ? "bg-green-500" : "bg-[var(--ds-brand)]"}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -116,7 +116,7 @@ export default function DocumentTracker({ dealId }: Props) {
           onClick={() => setShowMissing((v) => !v)}
           className={`mb-4 text-xs font-medium px-2.5 py-1 rounded-full transition-colors active:scale-95 ${
             showMissing
-              ? "bg-blue-100 text-blue-700"
+              ? "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >

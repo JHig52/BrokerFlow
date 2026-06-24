@@ -9,7 +9,7 @@ interface Props {
 
 const TYPE_CONFIG: Record<InteractionType, { icon: React.ReactNode; label: string; color: string }> = {
   call:       { icon: <PhoneIcon />,    label: "Call",       color: "bg-violet-100 text-violet-600" },
-  message:    { icon: <MessageIcon />,  label: "Message",    color: "bg-blue-100 text-blue-600"    },
+  message:    { icon: <MessageIcon />,  label: "Message",    color: "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]"    },
   site_visit: { icon: <HomeIcon />,     label: "Site Visit", color: "bg-orange-100 text-orange-600" },
   email:      { icon: <EmailIcon />,    label: "Email",      color: "bg-sky-100 text-sky-600"      },
   meeting:    { icon: <MeetingIcon />,  label: "Meeting",    color: "bg-emerald-100 text-emerald-600" },
@@ -97,14 +97,14 @@ export default function InteractionLog({ dealId }: Props) {
     <div className="space-y-3">
       {/* Next action banner */}
       {nextDueInteraction?.next_action && (
-        <div className="bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 flex items-start gap-3">
-          <svg className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <div className="bg-[var(--ds-brand-softer)] border border-[var(--ds-border)] rounded-2xl px-4 py-3 flex items-start gap-3">
+          <svg className="w-4 h-4 text-[var(--ds-brand)] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-blue-700">Next Action</p>
-            <p className="text-sm text-blue-900 mt-0.5">{nextDueInteraction.next_action}</p>
-            <p className="text-xs text-blue-500 mt-0.5">{formatDate(nextDueInteraction.next_action_date!)}</p>
+            <p className="text-xs font-semibold text-[var(--ds-brand)]">Next Action</p>
+            <p className="text-sm text-[var(--ds-brand)] mt-0.5">{nextDueInteraction.next_action}</p>
+            <p className="text-xs text-[var(--ds-brand)] mt-0.5">{formatDate(nextDueInteraction.next_action_date!)}</p>
           </div>
         </div>
       )}
@@ -115,7 +115,7 @@ export default function InteractionLog({ dealId }: Props) {
           <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Activity</h2>
           <button
             onClick={() => setShowForm((v) => !v)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full hover:bg-blue-100 active:scale-95 transition-all"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ds-brand)] bg-[var(--ds-brand-softer)] px-2.5 py-1 rounded-full hover:bg-[var(--ds-brand-soft)] active:scale-95 transition-all"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -153,7 +153,7 @@ export default function InteractionLog({ dealId }: Props) {
               onChange={(e) => setSummary(e.target.value)}
               placeholder="What happened? What did you discuss?"
               rows={2}
-              className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] bg-white"
             />
 
             {/* Next action */}
@@ -163,13 +163,13 @@ export default function InteractionLog({ dealId }: Props) {
                 value={nextAction}
                 onChange={(e) => setNextAction(e.target.value)}
                 placeholder="Next action (optional)"
-                className="col-span-2 sm:col-span-1 text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="col-span-2 sm:col-span-1 text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] bg-white"
               />
               <input
                 type="date"
                 value={nextDate}
                 onChange={(e) => setNextDate(e.target.value)}
-                className="text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] bg-white"
               />
             </div>
 
@@ -179,7 +179,7 @@ export default function InteractionLog({ dealId }: Props) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 bg-blue-600 text-white text-sm font-semibold py-2 rounded-xl hover:bg-blue-700 active:scale-[0.98] transition-all disabled:opacity-50"
+                className="flex-1 bg-[var(--ds-brand)] text-white text-sm font-semibold py-2 rounded-xl hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] transition-all disabled:opacity-50"
               >
                 {submitting ? "Saving…" : "Save"}
               </button>
@@ -237,13 +237,13 @@ export default function InteractionLog({ dealId }: Props) {
                         </button>
                       </div>
                       {item.next_action && (
-                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-blue-600 bg-blue-50 rounded-lg px-2 py-1 w-fit">
+                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--ds-brand)] bg-[var(--ds-brand-softer)] rounded-lg px-2 py-1 w-fit">
                           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                           </svg>
                           {item.next_action}
                           {item.next_action_date && (
-                            <span className="text-blue-400">· {formatDate(item.next_action_date)}</span>
+                            <span className="text-[var(--ds-brand-medium)]">· {formatDate(item.next_action_date)}</span>
                           )}
                         </div>
                       )}

@@ -77,7 +77,7 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
         <p className="text-sm text-red-600 mb-3">{error}</p>
         <button
           onClick={() => window.location.reload()}
-          className="text-sm text-blue-600 underline"
+          className="text-sm text-[var(--ds-brand)] underline"
         >
           Retry
         </button>
@@ -111,7 +111,7 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
             </p>
           </div>
           {isTeamPlan && (
-            <span className="ml-auto text-[10px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+            <span className="ml-auto text-[10px] font-semibold bg-[var(--ds-brand-soft)] text-[var(--ds-brand)] px-2 py-0.5 rounded-full">
               Team Plan
             </span>
           )}
@@ -122,8 +122,8 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
         {agents.length === 0 ? (
           /* Empty state */
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
-            <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg className="w-6 h-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="w-12 h-12 bg-[var(--ds-brand-softer)] rounded-full flex items-center justify-center mx-auto mb-3">
+              <svg className="w-6 h-6 text-[var(--ds-brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
@@ -161,8 +161,8 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
                 >
                   {/* Agent header */}
                   <div className="px-4 pt-4 pb-3 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-blue-700">{initials(agent.full_name)}</span>
+                    <div className="w-9 h-9 rounded-full bg-[var(--ds-brand-soft)] flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-bold text-[var(--ds-brand)]">{initials(agent.full_name)}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-gray-900 text-sm truncate">{agent.full_name}</p>
@@ -191,7 +191,7 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
                               stage === "rfo"         ? "bg-orange-400"  :
                               stage === "loan_financing" ? "bg-amber-400" :
                               stage === "cts_signed"  ? "bg-purple-400" :
-                              "bg-blue-400"
+                              "bg-[var(--ds-brand-medium)]"
                             }`}
                             style={{ width: `${pct}%` }}
                             title={`${STAGE_LABELS[stage]}: ${count}`}
@@ -221,7 +221,7 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
                     </div>
                     <Link
                       href={`/dashboard/broker/${agent.agent_user_id}`}
-                      className="text-xs text-blue-600 font-medium"
+                      className="text-xs text-[var(--ds-brand)] font-medium"
                     >
                       View pipeline →
                     </Link>
@@ -233,15 +233,15 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
         )}
 
         {/* Team plan upsell — only shown if NOT already on team/brokerage */}
-        {!isTeamPlan && <section className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl p-5 text-white shadow-md">
+        {!isTeamPlan && <section className="bg-gradient-to-br from-[var(--ds-brand)] to-[var(--ds-brand-strong)] rounded-xl p-5 text-white shadow-md">
           <h2 className="text-sm font-bold mb-1">Upgrade to Team Plan</h2>
-          <p className="text-xs text-blue-100 mb-3 leading-relaxed">
+          <p className="text-xs text-white/80 mb-3 leading-relaxed">
             Covers up to 8 agents under one subscription — no individual plans needed.
             Starting at ₱1,799/month.
           </p>
           <Link
             href="/checkout?plan=team"
-            className="inline-flex items-center gap-1.5 bg-white text-blue-700 font-semibold text-xs px-3 py-2 rounded-lg hover:bg-blue-50 active:scale-95 transition-all"
+            className="inline-flex items-center gap-1.5 bg-white text-[var(--ds-brand)] font-semibold text-xs px-3 py-2 rounded-lg hover:bg-[var(--ds-brand-softer)] active:scale-95 transition-all"
           >
             Upgrade to Team
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

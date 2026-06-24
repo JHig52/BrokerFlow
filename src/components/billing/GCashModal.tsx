@@ -105,7 +105,7 @@ export default function GCashModal({ onClose, onUnlocked }: Props) {
                 const cleaned = e.target.value.replace(/\D/g, "").slice(0, 13);
                 setRef(cleaned);
               }}
-              className="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono tracking-widest placeholder:tracking-normal placeholder:font-sans"
+              className="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent font-mono tracking-widest placeholder:tracking-normal placeholder:font-sans"
               autoComplete="off"
             />
             <p className="text-xs text-gray-400">
@@ -120,7 +120,7 @@ export default function GCashModal({ onClose, onUnlocked }: Props) {
           <button
             type="submit"
             disabled={!isValid || loading}
-            className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-colors"
+            className="w-full py-3.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-colors"
           >
             {loading ? "Submitting…" : "Submit Reference Number"}
           </button>

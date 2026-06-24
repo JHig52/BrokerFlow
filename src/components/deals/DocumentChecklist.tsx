@@ -53,7 +53,7 @@ export default function DocumentChecklist({ financingType, initialChecked, onSav
 
       <div className="h-1.5 bg-gray-100 rounded-full mb-5 overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-300 ${pct === 100 ? "bg-green-500" : "bg-blue-500"}`}
+          className={`h-full rounded-full transition-all duration-300 ${pct === 100 ? "bg-green-500" : "bg-[var(--ds-brand)]"}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -65,7 +65,7 @@ export default function DocumentChecklist({ financingType, initialChecked, onSav
             <li key={doc.id}>
               <label className="flex items-start gap-3 cursor-pointer group">
                 <div className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
-                  isChecked ? "bg-blue-600 border-blue-600" : "border-gray-300 group-hover:border-blue-400"
+                  isChecked ? "bg-[var(--ds-brand)] border-[var(--ds-brand)]" : "border-gray-300 group-hover:border-[var(--ds-brand-medium)]"
                 }`}>
                   <input
                     type="checkbox"
