@@ -46,7 +46,6 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
       });
       if (!res.ok) throw new Error("Failed to save");
       onSaved();
-      onClose();
     } catch {
       setError("Could not save. Try again.");
     } finally {
@@ -56,8 +55,8 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="modal-sheet absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl">
+      <div className="absolute inset-0 bg-black/50 cursor-pointer" onClick={onClose} />
+      <div className="modal-sheet absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl overflow-y-auto max-h-[85vh] flex flex-col">
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 bg-gray-300 rounded-full" />
@@ -69,7 +68,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
             <h3 className="text-base font-bold" style={{ color: "var(--ds-text-heading)" }}>Log Interaction</h3>
             <p className="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{dealName}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
+          <button onClick={onClose} className="p-2.5 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -85,7 +84,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
                 key={t.value}
                 type="button"
                 onClick={() => setType(t.value)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   type === t.value
                     ? "text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -140,7 +139,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 transition-opacity cursor-pointer active:scale-[0.98] transition-transform"
+            className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-all"
             style={{ background: "var(--ds-brand)" }}
           >
             {saving ? "Saving…" : "Save Interaction"}

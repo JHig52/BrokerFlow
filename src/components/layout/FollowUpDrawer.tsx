@@ -108,7 +108,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1.5"
+            className="text-gray-400 hover:text-gray-600 transition-colors p-2.5 cursor-pointer"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -189,7 +189,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={(e) => { e.stopPropagation(); setQuickLogDeal({ id: f.id, name: f.buyer_name }); }}
-                      className="text-xs font-medium px-3 py-1.5 rounded-lg border cursor-pointer transition-colors"
+                      className="text-xs font-medium px-3 py-2.5 rounded-lg border cursor-pointer transition-colors"
                       style={{ color: "var(--ds-brand)", borderColor: "var(--ds-brand-medium)" }}
                     >
                       Log
@@ -197,7 +197,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                     <button
                       onClick={() => handleSnooze(f.id)}
                       disabled={snoozing === f.id}
-                      className="text-xs font-medium text-gray-500 hover:text-gray-700 bg-white border border-gray-200 px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
+                      className="text-xs font-medium text-gray-500 hover:text-gray-700 bg-white border border-gray-200 px-3 py-2.5 rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                     >
                       {snoozing === f.id ? "…" : "Snooze 2d"}
                     </button>
