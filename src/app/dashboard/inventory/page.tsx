@@ -9,6 +9,11 @@ const AddInventoryModal = dynamic(
   { ssr: false }
 );
 
+const CSVImportModal = dynamic(
+  () => import("@/components/inventory/CSVImportModal"),
+  { ssr: false }
+);
+
 // ─── Photo lightbox ───────────────────────────────────────────────────────────
 
 function PhotoLightbox({ urls, startIdx, onClose }: { urls: string[]; startIdx: number; onClose: () => void }) {
@@ -375,6 +380,7 @@ export default function InventoryPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError]           = useState("");
   const [showModal, setShowModal]   = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editItem, setEditItem]     = useState<InventoryItem | null>(null);
   const [deleteItem, setDeleteItem] = useState<InventoryItem | null>(null);
   const [createDealItem, setCreateDealItem] = useState<InventoryItem | null>(null);
@@ -550,15 +556,27 @@ export default function InventoryPage() {
                 </p>
               )}
             </div>
-            <button
-              onClick={() => setShowModal(true)}
-              className="flex items-center gap-1.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.96] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-              </svg>
-              Add Unit
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowImport(true)}
+                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border cursor-pointer transition-colors min-h-[44px]"
+                style={{ color: "var(--ds-brand, #6C47FF)", borderColor: "var(--ds-brand-medium, #a78bfa)" }}
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                Import CSV
+              </button>
+              <button
+                onClick={() => setShowModal(true)}
+                className="flex items-center gap-1.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.96] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors min-h-[44px]"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add Unit
+              </button>
+            </div>
           </div>
 
           {/* Search bar */}
@@ -813,6 +831,29 @@ export default function InventoryPage() {
       {/* Create Deal sheet */}
       {createDealItem && (
         <CreateDealSheet item={createDealItem} onClose={() => setCreateDealItem(null)} />
+      )}
+
+      {/* CSV Import modal */}
+      {showImport && (
+        <CSVImportModal
+          onClose={() => setShowImport(false)}
+          onImported={() => {
+            setShowImport(false);
+            // Trigger a full refresh by resetting state
+            setItems([]);
+            setPage(0);
+            setLoading(true);
+            fetch(buildUrl(0))
+              .then((r) => r.json())
+              .then(({ data, total: t, hasMore: more }: { data: InventoryItem[]; total: number; hasMore: boolean }) => {
+                setItems(data);
+                setTotal(t);
+                setHasMore(more);
+                setLoading(false);
+              })
+              .catch(() => setLoading(false));
+          }}
+        />
       )}
     </div>
   );
