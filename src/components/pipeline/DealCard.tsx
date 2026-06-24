@@ -14,6 +14,7 @@ interface Props {
   onMarkContacted?: (id: string) => void;
   searchQuery?: string;
   cardIndex?: number;
+  hasOverdueAction?: boolean;
 }
 
 function daysPillClass(days: number, stage: string): string {
@@ -40,7 +41,7 @@ function highlight(text: string, query: string) {
   );
 }
 
-export default function DealCard({ deal, isDragging, onDelete, onArchive, onMarkContacted, searchQuery = "", cardIndex = 0 }: Props) {
+export default function DealCard({ deal, isDragging, onDelete, onArchive, onMarkContacted, searchQuery = "", cardIndex = 0, hasOverdueAction = false }: Props) {
   const {
     attributes, listeners, setNodeRef, transform, transition,
     isDragging: isSortableDragging,
@@ -152,6 +153,14 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
               {highlight(deal.clientName, searchQuery)}
             </p>
           </Link>
+
+          {/* Overdue action dot */}
+          {hasOverdueAction && (
+            <span
+              className="shrink-0 w-2 h-2 rounded-full bg-orange-400 mt-1.5"
+              title="Action overdue"
+            />
+          )}
 
           {/* 3-dot menu */}
           {(onDelete || onArchive) && (

@@ -44,6 +44,7 @@ export interface Deal {
   unitPrice?: number;      // PHP — for pipeline value totals
   propertyType?: PropertyType;
   updatedAt?: string;      // ISO — for sort-by-last-updated
+  nextActionDate?: string | null;
 }
 
 export const PLACEHOLDER_DEALS: Deal[] = [

@@ -15,6 +15,7 @@ import DeleteDealModal from "./DeleteDealModal";
 import PerDealPrompt from "./PerDealPrompt";
 import TurnedOverCelebration from "./TurnedOverCelebration";
 import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
+import { useDashboardData } from "@/components/providers/DashboardDataProvider";
 
 const CACHE_KEY = "brokerflow_pipeline_v1";
 
@@ -91,6 +92,22 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
   const [archivedLoading, setArchivedLoading] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
   const mounted = useMounted();
+
+  // ── Overdue deal IDs (for orange dot on deal cards) ──────────────────────
+  const { followUps } = useDashboardData();
+  const overdueDealIds = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return new Set(
+      followUps
+        .filter((f) => {
+          if (f.reason !== "next_action") return false;
+          if (!f.next_action_date) return false;
+          return new Date(f.next_action_date) <= today;
+        })
+        .map((f) => f.id)
+    );
+  }, [followUps]);
 
   // Close bell tooltip on outside click
   useEffect(() => {
@@ -723,6 +740,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
                         onArchive={handleArchive}
                         onMarkContacted={handleMarkContacted}
                         searchQuery={searchQuery}
+                        overdueDealIds={overdueDealIds}
                       />
                     </div>
                   ))}
