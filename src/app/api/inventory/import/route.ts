@@ -13,6 +13,11 @@ interface ImportRow {
   status?: string;
 }
 
+interface ImportRequest {
+  items: ImportRow[];
+  import_source?: string;
+}
+
 const VALID_STATUSES = new Set(["available", "reserved", "sold", "for_lease"]);
 
 // POST /api/inventory/import — batch upsert inventory rows from CSV or Make.com webhook
@@ -24,18 +29,33 @@ export async function POST(req: NextRequest) {
   if (!rl.ok) return rateLimitedResponse(rl.resetAt);
 
   const body = await req.json().catch(() => null);
-  if (!Array.isArray(body) || body.length === 0) {
+
+  // Support both legacy array format and new {items, import_source} format
+  let items: ImportRow[];
+  let importSource: string | undefined;
+
+  if (Array.isArray(body)) {
+    items = body;
+  } else if (body && typeof body === "object" && Array.isArray(body.items)) {
+    items = body.items;
+    importSource = body.import_source;
+  } else {
+    return NextResponse.json({ error: "Body must be an array of inventory rows or {items, import_source}" }, { status: 400 });
+  }
+
+  if (items.length === 0) {
     return NextResponse.json({ error: "Body must be a non-empty array of inventory rows" }, { status: 400 });
   }
-  if (body.length > 500) {
+  if (items.length > 500) {
     return NextResponse.json({ error: "Max 500 rows per import" }, { status: 400 });
   }
 
+  const importedAt = new Date().toISOString();
   const rows: Record<string, unknown>[] = [];
   const errors: string[] = [];
 
-  for (let i = 0; i < body.length; i++) {
-    const r = body[i] as ImportRow;
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i] as ImportRow;
     if (typeof r.developer !== "string" || !r.developer.trim()) {
       errors.push(`Row ${i + 1}: developer is required`);
       continue;
@@ -51,8 +71,10 @@ export async function POST(req: NextRequest) {
       unit_type:    typeof r.unit_type   === "string" ? r.unit_type.trim().slice(0, 100)   || null : null,
       floor_level:  typeof r.floor_level === "string" ? r.floor_level.trim().slice(0, 100) || null : null,
       status:       typeof r.status === "string" && VALID_STATUSES.has(r.status) ? r.status : "available",
-      last_updated: new Date().toISOString(),
+      last_updated: importedAt,
       user_id:      userId,
+      import_source: importSource ?? null,
+      imported_at:   importedAt,
     };
 
     if (typeof r.price === "number" && isFinite(r.price) && r.price >= 0) {
