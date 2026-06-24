@@ -5,7 +5,7 @@ export const metadata = {
 };
 
 export default function TermsPage() {
-  const updated = "June 11, 2026";
+  const updated = "June 25, 2026";
 
   return (
     <div className="min-h-screen bg-white">
@@ -46,15 +46,15 @@ export default function TermsPage() {
               <li>You are responsible for maintaining the security of your account and any activity under it.</li>
               <li>You must provide a valid Philippine mobile number to sign up.</li>
               <li>One account per person. You may not share accounts or create accounts on behalf of others without their consent.</li>
-              <li>Notify us immediately at <a href="mailto:support@brokerflow.ph" className="text-blue-600 hover:underline">support@brokerflow.ph</a> if you believe your account has been compromised.</li>
+              <li>Notify us immediately through the BrokerFlow app (Settings) if you believe your account has been compromised.</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3">4. Subscriptions and payments</h2>
             <ul className="list-disc pl-5 space-y-2 leading-relaxed">
-              <li><strong>Free tier</strong> — limited to 5 active deals. No credit card required.</li>
-              <li><strong>Solo plan</strong> — paid monthly or annually via GCash or card through PayMongo. Unlocks unlimited deals, follow-up reminders, broker invite links, and commission export.</li>
+              <li><strong>Free tier</strong> — available to all users at no cost. No credit card required.</li>
+              <li><strong>Solo plan</strong> — paid monthly or annually via card through LemonSqueezy, or via GCash through our manual unlock flow. Unlocks document tracking, broker invite links, and commission export.</li>
               <li>Payments are non-refundable except where required by Philippine consumer protection laws.</li>
               <li>We reserve the right to change pricing with 30 days&apos; notice. Existing subscribers retain their price until the next renewal period.</li>
               <li>Failed payments will result in a grace period of 7 days before access is downgraded to the free tier.</li>
@@ -153,11 +153,9 @@ export default function TermsPage() {
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3">14. Contact</h2>
             <p className="leading-relaxed">
-              Questions? Reach us at{" "}
-              <a href="mailto:support@brokerflow.ph" className="text-blue-600 hover:underline">
-                support@brokerflow.ph
-              </a>
-              .
+              Questions about these Terms? Send us a message through the BrokerFlow app via
+              Settings, or reach out on our official social channels. We aim to respond within
+              3 business days.
             </p>
           </section>
         </div>

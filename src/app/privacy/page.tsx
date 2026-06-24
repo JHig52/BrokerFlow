@@ -5,7 +5,7 @@ export const metadata = {
 };
 
 export default function PrivacyPage() {
-  const updated = "June 11, 2026";
+  const updated = "June 25, 2026";
 
   return (
     <div className="min-h-screen bg-white">
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
               <li>To provide, maintain, and improve BrokerFlow.</li>
               <li>To authenticate you and keep your account secure.</li>
               <li>To send follow-up reminders and in-app notifications you opt into.</li>
-              <li>To process payments via PayMongo (GCash / card). We do not store card or GCash credentials — these are handled by PayMongo directly.</li>
+              <li>To process payments via LemonSqueezy (cards) and our GCash manual unlock flow. We do not store card or GCash credentials — card payments are handled by LemonSqueezy directly.</li>
               <li>We do <strong>not</strong> sell your data to third parties.</li>
               <li>We do <strong>not</strong> use your deal or client data for advertising.</li>
             </ul>
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
             <h2 className="text-base font-bold text-gray-900 mb-3">8. Third-party services</h2>
             <ul className="list-disc pl-5 space-y-2 leading-relaxed">
               <li><strong>Supabase</strong> — database and authentication (<a href="https://supabase.com/privacy" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">privacy policy</a>)</li>
-              <li><strong>PayMongo</strong> — payment processing (<a href="https://paymongo.com/privacy" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">privacy policy</a>)</li>
+              <li><strong>LemonSqueezy</strong> — payment processing (<a href="https://www.lemonsqueezy.com/privacy" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">privacy policy</a>)</li>
               <li><strong>Vercel</strong> — hosting (<a href="https://vercel.com/legal/privacy-policy" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">privacy policy</a>)</li>
             </ul>
           </section>
@@ -114,11 +114,9 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3">10. Contact</h2>
             <p className="leading-relaxed">
-              Questions about this Privacy Policy? Reach us at{" "}
-              <a href="mailto:privacy@brokerflow.ph" className="text-blue-600 hover:underline">
-                privacy@brokerflow.ph
-              </a>
-              .
+              Questions about this Privacy Policy? Send us a message through the BrokerFlow app
+              via Settings, or reach out to us on our official social channels. We aim to
+              respond within 3 business days.
             </p>
           </section>
         </div>
