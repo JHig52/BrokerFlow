@@ -251,13 +251,6 @@ const howItWorksColumns = [
   },
 ];
 
-/* ─── Metrics ───────────────────────────────────────────────────────────── */
-const metrics = [
-  { value: "500+",  label: "Active\nAgents" },
-  { value: "₱2.4B", label: "Deals\nTracked" },
-  { value: "98%",   label: "Commission\nAccuracy" },
-  { value: "4.9★",  label: "Agent\nRating" },
-];
 
 /* ─── Pricing plans ─────────────────────────────────────────────────────── */
 const plans = [
@@ -712,48 +705,6 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Metric row — hidden on mobile, shown on xl */}
-            <div
-              className="metric-row"
-              style={{
-                borderTop: "1px solid rgba(255,255,255,0.12)",
-                paddingTop: "32px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  gap: "64px",
-                  flexWrap: "wrap",
-                }}
-              >
-                {metrics.map((m) => (
-                  <div key={m.value} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <span
-                      style={{
-                        fontSize: "clamp(24px, 3vw, 36px)",
-                        fontWeight: "700",
-                        color: ds.white,
-                        lineHeight: "1",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {m.value}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: "13px",
-                        color: "rgba(255,255,255,0.55)",
-                        lineHeight: "1.4",
-                        whiteSpace: "pre-line",
-                      }}
-                    >
-                      {m.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -761,7 +712,7 @@ export default function Home() {
       <style>{`
         @media (max-width: 768px) {
           .hero-ctas a { width: 100%; justify-content: center; }
-          .metric-row { display: none !important; }
+
         }
       `}</style>
 
