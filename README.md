@@ -25,4 +25,10 @@ Deployed and functional; pre-revenue, actively iterating.
 
 ## Screenshots
 
-_Placeholder — screenshots of the pipeline board, deal detail view, and inventory list to go here._
+| Pipeline board | Inventory |
+| --- | --- |
+| ![Pipeline board](docs/screenshots/pipeline.png) | ![Inventory](docs/screenshots/inventory.png) |
+
+| New deal | Features |
+| --- | --- |
+| ![New deal form](docs/screenshots/new-deal.png) | ![Features overview](docs/screenshots/features.png) |
