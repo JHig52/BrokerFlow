@@ -168,7 +168,7 @@ export default function BillingView({ profile }: Props) {
         {/* Pricing note for locked accounts */}
         {!localProfile.is_unlocked && (
           <p className="text-xs text-center text-gray-400 px-4">
-            ₱499/month · Cancel anytime · All Philippine payment methods accepted
+            ₱499/month · Cancel anytime · All major payment methods accepted
           </p>
         )}
       </div>

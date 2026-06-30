@@ -602,7 +602,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
             </div>
 
             <div className="mb-4">
-              <label className={labelCls}>Road Frontage (meters) — optional</label>
+              <label className={labelCls}>Road Frontage (meters, optional)</label>
               <input type="number" inputMode="decimal" min={0} value={form.road_frontage} onChange={(e) => set("road_frontage", e.target.value)} placeholder="e.g. 12" className={inputCls} />
             </div>
 

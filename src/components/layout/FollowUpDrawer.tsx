@@ -128,7 +128,6 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
             />
           ) : followUps.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-4xl mb-3">🎉</p>
               <p className="text-sm text-gray-500 font-medium">You&apos;re all caught up!</p>
               <p className="text-xs text-gray-400 mt-1">No deals need follow-up right now.</p>
             </div>

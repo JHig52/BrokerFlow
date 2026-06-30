@@ -51,7 +51,7 @@ function exportCommission({
   @media print{body{padding:16px}}
 </style></head><body>
 <h1>Commission Summary</h1>
-<p class="sub">BrokerFlow PH · Private &amp; confidential</p>
+<p class="sub">BrokerFlow · Private &amp; confidential</p>
 <div class="section">
   <div class="lbl">Inputs</div>
   <div class="row"><span>Unit Price</span><span>${fmt(unitPrice)}</span></div>
@@ -64,7 +64,7 @@ function exportCommission({
   <div class="lbl">Breakdown</div>
   <div class="row"><span>Gross Commission</span><span>${fmt(grossCommission)}</span></div>
   ${coBrokerSplit > 0 ? `<div class="row"><span class="muted">Co-Broker Share (${coBrokerSplit}%)</span><span class="muted">−${fmt(coBrokerShare)}</span></div>` : ""}
-  ${cwtEnabled ? `<div class="row"><span class="muted">BIR CWT (${cwtRate}%) — creditable</span><span class="muted">−${fmt(cwtDeduction)}</span></div>` : ""}
+  ${cwtEnabled ? `<div class="row"><span class="muted">BIR CWT (${cwtRate}%), creditable</span><span class="muted">−${fmt(cwtDeduction)}</span></div>` : ""}
   ${vatLiable ? `<div class="row"><span class="muted">VAT (12%)</span><span class="muted">−${fmt(vatDeduction)}</span></div>` : ""}
   <div class="row"><span class="muted">Total deductions</span><span class="muted">−${fmt(totalDeductions)} (${effRate}%)</span></div>
   <div class="row total"><span>Your Take-Home</span><span>${fmt(agentNet)}</span></div>
@@ -326,7 +326,7 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
           <ResultRow label={`Co-Broker Share (${coBrokerSplit}%)`} value={`− ${phpFmt(coBrokerShare)}`} muted />
         )}
         {cwtEnabled && (
-          <ResultRow label={`BIR CWT (${cwtRate}%) — creditable`} value={`− ${phpFmt(cwtDeduction)}`} muted />
+          <ResultRow label={`BIR CWT (${cwtRate}%), creditable`} value={`− ${phpFmt(cwtDeduction)}`} muted />
         )}
         {vatLiable && (
           <ResultRow label="VAT (12%)" value={`− ${phpFmt(vatDeduction)}`} muted />

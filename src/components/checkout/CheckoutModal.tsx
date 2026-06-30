@@ -188,7 +188,7 @@ export default function CheckoutModal({ plan }: Props) {
             </button>
 
             <p className="mt-3 text-center text-xs text-gray-400">
-              Secured by PayMongo · Philippine-regulated · No card stored on our servers
+              Secured by PayMongo · No card stored on our servers
             </p>
           </div>
         </div>

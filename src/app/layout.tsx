@@ -15,12 +15,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "BrokerFlow PH",
-    template: "%s · BrokerFlow PH",
+    default: "BrokerFlow",
+    template: "%s · BrokerFlow",
   },
   description:
-    "Pipeline, document tracking, and commission tools built for Philippine real estate agents.",
-  applicationName: "BrokerFlow PH",
+    "Pipeline, document tracking, and commission tools built for real estate agents.",
+  applicationName: "BrokerFlow",
 };
 
 export const viewport: Viewport = {

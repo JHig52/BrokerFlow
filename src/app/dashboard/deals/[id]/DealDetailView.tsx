@@ -93,7 +93,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
       });
     } catch {
       setCurrentStage(prevStage);
-      setStageError("Couldn't update stage — try again");
+      setStageError("Couldn't update stage. Try again.");
     } finally {
       setStageLoading(false);
     }
@@ -119,7 +119,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
       const newDeal = await res.json();
       router.push(`/dashboard/deals/${newDeal.id}`);
     } catch {
-      alert("Couldn't duplicate deal — try again.");
+      alert("Couldn't duplicate deal. Try again.");
     } finally {
       setDuplicating(false);
     }
@@ -258,7 +258,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
         {tab === "documents" && (
           <div key="documents" className="tab-panel">
             {isFree ? (
-              <BlurGate banner="Stay on top of every requirement — unlock with Solo" onUnlock={() => setShowUpgradeModal(true)}>
+              <BlurGate banner="Stay on top of every requirement. Unlock with Solo." onUnlock={() => setShowUpgradeModal(true)}>
                 <DocumentTracker dealId={deal.id} />
               </BlurGate>
             ) : (

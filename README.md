@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BrokerFlow
 
-## Getting Started
+A lead and pipeline management web app for independent Philippine real estate agents.
 
-First, run the development server:
+## What it does
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Pipeline board** — Kanban-style deal tracking across 8 stages (from new lead through reservation, financing, and turnover), with drag-and-drop and filtering by developer/stage.
+- **Contacts & CRM** — searchable contact records with a structured interaction log (calls, visits, messages) and next-action follow-up reminders.
+- **Deal detail & documents** — per-deal client/property info, activity timeline, and a document checklist that adapts to financing type (bank loan, in-house, Pag-IBIG).
+- **Inventory management** — property listing inventory with CSV import, manual verification tracking, and one-tap sharing.
+- **Broker & team sharing** — shareable broker invite links with a read-only summary view, plus team invites and membership management.
+- **Commission calculator** — computes net commission (gross → co-broker split → withholding tax → VAT) with PDF export, kept private to each agent.
+- **Subscriptions & billing** — LemonSqueezy for card subscriptions, plus a manual GCash unlock flow with admin verification.
+- **Phone OTP auth** — Supabase phone-based one-time-password login, with row-level security so each agent only sees their own data.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Next.js (App Router) + React** — server-rendered UI, API routes, and client components.
+- **Supabase** — Postgres database, phone OTP authentication, and row-level security policies.
+- **Vercel** — hosting and deployment.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Status
 
-## Learn More
+Deployed and functional; pre-revenue, actively iterating.
 
-To learn more about Next.js, take a look at the following resources:
+## Screenshots
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+_Placeholder — screenshots of the pipeline board, deal detail view, and inventory list to go here._

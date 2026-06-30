@@ -43,7 +43,6 @@ export default function TurnedOverCelebration({ dealName, unitPrice, developer, 
         }}
       >
         <div className="text-center mb-5">
-          <p className="text-4xl mb-2">🎉</p>
           <h2 className="text-lg font-bold text-gray-900">Deal Closed!</h2>
           <p className="text-sm text-gray-500 mt-1">
             <span className="font-medium text-gray-700">{dealName}</span> is now Turned Over.

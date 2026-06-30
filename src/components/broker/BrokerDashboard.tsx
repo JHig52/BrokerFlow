@@ -236,7 +236,7 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
         {!isTeamPlan && <section className="bg-gradient-to-br from-[var(--ds-brand)] to-[var(--ds-brand-strong)] rounded-xl p-5 text-white shadow-md">
           <h2 className="text-sm font-bold mb-1">Upgrade to Team Plan</h2>
           <p className="text-xs text-white/80 mb-3 leading-relaxed">
-            Covers up to 8 agents under one subscription — no individual plans needed.
+            Covers up to 8 agents under one subscription (no individual plans needed).
             Starting at ₱1,799/month.
           </p>
           <Link

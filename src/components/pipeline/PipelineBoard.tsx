@@ -414,7 +414,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
                   <div className="absolute right-0 top-full mt-2.5 w-52 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 z-50">
                     <div className="absolute -top-1.5 right-2.5 w-3 h-3 bg-white border-l border-t border-gray-100 rotate-45" />
                     <p className="text-xs text-gray-600 leading-relaxed">
-                      Never miss a follow-up. BrokerFlow can remind you when a client needs attention — available on Solo.
+                      Never miss a follow-up. BrokerFlow can remind you when a client needs attention. Available on Solo.
                     </p>
                     <button onClick={() => { setShowBellTooltip(false); setShowFollowUpModal(true); }}
                       className="mt-2.5 text-xs font-bold text-[var(--ds-brand)] hover:text-[var(--ds-brand-strong)] transition-colors">

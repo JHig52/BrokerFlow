@@ -50,11 +50,11 @@ export default function FreeLimitModal({ onClose }: Props) {
 
           {/* Body */}
           <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-            The free tier caps at 5 — but if you&apos;re already here,
+            The free tier caps at 5, but if you&apos;re already here,
             you&apos;re exactly who this is built for.
             {PAYMENT_LIVE
               ? <> Upgrade to Pro for <span className="font-semibold text-gray-700">₱499/month</span> and track unlimited deals with document checklists, commission calculator, and follow-up reminders.</>
-              : <> You&apos;re in the beta — message me to get your limit removed, no payment needed yet.</>
+              : <> You&apos;re in the beta. Message me to get your limit removed, no payment needed yet.</>
             }
           </p>
         </div>

@@ -201,7 +201,7 @@ export default async function SettingsPage() {
           </div>
         </section>
 
-<p className="text-center text-xs text-gray-300 pb-2">BrokerFlow PH · v0.7.0</p>
+<p className="text-center text-xs text-gray-300 pb-2">BrokerFlow · v0.7.0</p>
       </div>
     </div>
   );

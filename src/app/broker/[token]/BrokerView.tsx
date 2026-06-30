@@ -104,7 +104,7 @@ export default function BrokerView({
         window.location.href = "/dashboard/broker";
       }
     } catch {
-      setClaimMsg("Network error — please try again");
+      setClaimMsg("Network error. Please try again.");
     } finally {
       setClaiming(false);
     }
@@ -269,7 +269,7 @@ export default function BrokerView({
             <h2 className="text-base font-bold mb-1">Track your whole team in one place</h2>
             <p className="text-sm text-blue-100 mb-4 leading-relaxed">
               BrokerFlow Team gives you a live view of all your agents&apos; pipelines, deal progress,
-              and follow-up alerts — starting at ₱1,799/month for up to 8 agents.
+              and follow-up alerts, starting at ₱1,799/month for up to 8 agents.
             </p>
             <a
               href="/checkout?plan=team"
@@ -288,7 +288,7 @@ export default function BrokerView({
           <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
             <h2 className="text-sm font-semibold text-gray-800 mb-1">Already on BrokerFlow?</h2>
             <p className="text-xs text-gray-500 mb-3">
-              Save this agent to your broker dashboard to track their pipeline anytime — no token needed.
+              Save this agent to your broker dashboard to track their pipeline anytime. No token needed.
             </p>
             {claimMsg && (
               <p className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2 mb-3">{claimMsg}</p>

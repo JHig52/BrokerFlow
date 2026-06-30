@@ -68,7 +68,7 @@ export default function GCashAdminTable({ rows }: Props) {
                   {status === "done" ? (
                     <span className="text-green-600 font-semibold text-xs">Verified ✓</span>
                   ) : status === "error" ? (
-                    <span className="text-red-500 text-xs">Error — retry</span>
+                    <span className="text-red-500 text-xs">Error: retry</span>
                   ) : (
                     <button
                       disabled={status === "loading"}

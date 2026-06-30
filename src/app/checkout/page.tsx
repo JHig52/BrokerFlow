@@ -51,8 +51,8 @@ export default function CheckoutPage() {
             </h1>
             <p className="text-sm text-gray-500 leading-relaxed">
               {paymentLive
-                ? "Track every deal, never miss a follow-up, and close more with one tool built for Philippine real estate agents."
-                : "You're in the early access trial. Full access is free for now — just message me to get unlocked."}
+                ? "Track every deal, never miss a follow-up, and close more with one tool built for real estate agents."
+                : "You're in the early access trial. Full access is free for now. Just message me to get unlocked."}
             </p>
           </div>
 
@@ -63,7 +63,7 @@ export default function CheckoutPage() {
               <span className="text-sm text-gray-400 font-medium">/month</span>
             </div>
             <p className="text-xs text-gray-400">
-              {paymentLive ? "Billed monthly. Cancel anytime." : "Launching soon — free during beta."}
+              {paymentLive ? "Billed monthly. Cancel anytime." : "Launching soon, free during beta."}
             </p>
           </div>
 

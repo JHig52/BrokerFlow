@@ -159,7 +159,7 @@ const featuresLeft = [
   {
     icon: <Icon.FileText />,
     title: "Document Tracker",
-    body: "Per-deal checklist for bank loan, Pag-IBIG, and in-house financing. Status chips cycle from Requested to Received.",
+    body: "Per-deal checklist for bank loan, gov't programs, and in-house financing. Status chips cycle from Requested to Received.",
     color: "#FFFBEB",
     border: "#FDE68A",
   },
@@ -221,7 +221,7 @@ const howItWorksColumns = [
       "CWT and VAT computed accurately",
       "Export a PDF for tax filing",
       "Mark the deal as turned over",
-      "Celebrate your commission 🎉",
+      "Celebrate your commission",
     ],
   },
 ];
@@ -573,7 +573,7 @@ export default function Home() {
                 aria-hidden="true"
               />
               <span style={{ fontSize: "12px", fontWeight: "500", color: "rgba(255,255,255,0.75)" }}>
-                Now available for Philippine real estate agents
+                Now available for real estate agents
               </span>
             </div>
 
@@ -614,7 +614,7 @@ export default function Home() {
               }}
             >
               BrokerFlow keeps your pipeline moving, calculates your commissions
-              accurately, and tracks every document — so you can focus on selling.
+              accurately, and tracks every document so you can focus on selling.
             </p>
 
             {/* CTA row */}
@@ -722,8 +722,8 @@ export default function Home() {
                 margin: "0 auto",
               }}
             >
-              From the first call to the turned-over keys — BrokerFlow has every
-              stage of your deal covered.
+              From the first call to the turned-over keys, BrokerFlow covers every
+              stage of your deal.
             </p>
           </div>
 
@@ -859,8 +859,8 @@ export default function Home() {
                 maxWidth: "52ch",
               }}
             >
-              BrokerFlow was designed around a Philippine agent's actual workflow —
-              not a generic CRM built for foreign markets.
+              BrokerFlow was designed around how agents actually work,
+              not a generic CRM built for enterprise teams.
             </p>
           </div>
 
@@ -1276,7 +1276,7 @@ export default function Home() {
 
           {/* Copyright */}
           <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.4)" }}>
-            © {new Date().getFullYear()} BrokerFlow PH. All rights reserved.
+            © {new Date().getFullYear()} BrokerFlow. All rights reserved.
           </span>
 
           {/* Legal links */}

@@ -96,7 +96,7 @@ export default function DocumentChecklist({ financingType, initialChecked, onSav
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>
-          <span className="text-sm font-medium">All documents received — ready to proceed!</span>
+          <span className="text-sm font-medium">All documents received. Ready to proceed!</span>
         </div>
       )}
     </div>

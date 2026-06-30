@@ -732,7 +732,6 @@ export default function InventoryPage() {
           <div className="text-center py-16">
             {items.length === 0 ? (
               <>
-                <p className="text-3xl mb-3">🏢</p>
                 <p className="text-base font-semibold text-gray-700">No units yet</p>
                 <p className="text-sm text-gray-400 mt-1 mb-4">
                   Add units manually or connect Make.com to auto-import from developer emails.

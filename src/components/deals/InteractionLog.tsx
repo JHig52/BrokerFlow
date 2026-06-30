@@ -208,7 +208,7 @@ export default function InteractionLog({ dealId }: Props) {
             ))}
           </div>
         ) : interactions.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-6">No activity yet — log your first interaction.</p>
+          <p className="text-sm text-gray-400 text-center py-6">No activity yet. Log your first interaction.</p>
         ) : (
           <div className="relative">
             <div className="absolute left-4 top-4 bottom-4 w-px bg-gray-100" />

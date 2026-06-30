@@ -35,7 +35,7 @@ interface Props {
 const FINANCING_LABEL: Record<string, string> = {
   bank_loan: "Bank Loan",
   in_house:  "In-House Financing",
-  pagibig:   "Pag-IBIG",
+  pagibig:   "Gov't Loan",
 };
 
 function CopyButton({ text }: { text: string }) {

@@ -23,7 +23,6 @@ export default function PerDealPrompt({ dealName, checkoutUrl, onClose }: Props)
         }}
       >
         <div className="text-center mb-5">
-          <p className="text-3xl mb-2">🎉</p>
           <h2 className="text-lg font-bold text-gray-900">Deal Closed!</h2>
           <p className="text-sm text-gray-500 mt-1">
             <span className="font-medium text-gray-700">{dealName}</span> is now marked as Turned Over.
@@ -31,7 +30,7 @@ export default function PerDealPrompt({ dealName, checkoutUrl, onClose }: Props)
         </div>
 
         <div className="bg-[var(--ds-brand-softer)] border border-[var(--ds-brand-medium)] rounded-2xl p-4 mb-5">
-          <p className="text-sm font-semibold text-[var(--ds-brand)] mb-1">Per-Deal Charge — ₱199</p>
+          <p className="text-sm font-semibold text-[var(--ds-brand)] mb-1">Per-Deal Charge: ₱199</p>
           <p className="text-xs text-[var(--ds-brand)] leading-relaxed">
             Your plan charges ₱199 for each closed deal. Pay now to keep your account in good standing.
           </p>

@@ -40,3 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .gstack/
+
+# AI tooling scaffolding
+.agents/
+.claude/
+.typeui-design-system.json
+skills-lock.json
+docs/superpowers/

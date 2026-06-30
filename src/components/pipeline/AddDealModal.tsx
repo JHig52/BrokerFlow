@@ -17,17 +17,17 @@ interface Props {
   onDealAdded: (deal: Deal) => void;
 }
 
-const PROPERTY_TYPES: { value: PropertyType; label: string; icon: string }[] = [
-  { value: "condo",      label: "Condo",       icon: "🏢" },
-  { value: "house_lot",  label: "House & Lot",  icon: "🏠" },
-  { value: "lot_only",   label: "Lot Only",     icon: "📐" },
-  { value: "commercial", label: "Commercial",   icon: "🏪" },
+const PROPERTY_TYPES: { value: PropertyType; label: string }[] = [
+  { value: "condo",      label: "Condo"       },
+  { value: "house_lot",  label: "House & Lot"  },
+  { value: "lot_only",   label: "Lot Only"     },
+  { value: "commercial", label: "Commercial"   },
 ];
 
 const FINANCING_OPTIONS = [
   { value: "bank_loan", label: "Bank Loan" },
   { value: "in_house",  label: "In-House" },
-  { value: "pagibig",   label: "Pag-IBIG" },
+  { value: "pagibig",   label: "Gov't Loan" },
 ];
 
 const COMMON_DEVELOPERS = [
@@ -131,7 +131,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
         const data: ContactSuggestion[] = await res.json();
         const match = data.find((c) => c.phone?.replace(/\D/g, "").replace(/^0/, "63").replace(/^(?!63)/, "63") === normalized);
         if (match) {
-          setDupWarning(`Possible duplicate — ${match.full_name} already has this number`);
+          setDupWarning(`Possible duplicate: ${match.full_name} already has this number`);
           setSuggestions([match]);
           setShowSuggestions(true);
         } else {
@@ -326,7 +326,6 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                       ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
                       : "border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)] bg-gray-50"
                   }`}>
-                  <span className="text-base">{pt.icon}</span>
                   <span className="leading-none text-center" style={{ fontSize: "10px" }}>{pt.label}</span>
                 </button>
               ))}
@@ -570,7 +569,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
           </Field>
 
           {/* Unit Price */}
-          <Field label={propertyType === "lot_only" ? "Total Price (₱) — auto-computed" : "Unit Price (₱)"}>
+          <Field label={propertyType === "lot_only" ? "Total Price (₱, auto-computed)" : "Unit Price (₱)"}>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₱</span>
               <input type="text" inputMode="decimal" placeholder="0"

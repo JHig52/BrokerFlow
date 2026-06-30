@@ -55,7 +55,7 @@ export default function SoftUpgradeModal({ onClose }: Props) {
           {/* Body */}
           <p className="text-sm text-gray-500 mt-2.5 leading-relaxed">
             Solo gives you document tracking, commission calculations, and
-            follow-up reminders — everything you need to close faster.{" "}
+            follow-up reminders: everything you need to close faster.{" "}
             <span className="font-semibold text-gray-700">499 pesos a month</span>,
             cancel anytime.
           </p>

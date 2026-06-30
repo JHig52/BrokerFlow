@@ -125,7 +125,7 @@ export default function OtpForm() {
 
             {sent && (
               <p className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">
-                Code sent — check your inbox.
+                Code sent. Check your inbox.
               </p>
             )}
 

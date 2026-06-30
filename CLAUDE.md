@@ -147,7 +147,7 @@ Key facts as implemented:
 - [x] Next action text + date picker per log entry
 - [x] Timeline rendering with type icons
 - [x] Follow-up drawer shows `next_action_date` alongside stale deals
-- [ ] **Deal card pipeline badge: orange dot when next action is due today or overdue**
+- [x] **Deal card pipeline badge: orange dot when next action is due today or overdue**
 - [ ] **"Quick log" from follow-ups drawer: tap deal → bottom sheet with log form, no navigation**
 
 ### 9C — Document Tracker ✅

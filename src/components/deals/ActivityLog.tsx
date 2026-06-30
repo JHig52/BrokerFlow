@@ -10,7 +10,7 @@ const TYPE_CONFIG: Record<ActivityEntry["type"], { icon: string; color: string }
   note:         { icon: "✎", color: "bg-yellow-100 text-yellow-700" },
   doc_received: { icon: "✓", color: "bg-green-100 text-green-700" },
   call:         { icon: "☎", color: "bg-violet-100 text-violet-600" },
-  site_visit:   { icon: "🏠", color: "bg-orange-100 text-orange-700" },
+  site_visit:   { icon: "↗", color: "bg-orange-100 text-orange-700" },
   payment:      { icon: "₱", color: "bg-emerald-100 text-emerald-700" },
 };
 
