@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/redirect";
 
 const RESEND_COOLDOWN = 30;
 
@@ -10,7 +12,7 @@ export default function VerifyForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") ?? "";
-  const next  = searchParams.get("next") ?? "/dashboard/pipeline";
+  const next  = safeNext(searchParams.get("next"));
 
   const [code, setCode]         = useState(["", "", "", "", "", ""]);
   const [loading, setLoading]   = useState(false);
@@ -53,9 +55,7 @@ export default function VerifyForm() {
     }
   }
 
-  async function handleVerify(e: React.FormEvent) {
-    e.preventDefault();
-    const otp = code.join("");
+  const submitCode = useCallback(async (otp: string) => {
     if (otp.length < 6) return;
 
     setError("");
@@ -88,25 +88,50 @@ export default function VerifyForm() {
       document.cookie = "pending_beta_code=; Max-Age=0; path=/";
     }
 
-    router.push(next);
+    // Free Beta Mode: show the one-time welcome screen instead of `next`
+    const welcomeCheck = await fetch("/api/auth/welcome-check").catch(() => null);
+    const { showWelcome } = welcomeCheck?.ok ? await welcomeCheck.json() : { showWelcome: false };
+
+    router.push(showWelcome ? "/auth/welcome" : next);
+  }, [email, next, router]);
+
+  function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    void submitCode(code.join(""));
   }
 
   async function handleResend() {
     if (cooldown > 0 || !email) return;
+    setError("");
     const supabase = createClient();
-    await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) {
+      setError(error.message);
+      return;
+    }
     startCooldown();
   }
 
   const fullCode = code.join("");
 
+  // Auto-submit once all six digits are present (typed or pasted) — no extra tap.
+  // The guard ref stops re-fires while a verify is in flight; clearing the code
+  // after an error resets it so the next full entry submits again.
+  const autoSubmittedRef = useRef(false);
+  useEffect(() => {
+    if (fullCode.length === 6 && !loading && !autoSubmittedRef.current) {
+      autoSubmittedRef.current = true;
+      void submitCode(fullCode);
+    } else if (fullCode.length < 6) {
+      autoSubmittedRef.current = false;
+    }
+  }, [fullCode, loading, submitCode]);
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-600 mb-4">
-            <span className="text-white font-bold text-lg">BF</span>
-          </div>
+          <Image src="/logo.png" alt="BrokerFlow" width={48} height={48} className="mx-auto mb-4 rounded-2xl" priority />
           <h1 className="text-2xl font-bold text-gray-900">Check your email</h1>
           <p className="text-gray-500 mt-1 text-sm">
             We sent a 6-digit code to{" "}
@@ -129,8 +154,8 @@ export default function VerifyForm() {
                 value={digit}
                 onChange={(e) => handleDigit(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
-                className={`w-11 h-14 text-center text-xl font-bold border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 transition-colors ${
-                  digit ? "border-blue-400 bg-blue-50" : "border-gray-300"
+                className={`w-11 h-14 text-center text-xl font-bold border rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent text-gray-900 transition-colors ${
+                  digit ? "border-[var(--ds-brand-medium)] bg-[var(--ds-brand-softer)]" : "border-gray-300"
                 }`}
               />
             ))}
@@ -143,7 +168,7 @@ export default function VerifyForm() {
           <button
             type="submit"
             disabled={loading || fullCode.length < 6}
-            className="w-full bg-blue-600 text-white rounded-xl py-3 text-sm font-semibold hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            className="w-full bg-[var(--ds-brand)] text-white rounded-xl py-3 text-sm font-semibold hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             {loading ? "Verifying…" : "Verify & Continue"}
           </button>
@@ -153,7 +178,7 @@ export default function VerifyForm() {
               type="button"
               onClick={handleResend}
               disabled={cooldown > 0}
-              className="text-sm text-blue-600 hover:underline disabled:text-gray-400 disabled:no-underline transition-colors"
+              className="text-sm text-[var(--ds-brand)] hover:underline disabled:text-gray-400 disabled:no-underline transition-colors"
             >
               {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
             </button>

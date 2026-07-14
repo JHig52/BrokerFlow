@@ -1,0 +1,76 @@
+<style>
+  .hybrid { margin-top:22px; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,.65fr); gap:22px; align-items:start; }
+  .device { border:1px solid #d9dee9; border-radius:18px; background:#eef3fd; padding:14px; box-shadow:0 18px 46px rgba(15,23,42,.08); }
+  .device-label { display:flex; justify-content:space-between; margin-bottom:11px; font-size:11px; font-weight:800; color:#596273; }
+  .desktop { display:grid; grid-template-columns:58px 1fr; height:430px; border-radius:12px; overflow:hidden; background:white; border:1px solid #d8deea; }
+  .rail { background:#13275e; padding:13px 9px; display:flex; flex-direction:column; gap:14px; }
+  .logo { width:30px;height:30px;border-radius:8px;background:#f7c11f;color:#13275e;display:grid;place-items:center;font-size:9px;font-weight:900; }
+  .rail i { display:block;height:7px;border-radius:20px;background:#fff;opacity:.45; }
+  .work { padding:17px; overflow:hidden; }
+  .top { display:flex;justify-content:space-between;align-items:center;margin-bottom:15px; }
+  .top h3 { margin:0;font-size:17px; }.top p{margin:3px 0 0;font-size:8px;color:#7c8698}.top button{background:#1e40af;color:white;border:0;border-radius:8px;padding:7px 10px;font-size:8px;font-weight:800}
+  .metrics { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px; }
+  .metric { border-radius:9px;padding:9px;border:1px solid #e1e6ef;background:#f8fafc; }.metric b{display:block;font-size:15px}.metric span{font-size:7px;color:#6d7687;font-weight:650}
+  .desk-grid { display:grid;grid-template-columns:1.1fr .9fr;gap:11px; }
+  .panel { border:1px solid #e2e7ef;border-radius:10px;background:white;padding:10px; }.panel-head{display:flex;justify-content:space-between;font-size:9px;font-weight:850;margin-bottom:6px}.panel-head a{color:#1e40af}
+  .task { display:grid;grid-template-columns:21px 1fr auto;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #edf0f4;font-size:8px; }.task:first-of-type{border-top:0}.ava{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:6px;font-weight:850}.task small{display:block;color:#7b8494;margin-top:1px}.task em{font-style:normal;color:#1e40af;font-weight:750;font-size:7px}
+  .doc { margin:8px 0; }.doc-line{display:flex;justify-content:space-between;font-size:7px;margin-bottom:4px}.bar{height:5px;border-radius:5px;background:#edf0f4;overflow:hidden}.bar span{display:block;height:100%;background:#1e40af;border-radius:5px}
+  .stage-row { display:flex;gap:5px;margin-top:11px; }.stage{flex:1;border-radius:8px;background:#f4f6f9;padding:7px;font-size:6px;color:#64748b}.stage b{display:block;font-size:12px;color:#182237;margin-top:2px}
+  .phone-wrap { background:#f7f8fb; padding:13px; }
+  .phone { width:245px;height:500px;margin:auto;border-radius:29px;background:#f7f8fb;border:5px solid #182237;box-shadow:0 20px 45px rgba(15,23,42,.18);position:relative;overflow:hidden; }
+  .phone-status { height:18px;display:flex;align-items:center;justify-content:center }.phone-status span{width:62px;height:6px;background:#182237;border-radius:12px}
+  .phone-main{padding:10px 12px 60px}.phone-title{display:flex;justify-content:space-between;align-items:center}.phone-title h3{margin:0;font-size:16px}.phone-title button{width:30px;height:30px;border:0;border-radius:50%;background:#1e40af;color:white;font-size:16px}
+  .morning{background:#17366f;color:white;border-radius:15px;padding:13px;margin:11px 0}.morning small{font-size:7px;opacity:.65;font-weight:800}.morning b{display:block;font-size:16px;margin:4px 0}.morning p{font-size:8px;margin:0;opacity:.78}
+  .phone-task{background:white;border:1px solid #e4e8ef;border-radius:12px;padding:10px;margin:7px 0;display:grid;grid-template-columns:25px 1fr auto;gap:7px;align-items:center;font-size:8px}.phone-task strong{display:block;font-size:9px}.phone-task small{color:#7a8494}.phone-task button{border:0;border-radius:7px;background:#eef3fd;color:#1e40af;font-size:7px;font-weight:800;padding:6px}
+  .bottom { position:absolute;bottom:0;left:0;right:0;height:49px;background:white;border-top:1px solid #e3e7ee;display:flex;align-items:center;justify-content:space-around;font-size:7px;color:#758094}.bottom b{color:#1e40af}.sync { margin-top:22px; display:grid;grid-template-columns:repeat(4,1fr);gap:10px; }.sync div{padding:11px;border-radius:11px;background:#f7f9fc;border:1px solid #e2e7ef}.sync b{display:block;font-size:11px;margin-bottom:4px}.sync span{font-size:9px;color:#6d7788;line-height:1.4;display:block}
+  .approval { margin-top:20px; display:flex;gap:10px; }.approval .option{flex:1}
+  @media(max-width:900px){.hybrid{grid-template-columns:1fr}.sync{grid-template-columns:1fr 1fr}.desktop{height:390px}}
+</style>
+
+<h2>One product, two working densities</h2>
+<p class="subtitle">The desktop Command Center and mobile Field Notebook share the same “Today” model. They do not behave like separate products.</p>
+
+<div class="hybrid">
+  <div class="device">
+    <div class="device-label"><span>DESKTOP · COMMAND CENTER</span><span>See patterns, plan the day</span></div>
+    <div class="desktop">
+      <div class="rail"><div class="logo">BF</div><i style="width:35px"></i><i style="width:27px"></i><i style="width:32px"></i><i style="width:24px"></i></div>
+      <div class="work">
+        <div class="top"><div><h3>Good morning, James</h3><p>Tuesday, July 15 · Three actions need attention</p></div><button>+ QUICK DEAL</button></div>
+        <div class="metrics"><div class="metric" style="background:#fffaf0;border-color:#f3dc91"><b style="color:#9a6800">3</b><span>NEED FOLLOW-UP</span></div><div class="metric" style="background:#f5f8ff;border-color:#c7d5f4"><b style="color:#1e40af">₱180K</b><span>EXPECTED COMMISSION</span></div><div class="metric" style="background:#f0fdf4;border-color:#bbf7d0"><b style="color:#15803d">2</b><span>MOVING THIS WEEK</span></div></div>
+        <div class="desk-grid">
+          <div class="panel"><div class="panel-head"><span>Today’s attention</span><a>View all</a></div><div class="task"><div class="ava" style="background:#dce6fb;color:#1e40af">MC</div><span><b>Maria Cruz</b><small>Reservation documents overdue</small></span><em>2d late</em></div><div class="task"><div class="ava" style="background:#fef3c7;color:#92400e">JR</div><span><b>Jose Reyes</b><small>Follow up after site visit</small></span><em>Call</em></div><div class="task"><div class="ava" style="background:#dcfce7;color:#166534">AS</div><span><b>Ana Santos</b><small>Loan approval received</small></span><em>Advance</em></div></div>
+          <div class="panel"><div class="panel-head"><span>Documents moving</span><a>Open tracker</a></div><div class="doc"><div class="doc-line"><span>Santos · Bank loan</span><b>4/6</b></div><div class="bar"><span style="width:67%"></span></div></div><div class="doc"><div class="doc-line"><span>Cruz · In-house</span><b>2/5</b></div><div class="bar"><span style="width:40%;background:#d97706"></span></div></div><div class="doc"><div class="doc-line"><span>Reyes · Cash</span><b>3/3</b></div><div class="bar"><span style="width:100%;background:#16a34a"></span></div></div></div>
+        </div>
+        <div class="stage-row"><div class="stage">NEW LEAD<b>4</b></div><div class="stage">SITE VISIT<b>3</b></div><div class="stage">RESERVED<b>2</b></div><div class="stage">LOAN<b>1</b></div><div class="stage">RFO<b>1</b></div><div class="stage">CLOSED<b>6</b></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="device phone-wrap">
+    <div class="device-label"><span>MOBILE · FIELD NOTEBOOK</span><span>Act now</span></div>
+    <div class="phone">
+      <div class="phone-status"><span></span></div>
+      <div class="phone-main">
+        <div class="phone-title"><div><small style="font-size:8px;color:#7b8494">TUESDAY, JUL 15</small><h3>Today</h3></div><button>+</button></div>
+        <div class="morning"><small>YOUR MORNING</small><b>3 people need you</b><p>Clear these before your next site visit.</p></div>
+        <div class="phone-task"><div class="ava" style="background:#dce6fb;color:#1e40af">MC</div><span><strong>Call Maria Cruz</strong><small>Reservation deadline tomorrow</small></span><button>CALL</button></div>
+        <div class="phone-task"><div class="ava" style="background:#fef3c7;color:#92400e">JR</div><span><strong>Send inventory to Jose</strong><small>Looking for 2BR in Pasay</small></span><button>SHARE</button></div>
+        <div class="phone-task"><div class="ava" style="background:#dcfce7;color:#166534">AS</div><span><strong>Complete Santos docs</strong><small>2 of 6 still missing</small></span><button>OPEN</button></div>
+      </div>
+      <div class="bottom"><b>TODAY</b><span>PIPELINE</span><span>INVENTORY</span><span>MORE</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sync">
+  <div><b>Same priority engine</b><span>Follow-ups, stale deals, documents, and commissions feed both layouts.</span></div>
+  <div><b>Same actions</b><span>Calling, sharing, completing, and advancing update the same deal state.</span></div>
+  <div><b>Different density</b><span>Desktop explains and compares. Mobile presents one executable action at a time.</span></div>
+  <div><b>Responsive parity</b><span>No mobile “lite mode.” Every feature remains reachable with a field-first presentation.</span></div>
+</div>
+
+<div class="approval options">
+  <div class="option" data-choice="approve-responsive-hybrid" onclick="toggleSelect(this)"><div class="letter">✓</div><div class="content"><h3>Approve this responsive model</h3><p>Today is the home screen on both; desktop shows context, mobile emphasizes execution.</p></div></div>
+  <div class="option" data-choice="revise-responsive-hybrid" onclick="toggleSelect(this)"><div class="letter">↻</div><div class="content"><h3>Revise before continuing</h3><p>Keep the combination, but change hierarchy, navigation, or what appears first.</p></div></div>
+</div>

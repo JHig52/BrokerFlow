@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
   const admin = await createAdminClient();
   const { data, error } = await admin
     .from("inventory")
-    .upsert(rows, { onConflict: "developer,project_name,unit_type,floor_level" })
+    .upsert(rows, { onConflict: "user_id,developer,project_name,unit_type,floor_level" })
     .select("id");
 
   if (error) {

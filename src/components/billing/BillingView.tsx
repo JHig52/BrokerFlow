@@ -14,6 +14,7 @@ export interface BillingProfile {
 
 interface Props {
   profile: BillingProfile;
+  freeBetaMode?: boolean;
 }
 
 const LS_CHECKOUT_URL = process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? "/checkout";
@@ -37,10 +38,54 @@ function statusLabel(profile: BillingProfile): { label: string; cls: string; des
   return { label: "Inactive", cls: "bg-red-100 text-red-600", description: "Subscription is inactive." };
 }
 
-export default function BillingView({ profile }: Props) {
+export default function BillingView({ profile, freeBetaMode = false }: Props) {
   const [gcashOpen, setGcashOpen] = useState(false);
   const [localProfile, setLocalProfile] = useState(profile);
   const status = statusLabel(localProfile);
+
+  if (freeBetaMode) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="bg-white border-b border-gray-200 sticky top-0 z-20">
+          <div className="max-w-3xl mx-auto px-4 pt-4 pb-4">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard/settings"
+                className="text-gray-400 hover:text-gray-600 p-1 -ml-1 transition-colors"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+              </Link>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">Billing</h1>
+                <p className="text-xs text-gray-400">Manage your BrokerFlow subscription</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-3xl mx-auto px-4 py-5">
+          <div className="bg-white rounded-2xl border border-gray-200 p-5">
+            <span
+              className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-3"
+              style={{
+                color: "var(--ds-info)",
+                background: "var(--ds-info-bg)",
+                border: "1px solid var(--ds-info-border)",
+              }}
+            >
+              Beta · Free
+            </span>
+            <h2 className="text-xl font-bold text-gray-900">Free access — no billing right now</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              BrokerFlow is free while in beta. There&apos;s nothing to manage here — pricing comes later.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   function handleGCashUnlocked() {
     setGcashOpen(false);

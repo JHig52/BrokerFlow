@@ -1,19 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/redirect";
+
+const OAUTH_ERROR = "Google sign-in didn't complete. Try again or use your email.";
 
 export default function OtpForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("redirect") ?? searchParams.get("next") ?? "/dashboard/pipeline";
+  const next = safeNext(searchParams.get("redirect") ?? searchParams.get("next"));
 
   const [email, setEmail]     = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [sent, setSent]       = useState(false);
-  const [error, setError]     = useState("");
+  const [error, setError]     = useState(searchParams.get("error") === "oauth_failed" ? OAUTH_ERROR : "");
 
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -61,9 +64,7 @@ export default function OtpForm() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-600 mb-4">
-            <span className="text-white font-bold text-lg">BF</span>
-          </div>
+          <Image src="/logo.png" alt="BrokerFlow" width={48} height={48} className="mx-auto mb-4 rounded-2xl" priority />
           <h1 className="text-2xl font-bold text-gray-900">Welcome to BrokerFlow</h1>
           <p className="text-gray-500 mt-1 text-sm">Sign in to your account</p>
         </div>
@@ -114,7 +115,7 @@ export default function OtpForm() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent"
                 required
               />
             </div>
@@ -123,16 +124,10 @@ export default function OtpForm() {
               <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
             )}
 
-            {sent && (
-              <p className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">
-                Code sent. Check your inbox.
-              </p>
-            )}
-
             <button
               type="submit"
               disabled={loading || !email}
-              className="w-full bg-blue-600 text-white rounded-lg py-2.5 text-sm font-semibold hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="w-full bg-[var(--ds-brand)] text-white rounded-lg py-2.5 text-sm font-semibold hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               {loading ? "Sending…" : "Get login code"}
             </button>

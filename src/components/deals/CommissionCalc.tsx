@@ -337,19 +337,27 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
           </div>
         )}
         <div className="h-px bg-gray-200 my-1" />
-        <ResultRow label="Your Take-Home" value={phpFmt(agentNet)} highlight />
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Your Take-Home</span>
+          <span
+            className="tabular-nums text-[var(--ds-brand)]"
+            style={{ font: "var(--text-metric-lg)", fontFamily: "var(--font-mono)" }}
+          >
+            {phpFmt(agentNet)}
+          </span>
+        </div>
       </div>
     </div>
   );
 }
 
-function ResultRow({ label, value, muted, highlight }: {
-  label: string; value: string; muted?: boolean; highlight?: boolean;
+function ResultRow({ label, value, muted }: {
+  label: string; value: string; muted?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between">
       <span className={`text-sm ${muted ? "text-gray-400" : "text-gray-600"}`}>{label}</span>
-      <span className={`font-semibold tabular-nums ${highlight ? "text-lg text-[var(--ds-brand)]" : muted ? "text-gray-400 text-sm" : "text-gray-900"}`}>
+      <span className={`font-semibold tabular-nums ${muted ? "text-gray-400 text-sm" : "text-gray-900"}`}>
         {value}
       </span>
     </div>

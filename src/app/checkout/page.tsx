@@ -6,6 +6,7 @@ import GCashModal from "@/components/billing/GCashModal";
 
 const LS_CHECKOUT_URL = process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? "";
 const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "";
+const FREE_BETA_MODE = process.env.NEXT_PUBLIC_FREE_BETA_MODE === "true";
 
 const FEATURES = [
   "Unlimited deals on your pipeline",
@@ -23,6 +24,42 @@ export default function CheckoutPage() {
   function handleUnlocked() {
     setGcashOpen(false);
     router.push("/dashboard");
+  }
+
+  if (FREE_BETA_MODE) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col">
+        <header className="border-b border-gray-100 px-6 py-4 flex items-center justify-between">
+          <span className="text-sm font-bold tracking-tight text-gray-900">BrokerFlow</span>
+        </header>
+        <main className="flex-1 flex items-center justify-center px-6 py-16">
+          <div className="w-full max-w-sm space-y-6 text-center">
+            <span
+              className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full"
+              style={{
+                color: "var(--ds-info)",
+                background: "var(--ds-info-bg)",
+                border: "1px solid var(--ds-info-border)",
+              }}
+            >
+              Beta · Free
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">
+              You already have full access.
+            </h1>
+            <p className="text-sm text-gray-500 leading-relaxed">
+              This is a free beta — no card, no GCash needed. Pricing comes later.
+            </p>
+            <a
+              href="/dashboard"
+              className="inline-block w-full py-4 bg-gray-900 hover:bg-gray-800 active:scale-[0.98] text-white text-sm font-bold text-center rounded-xl transition-all"
+            >
+              Back to dashboard
+            </a>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   return (

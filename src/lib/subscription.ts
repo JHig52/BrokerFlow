@@ -13,6 +13,13 @@ export async function getUserPlanId(): Promise<string | null> {
     return "pro";
   }
 
+  // Free Beta Mode: every authenticated user is unlocked, computed on every call.
+  // Never written to profiles.is_unlocked — unsetting the flag instantly restores
+  // real per-user gating with no data to revert.
+  if (process.env.NEXT_PUBLIC_FREE_BETA_MODE === "true") {
+    return "pro";
+  }
+
   const userId = await resolveUserId();
   if (!userId) return null;
 
