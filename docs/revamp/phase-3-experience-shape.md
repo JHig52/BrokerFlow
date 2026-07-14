@@ -1,6 +1,6 @@
 APPROVAL STATUS: APPROVED (with unresolved items — see Section 10)
 
-> Phase 3 of the BrokerFlow design workstream. Approved by the product owner. This document is the implementation source of truth for information architecture, shared layout scaffolding, responsive behavior, and shared screen patterns across the authenticated dashboard. It is built directly on top of [`DESIGN.md`](./DESIGN.md) (Phase 2, frozen) and must not diverge from those tokens.
+> Phase 3 of the BrokerFlow design workstream. Approved by the product owner. This document is the implementation source of truth for information architecture, shared layout scaffolding, responsive behavior, and shared screen patterns across the authenticated dashboard. It is built directly on top of [`phase-2-visual-system.md`](./phase-2-visual-system.md) (Phase 2, frozen) and must not diverge from those tokens.
 >
 > **This is a structural and visual redesign brief. No functional behavior, field, permission, or data flow changes are proposed or authorized anywhere in this document** — every decision below is scoped to layout, navigation structure, responsive handling, and component consolidation. Where inventory items below look like behavior (e.g. "consolidate two components into one"), the intent is identical output through less duplicated code, not a product change.
 

@@ -2,7 +2,7 @@ APPROVAL STATUS: APPROVED
 
 > Phase 2 of the BrokerFlow design workstream. Approved and frozen by the product owner. This document is the implementation source of truth for all visual tokens and foundational principles — typography, color, spacing, borders, surfaces, shadows, radii, iconography, navigation language, data visualization style, and mobile interaction principles. Do not diverge from these values without re-opening this phase.
 >
-> Companion document: [`SCREEN-SYSTEM.md`](./SCREEN-SYSTEM.md) (Phase 3 — information architecture, layouts, responsive behavior, shared screen patterns), which is built on top of this contract.
+> Companion document: [`phase-3-experience-shape.md`](./phase-3-experience-shape.md) (Phase 3 — information architecture, layouts, responsive behavior, shared screen patterns), which is built on top of this contract.
 
 ---
 
