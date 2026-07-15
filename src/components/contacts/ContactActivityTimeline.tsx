@@ -29,13 +29,14 @@ interface TimelineItem {
 export default function ContactActivityTimeline({ contactId }: { contactId: string }) {
   const [items, setItems]     = useState<TimelineItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const hasFetched = useRef(false);
+  const fetchedFor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (hasFetched.current) return;
+    if (fetchedFor.current === contactId) return;
+    setLoading(true);
     fetch(`/api/contacts/${contactId}/interactions`)
       .then((r) => r.json())
-      .then((data) => { setItems(Array.isArray(data) ? data : []); setLoading(false); hasFetched.current = true; })
+      .then((data) => { setItems(Array.isArray(data) ? data : []); setLoading(false); fetchedFor.current = contactId; })
       .catch(() => setLoading(false));
   }, [contactId]);
 

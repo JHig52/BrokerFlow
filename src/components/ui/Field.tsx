@@ -64,6 +64,7 @@ export function TextField({
   disabled,
   inputMode,
   prefix,
+  suffix,
   placeholder,
   type = "text",
   ref,
@@ -74,6 +75,8 @@ export function TextField({
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   /** e.g. `₱` for money display fields — purely visual, no conversion here. */
   prefix?: React.ReactNode;
+  /** e.g. `%` for rate fields — purely visual, no conversion here. */
+  suffix?: React.ReactNode;
   placeholder?: string;
   type?: string;
   /** React 19 passes `ref` as a normal prop — forwarded to the underlying <input> (e.g. for autofocus-on-mount). */
@@ -108,9 +111,21 @@ export function TextField({
           aria-invalid={!!error}
           aria-describedby={error ? errId : undefined}
           className={prefix ? "tnums" : undefined}
-          style={{ ...controlStyle({ focused, error, disabled }), paddingLeft: prefix ? "2rem" : undefined }}
+          style={{
+            ...controlStyle({ focused, error, disabled }),
+            paddingLeft: prefix ? "2rem" : undefined,
+            paddingRight: suffix ? "2rem" : undefined,
+          }}
           {...rest}
         />
+        {suffix && (
+          <span
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium tnums pointer-events-none"
+            style={{ color: "var(--ds-text-subtle)" }}
+          >
+            {suffix}
+          </span>
+        )}
       </div>
       {error && <FieldError id={errId}>{error}</FieldError>}
     </div>

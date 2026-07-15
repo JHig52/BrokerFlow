@@ -224,6 +224,7 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label="Dev Rate (%)"
+            suffix="%"
             inputMode="decimal"
             value={String(devRate)}
             onChange={(v) => {
@@ -234,6 +235,7 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
           />
           <TextField
             label="Co-Broker Split (%)"
+            suffix="%"
             inputMode="numeric"
             value={String(coBrokerSplit)}
             onChange={(v) => {
@@ -253,7 +255,7 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
         {cwtEnabled && (
           <div className="pl-[52px]">
             <div className="w-28">
-              <TextField label="CWT Rate (%)" inputMode="decimal" value={String(cwtRate)} onChange={(v) => {
+              <TextField label="CWT Rate (%)" suffix="%" inputMode="decimal" value={String(cwtRate)} onChange={(v) => {
                 const parsed = parseFloat(v);
                 if (!isNaN(parsed) && parsed >= 0 && parsed <= 30) setCwtRate(parsed);
                 else if (v === "") setCwtRate(0);

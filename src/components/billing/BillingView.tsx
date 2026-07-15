@@ -21,9 +21,6 @@ interface Props {
 const LS_CHECKOUT_URL = process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? "/checkout";
 
 function statusLabel(profile: BillingProfile): { label: string; bg: string; text: string; description: string } {
-  if (!profile.is_unlocked) {
-    return { label: "Locked", bg: "var(--ds-bg-soft)", text: "var(--ds-text-subtle)", description: "Subscribe to unlock your account." };
-  }
   if (profile.subscription_status === "gcash_pending") {
     return {
       label: "Pending Verification",
@@ -33,6 +30,9 @@ function statusLabel(profile: BillingProfile): { label: string; bg: string; text
         ? "Payment verified."
         : "GCash payment received. Our team will verify within 24 hours.",
     };
+  }
+  if (!profile.is_unlocked) {
+    return { label: "Locked", bg: "var(--ds-bg-soft)", text: "var(--ds-text-subtle)", description: "Subscribe to unlock your account." };
   }
   if (profile.subscription_status === "active") {
     return { label: "Active", bg: "var(--ds-success-bg)", text: "var(--ds-success)", description: "Your subscription is active." };
