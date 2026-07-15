@@ -215,6 +215,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
   // ── Submit ────────────────────────────────────────────────────────────────
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return; // Enter-key resubmission while a request is already in flight
     setError("");
     if (!form.developer.trim())    { setError("Developer is required."); return; }
     if (!form.project_name.trim()) { setError("Project name is required."); return; }

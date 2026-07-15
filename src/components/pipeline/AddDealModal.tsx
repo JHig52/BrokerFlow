@@ -220,6 +220,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return; // Enter-key resubmission while a request is already in flight
     if (!form.buyer_name.trim()) { setError("Client name is required"); return; }
     setError("");
     setLoading(true);

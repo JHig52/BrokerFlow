@@ -34,6 +34,7 @@ export default function InteractionLog({ dealId }: Props) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return; // Enter-key resubmission while a request is already in flight
     if (!summary.trim()) { setFormError("Enter a summary"); return; }
     setSubmitting(true);
     setFormError("");

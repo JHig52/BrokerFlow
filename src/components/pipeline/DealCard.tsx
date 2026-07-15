@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
@@ -50,6 +50,13 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
   } = useSortable({ id: deal.id });
 
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   // ── Swipe state ──────────────────────────────────────────────────────────
   const touchStartX = useRef(0);
@@ -185,7 +192,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
                   <div
-                    className="absolute right-0 top-7 z-40 w-36 py-1 overflow-hidden"
+                    className="dropdown-menu absolute right-0 top-7 z-40 w-36 py-1 overflow-hidden"
                     style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)", borderRadius: "var(--ds-radius-base)", boxShadow: "var(--shadow-lg)" }}
                   >
                     {onArchive && (

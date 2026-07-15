@@ -2,6 +2,12 @@
 
 import React, { useEffect, useRef } from "react";
 
+// Module-level stack shared by every Sheet instance, so that stacked sheets
+// (e.g. QuickLogSheet opened from within the Command Center) behave like a
+// single dialog stack: Escape closes only the topmost sheet, and body-scroll
+// stays locked as long as at least one sheet is open.
+let openStack: symbol[] = [];
+
 /**
  * The shared modal/bottom-sheet shell — the `modal-backdrop` +
  * `modal-sheet` (mobile) / `modal-dialog` (desktop) convention used by
@@ -26,19 +32,16 @@ export default function Sheet({
   size?: "md" | "lg";
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const idRef = useRef<symbol>(null);
+  if (!idRef.current) idRef.current = Symbol("sheet");
 
-  // Body scroll lock
-  useEffect(() => {
-    if (open) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  // Esc to close + focus trap
+  // Stack registration + body scroll lock (stays locked as long as any sheet
+  // in the stack is open) + Esc to close (topmost sheet only) + focus trap.
   useEffect(() => {
     if (!open) return;
+    const id = idRef.current!;
+    openStack.push(id);
+    document.body.style.overflow = "hidden";
     const panel = panelRef.current;
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
@@ -57,6 +60,11 @@ export default function Sheet({
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        // Only the topmost sheet in the stack responds — otherwise a
+        // stacked sheet (e.g. QuickLogSheet opened from the Command
+        // Center) would close whichever sheet happened to mount first
+        // instead of the one the user is actually looking at.
+        if (openStack[openStack.length - 1] !== id) return;
         onClose();
         return;
       }
@@ -77,6 +85,8 @@ export default function Sheet({
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      openStack = openStack.filter((x) => x !== id);
+      if (openStack.length === 0) document.body.style.overflow = "";
       previouslyFocused?.focus?.();
     };
   }, [open, onClose]);

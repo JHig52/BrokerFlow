@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { StageId } from "@/types/deals";
 import { STAGES } from "@/types/deals";
 import SearchInput from "@/components/ui/SearchInput";
@@ -44,6 +44,13 @@ export default function PipelineToolbar({
   onStageFilterChange: (v: StageId | "all") => void;
 }) {
   const [showSortMenu, setShowSortMenu] = useState(false);
+
+  useEffect(() => {
+    if (!showSortMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setShowSortMenu(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showSortMenu]);
 
   return (
     <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-3">

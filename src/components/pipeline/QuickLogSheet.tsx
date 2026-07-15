@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TextField, TextareaField, DateField } from "@/components/ui/Field";
+import Sheet from "@/components/ui/Sheet";
 
 type LogType = "call" | "message" | "site_visit" | "email" | "meeting" | "note";
 
@@ -31,6 +32,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return; // Enter-key resubmission while a request is already in flight
     if (!note.trim()) { setError("Add a note about what happened."); return; }
     setSaving(true);
     setError("");
@@ -55,29 +57,31 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
   }
 
   return (
-    <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-black/50 cursor-pointer" onClick={onClose} />
-      <div className="modal-sheet absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl overflow-y-auto max-h-[85vh] flex flex-col">
-        {/* Handle */}
-        <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 bg-gray-300 rounded-full" />
+    <Sheet open onClose={onClose}>
+      {/* Header (custom, so the deal-name subtitle can sit under the title —
+          same "own the content" pattern FollowUpDrawer uses) */}
+      <div
+        className="flex items-center justify-between px-5 py-3 sticky top-0 z-10"
+        style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}
+      >
+        <div>
+          <h3 className="text-base font-bold" style={{ color: "var(--ds-text-heading)" }}>Log Interaction</h3>
+          <p className="text-xs mt-0.5 truncate max-w-[200px]" style={{ color: "var(--ds-text-subtle)" }}>{dealName}</p>
         </div>
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer transition-colors"
+          style={{ color: "var(--ds-text-subtle)" }}
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-          <div>
-            <h3 className="text-base font-bold" style={{ color: "var(--ds-text-heading)" }}>Log Interaction</h3>
-            <p className="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{dealName}</p>
-          </div>
-          <button onClick={onClose} className="p-2.5 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="px-5 pt-4 pb-6 space-y-4" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)" }}>
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="px-5 pt-4 pb-6 space-y-4" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)" }}>
           {/* Type pills */}
           <div className="flex flex-wrap gap-2">
             {LOG_TYPES.map((t) => (
@@ -131,8 +135,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
           >
             {saving ? "Saving…" : "Save Interaction"}
           </button>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Sheet>
   );
 }

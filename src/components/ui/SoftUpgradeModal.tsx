@@ -1,43 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import Sheet from "@/components/ui/Sheet";
 
 interface Props {
   onClose: () => void;
 }
 
 export default function SoftUpgradeModal({ onClose }: Props) {
-  // Lock body scroll
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
-
-  // Close on Escape
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-      {/* Backdrop — softer than free limit modal */}
-      <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-[3px]"
-        onClick={onClose}
-      />
-
-      {/* Sheet */}
-      <div
-        className="relative w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
-        style={{ animation: "slide-up 0.3s cubic-bezier(0.32, 0.72, 0, 1)" }}
-      >
-        {/* Handle (mobile) */}
-        <div className="flex justify-center pt-3 pb-0 sm:hidden">
-          <div className="w-10 h-1 rounded-full bg-gray-200" />
-        </div>
-
+    <Sheet open onClose={onClose}>
         <div className="px-6 pt-6 pb-2">
           {/* Icon */}
           <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" style={{ background: "var(--ds-brand-softer)" }}>
@@ -68,7 +39,7 @@ export default function SoftUpgradeModal({ onClose }: Props) {
         >
           <a
             href="/checkout"
-            className="w-full text-white text-sm font-semibold py-3 rounded-xl text-center transition-all active:scale-[0.98]" style={{ background: "linear-gradient(180deg,var(--ds-brand) 0%,var(--ds-brand-strong) 100%)" }}
+            className="w-full text-white text-sm font-semibold py-3 rounded-xl text-center transition-all active:scale-[0.98]" style={{ background: "var(--ds-brand)" }}
           >
             Try Solo free for 30 days
           </a>
@@ -79,7 +50,6 @@ export default function SoftUpgradeModal({ onClose }: Props) {
             Not yet
           </button>
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }
