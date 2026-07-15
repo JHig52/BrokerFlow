@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import BottomNav from "@/components/layout/BottomNav";
-import SideNav from "@/components/layout/SideNav";
+import NavShell from "@/components/layout/NavShell";
 import FAB from "@/components/layout/FAB";
 import BetaBadge from "@/components/layout/BetaBadge";
 import DashboardDataProvider from "@/components/providers/DashboardDataProvider";
+import ToastProvider from "@/components/ui/ToastProvider";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const isDev = process.env.NODE_ENV === "development" && !!process.env.DEV_USER_ID;
@@ -21,18 +21,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <DashboardDataProvider>
-      <div className="min-h-screen lg:flex">
-        {/* Desktop sidebar — hidden on mobile, fixed on lg+ */}
-        <SideNav />
+      <ToastProvider>
+        <div className="min-h-screen lg:flex">
+          {/* Unified nav shell: sidebar ≥lg, bottom tab bar <lg, single FollowUpDrawer mount */}
+          <NavShell />
 
-        {/* Content area — shifts right on desktop to clear the sidebar */}
-        <div className="flex-1 min-w-0 pb-16 lg:pb-0 lg:pl-56">
-          <BetaBadge />
-          {children}
-          <FAB />
-          <BottomNav />
+          {/* Content area — shifts right on desktop to clear the sidebar */}
+          <div className="flex-1 min-w-0 pb-16 lg:pb-0 lg:pl-56">
+            <BetaBadge />
+            {children}
+            <FAB />
+          </div>
         </div>
-      </div>
+      </ToastProvider>
     </DashboardDataProvider>
   );
 }
