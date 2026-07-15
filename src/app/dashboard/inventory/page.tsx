@@ -3,6 +3,13 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
 import type { InventoryItem, InventoryStatus, InventoryUnitType } from "@/types/inventory";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import SearchInput from "@/components/ui/SearchInput";
+import FilterPill from "@/components/ui/FilterPill";
+import Skeleton from "@/components/ui/Skeleton";
+import { Icon } from "@/components/ui/Icon";
+import { useToast } from "@/components/ui/ToastProvider";
 
 const AddInventoryModal = dynamic(
   () => import("@/components/inventory/AddInventoryModal"),
@@ -105,7 +112,8 @@ function PhotoStrip({ urls }: { urls: string[] }) {
             key={i}
             type="button"
             onClick={(e) => { e.stopPropagation(); setLightboxIdx(i); }}
-            className="relative w-16 h-12 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 shrink-0 hover:opacity-90 transition-opacity"
+            className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0 transition-opacity pointer-fine:hover:opacity-90"
+            style={{ background: "var(--ds-bg-medium)", border: "1px solid var(--ds-border)" }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
@@ -133,11 +141,11 @@ const UNIT_TYPES: Array<InventoryUnitType | "All"> = [
 
 const STATUS_CYCLE: InventoryStatus[] = ["available", "reserved", "sold"];
 
-const STATUS_CONFIG: Record<InventoryStatus, { label: string; color: string; next: InventoryStatus }> = {
-  available: { label: "Available", color: "bg-green-100 text-green-700",  next: "reserved"  },
-  reserved:  { label: "Reserved",  color: "bg-amber-100 text-amber-700",  next: "sold"       },
-  sold:      { label: "Sold",       color: "bg-gray-100 text-gray-500",   next: "available"  },
-  for_lease: { label: "For Lease", color: "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]",    next: "available"  },
+const STATUS_CONFIG: Record<InventoryStatus, { label: string; bg: string; text: string; next: InventoryStatus }> = {
+  available: { label: "Available", bg: "var(--ds-success-bg)",   text: "var(--ds-success-text)", next: "reserved"  },
+  reserved:  { label: "Reserved",   bg: "var(--ds-warning-bg)",   text: "var(--ds-warning-text)", next: "sold"      },
+  sold:      { label: "Sold",       bg: "var(--ds-bg-medium)",    text: "var(--ds-text-subtle)",  next: "available" },
+  for_lease: { label: "For Lease",  bg: "var(--ds-brand-soft)",   text: "var(--ds-brand)",         next: "available" },
 };
 
 function formatPrice(centavos: number | null): string {
@@ -199,19 +207,22 @@ function CardMenu({ item, onEdit, onDelete, onCreateDeal }: CardMenuProps) {
     <div className="relative" ref={ref}>
       <button
         onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
-        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+        style={{ color: "var(--ds-text-subtle)" }}
         aria-label="Unit options"
       >
-        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-        </svg>
+        <Icon name="dots" size={16} />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-8 z-50 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 overflow-hidden">
+        <div
+          className="absolute right-0 top-8 z-50 w-48 py-1 overflow-hidden"
+          style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)", borderRadius: "var(--ds-radius-base)", boxShadow: "var(--shadow-lg)" }}
+        >
           <button
             onClick={() => { setOpen(false); onCreateDeal(); }}
-            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[var(--ds-brand)] hover:bg-[var(--ds-brand-softer)] transition-colors font-medium"
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors pointer-fine:hover:bg-[var(--ds-brand-softer)]"
+            style={{ color: "var(--ds-brand)" }}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -220,17 +231,19 @@ function CardMenu({ item, onEdit, onDelete, onCreateDeal }: CardMenuProps) {
           </button>
           <button
             onClick={() => { setOpen(false); onEdit(); }}
-            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+            style={{ color: "var(--ds-text-body)" }}
           >
-            <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="var(--ds-text-subtle)" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
             </svg>
             Edit Unit
           </button>
-          <div className="h-px bg-gray-100 mx-2 my-1" />
+          <div className="h-px mx-2 my-1" style={{ background: "var(--ds-border)" }} />
           <button
             onClick={() => { setOpen(false); onDelete(); }}
-            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors pointer-fine:hover:bg-[var(--ds-danger-bg)]"
+            style={{ color: "var(--ds-danger-text)" }}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -263,27 +276,29 @@ function DeleteModal({ item, onConfirm, onClose }: DeleteModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="modal-dialog relative bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm text-center">
-        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg className="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <div className="modal-dialog relative rounded-2xl p-6 w-full max-w-sm text-center" style={{ background: "var(--ds-bg)", boxShadow: "var(--shadow-xl)" }}>
+        <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "var(--ds-danger-bg)" }}>
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="var(--ds-danger-text)" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
           </svg>
         </div>
-        <h3 className="text-base font-bold text-gray-900 mb-1">Delete unit?</h3>
-        <p className="text-sm text-gray-500 mb-5">
+        <h3 className="text-base font-bold mb-1" style={{ color: "var(--ds-text-heading)" }}>Delete unit?</h3>
+        <p className="text-sm mb-5" style={{ color: "var(--ds-text-subtle)" }}>
           Remove <strong>{item.project_name}</strong> ({item.developer}) from inventory? This cannot be undone.
         </p>
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+            className="flex-1 py-3 rounded-xl border text-sm font-semibold transition-colors pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+            style={{ borderColor: "var(--ds-border-medium)", color: "var(--ds-text-body)" }}
           >
             Keep
           </button>
           <button
             onClick={handle}
             disabled={deleting}
-            className="flex-1 py-3 rounded-xl bg-red-500 hover:bg-red-600 active:scale-[0.97] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+            className="flex-1 py-3 rounded-xl active:scale-[0.97] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+            style={{ background: "var(--ds-danger)" }}
           >
             {deleting ? "Deleting…" : "Delete"}
           </button>
@@ -321,33 +336,34 @@ function CreateDealSheet({ item, onClose }: CreateDealSheetProps) {
   return (
     <div className="fixed inset-0 z-50">
       <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="modal-sheet absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl p-5 pb-8">
-        <div className="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5" />
-        <h3 className="text-base font-bold text-gray-900 mb-1">Create Deal from Inventory</h3>
-        <p className="text-sm text-gray-500 mb-4">
+      <div className="modal-sheet absolute bottom-0 left-0 right-0 rounded-t-3xl p-5 pb-8" style={{ background: "var(--ds-bg)" }}>
+        <div className="w-10 h-1 rounded-full mx-auto mb-5" style={{ background: "var(--ds-border-medium)" }} />
+        <h3 className="text-base font-bold mb-1" style={{ color: "var(--ds-text-heading)" }}>Create Deal from Inventory</h3>
+        <p className="text-sm mb-4" style={{ color: "var(--ds-text-subtle)" }}>
           Copy the unit details below, then add a new deal in your pipeline.
         </p>
 
         {/* Details card */}
-        <div className="bg-gray-50 rounded-xl p-4 mb-4">
-          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">{item.developer}</p>
-          <p className="text-sm font-semibold text-gray-900">{item.project_name}</p>
+        <div className="rounded-xl p-4 mb-4" style={{ background: "var(--ds-bg-soft)" }}>
+          <p className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: "var(--ds-text-subtle)" }}>{item.developer}</p>
+          <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>{item.project_name}</p>
           <div className="flex flex-wrap gap-x-3 mt-1">
-            {item.unit_type && <span className="text-xs text-gray-500">{item.unit_type}</span>}
-            {item.floor_level && <span className="text-xs text-gray-500">Floor {item.floor_level}</span>}
-            {item.price && <span className="text-xs font-semibold text-gray-700">{formatPrice(item.price)}</span>}
+            {item.unit_type && <span className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{item.unit_type}</span>}
+            {item.floor_level && <span className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>Floor {item.floor_level}</span>}
+            {item.price && <span className="text-xs font-semibold" style={{ color: "var(--ds-text-body)" }}>{formatPrice(item.price)}</span>}
           </div>
-          {item.notes && <p className="text-xs text-gray-400 mt-1.5">{item.notes}</p>}
+          {item.notes && <p className="text-xs mt-1.5" style={{ color: "var(--ds-text-subtle)" }}>{item.notes}</p>}
         </div>
 
         <div className="flex flex-col gap-3">
           <button
             onClick={copyDetails}
-            className={`flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold border transition-colors ${
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold border transition-colors"
+            style={
               copied
-                ? "bg-green-50 border-green-200 text-green-700"
-                : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"
-            }`}
+                ? { background: "var(--ds-success-bg)", borderColor: "var(--ds-success-border)", color: "var(--ds-success-text)" }
+                : { background: "var(--ds-bg)", borderColor: "var(--ds-border-medium)", color: "var(--ds-text-body)" }
+            }
           >
             {copied ? (
               <>
@@ -367,7 +383,8 @@ function CreateDealSheet({ item, onClose }: CreateDealSheetProps) {
           </button>
           <a
             href="/dashboard/pipeline"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] text-white text-sm font-semibold transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl active:scale-[0.98] text-white text-sm font-semibold transition-colors"
+            style={{ background: "var(--ds-brand)" }}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -406,6 +423,7 @@ export default function InventoryPage() {
   const [verifying, setVerifying]             = useState(false);
   const [copiedId, setCopiedId]               = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   // Debounce search input 300ms
   useEffect(() => {
@@ -506,6 +524,11 @@ export default function InventoryPage() {
     } catch {
       // Revert on failure
       setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, status: item.status } : i));
+      toast({
+        message: "Couldn't update status. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => handleStatusToggle(item) },
+      });
     } finally {
       setTogglingId(null);
     }
@@ -528,6 +551,11 @@ export default function InventoryPage() {
       setItems((prev) => prev.map((i) => i.id === item.id ? updated : i));
     } catch {
       setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, team_visible: item.team_visible } : i));
+      toast({
+        message: "Couldn't update team visibility. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => handleTeamVisibleToggle(item) },
+      });
     } finally {
       setTogglingTeamId(null);
     }
@@ -602,127 +630,89 @@ export default function InventoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-100 sticky top-0 z-20">
-        <div className="max-w-3xl mx-auto px-4 pt-8 pb-3">
-          <div className="flex items-end justify-between mb-4">
-            <div>
-              <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400 mb-1">BrokerFlow</p>
-              <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 leading-none">Inventory</h1>
-              {!loading && total > 0 && (
-                <p className="text-xs text-gray-400 mt-1.5">
-                  {total} unit{total === 1 ? "" : "s"} total
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleVerifyAll}
-                disabled={verifying}
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-700 disabled:opacity-50 cursor-pointer transition-colors min-h-[44px]"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {verifying ? "Updating…" : "Verify All"}
-              </button>
-              <button
-                onClick={() => setShowImport(true)}
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border cursor-pointer transition-colors min-h-[44px]"
-                style={{ color: "var(--ds-brand)", borderColor: "var(--ds-brand-medium)" }}
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
-                Import CSV
-              </button>
-              <button
-                onClick={() => setShowModal(true)}
-                className="flex items-center gap-1.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.96] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors min-h-[44px]"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                Add Unit
-              </button>
-            </div>
+    <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
+      <PageHeader
+        title="Inventory"
+        action={
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleVerifyAll}
+              disabled={verifying}
+              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border disabled:opacity-50 cursor-pointer transition-colors min-h-[44px] pointer-fine:hover:border-[var(--ds-border-medium)]"
+              style={{ borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {verifying ? "Updating…" : "Verify All"}
+            </button>
+            <button
+              onClick={() => setShowImport(true)}
+              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border cursor-pointer transition-colors min-h-[44px]"
+              style={{ color: "var(--ds-brand)", borderColor: "var(--ds-brand-medium)" }}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              Import CSV
+            </button>
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center gap-1.5 active:scale-[0.96] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors min-h-[44px]"
+              style={{ background: "var(--ds-brand)" }}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              Add Unit
+            </button>
           </div>
+        }
+      >
+        {!loading && total > 0 && (
+          <p className="text-xs mt-1.5" style={{ color: "var(--ds-text-subtle)" }}>
+            {total} unit{total === 1 ? "" : "s"} total
+          </p>
+        )}
 
-          {/* Search bar */}
-          <div className="relative mb-3">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803 7.5 7.5 0 0015.803 15.803z" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search developer or project…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-9 py-2.5 text-sm bg-gray-100 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)]"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {/* Filter pills */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            {(["All", "available", "reserved", "sold", "for_lease"] as const).map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatusFilter(s)}
-                className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors active:scale-[0.95] capitalize ${
-                  statusFilter === s
-                    ? "bg-[var(--ds-brand)] text-white border-[var(--ds-brand)]"
-                    : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
-                }`}
-              >
-                {s === "All" ? "All Status" : STATUS_CONFIG[s].label}
-              </button>
-            ))}
-            <div className="w-px bg-gray-200 shrink-0 mx-1" />
-            {UNIT_TYPES.map((t) => (
-              <button
-                key={t}
-                onClick={() => setUnitFilter(t)}
-                className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors active:scale-[0.95] ${
-                  unitFilter === t
-                    ? "bg-[var(--ds-brand)] text-white border-[var(--ds-brand)]"
-                    : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
-                }`}
-              >
-                {t === "All" ? "All Types" : t}
-              </button>
-            ))}
-          </div>
+        {/* Search bar */}
+        <div className="mt-4 mb-3">
+          <SearchInput value={search} onChange={setSearch} placeholder="Search developer or project…" ariaLabel="Search inventory" />
         </div>
-      </div>
+
+        {/* Filter pills */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          {(["All", "available", "reserved", "sold", "for_lease"] as const).map((s) => (
+            <FilterPill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
+              {s === "All" ? "All Status" : STATUS_CONFIG[s].label}
+            </FilterPill>
+          ))}
+          <div className="w-px shrink-0 mx-1" style={{ background: "var(--ds-border)" }} />
+          {UNIT_TYPES.map((t) => (
+            <FilterPill key={t} active={unitFilter === t} onClick={() => setUnitFilter(t)}>
+              {t === "All" ? "All Types" : t}
+            </FilterPill>
+          ))}
+        </div>
+      </PageHeader>
 
       {/* Content */}
-      <div className="max-w-3xl mx-auto px-4 py-4">
+      <div className="max-w-2xl mx-auto px-4 py-4">
         {loading && (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-100 p-4 animate-pulse">
-                <div className="h-4 bg-gray-100 rounded w-2/3 mb-2" />
-                <div className="h-3 bg-gray-100 rounded w-1/3" />
-              </div>
+              <Card key={i} padding="md" radius="lg">
+                <Skeleton height={16} className="w-2/3 mb-2" />
+                <Skeleton height={12} className="w-1/3" />
+              </Card>
             ))}
           </div>
         )}
 
         {error && (
           <div className="text-center py-16">
-            <p className="text-sm text-red-500">{error}</p>
-            <button onClick={() => window.location.reload()} className="mt-3 text-sm text-[var(--ds-brand)] hover:underline">
+            <p className="text-sm" style={{ color: "var(--ds-danger-text)" }}>{error}</p>
+            <button onClick={() => window.location.reload()} className="mt-3 text-sm hover:underline" style={{ color: "var(--ds-brand)" }}>
               Retry
             </button>
           </div>
@@ -732,22 +722,25 @@ export default function InventoryPage() {
           <div className="text-center py-16">
             {items.length === 0 ? (
               <>
-                <p className="text-base font-semibold text-gray-700">No units yet</p>
-                <p className="text-sm text-gray-400 mt-1 mb-4">
+                <p className="text-base font-semibold" style={{ color: "var(--ds-text-body)" }}>No units yet</p>
+                <p className="text-sm mt-1 mb-4" style={{ color: "var(--ds-text-subtle)" }}>
                   Add units manually or connect Make.com to auto-import from developer emails.
                 </p>
                 <button
                   onClick={() => setShowModal(true)}
-                  className="bg-[var(--ds-brand)] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[var(--ds-brand-strong)] active:scale-[0.97] transition-colors"
+                  className="text-white text-sm font-semibold px-5 py-2.5 rounded-xl active:scale-[0.97] transition-colors"
+                  style={{ background: "var(--ds-brand)" }}
                 >
                   Add First Unit
                 </button>
               </>
             ) : (
               <>
-                <p className="text-2xl mb-3">🔍</p>
-                <p className="text-sm font-medium text-gray-600">No results</p>
-                <p className="text-xs text-gray-400 mt-1">Try adjusting your filters or search.</p>
+                <svg className="w-8 h-8 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="var(--ds-text-subtle)" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                <p className="text-sm font-medium" style={{ color: "var(--ds-text-body)" }}>No results</p>
+                <p className="text-xs mt-1" style={{ color: "var(--ds-text-subtle)" }}>Try adjusting your filters or search.</p>
               </>
             )}
           </div>
@@ -755,7 +748,7 @@ export default function InventoryPage() {
 
         {!loading && !error && filtered.length > 0 && (
           <>
-            <p className="text-xs text-gray-400 mb-3">
+            <p className="text-xs mb-3" style={{ color: "var(--ds-text-subtle)" }}>
               Showing {filtered.length} of {total} unit{total === 1 ? "" : "s"}
             </p>
             <div className="space-y-2.5">
@@ -764,35 +757,32 @@ export default function InventoryPage() {
                 const outdated = isOutdated(item.last_updated);
                 const isOwn = !currentUserId || item.user_id === currentUserId;
                 return (
-                  <div
-                    key={item.id}
-                    className="bg-white rounded-2xl border border-gray-100 p-4 hover:border-gray-200 transition-colors"
-                  >
+                  <Card key={item.id} padding="md" radius="lg" interactive>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide leading-none mb-0.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide leading-none mb-0.5" style={{ color: "var(--ds-text-subtle)" }}>
                           {item.developer}
                         </p>
-                        <h3 className="text-sm font-bold text-gray-900 leading-tight">
+                        <h3 className="text-sm font-bold leading-tight" style={{ color: "var(--ds-text-heading)" }}>
                           {item.project_name}
                         </h3>
 
                         <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
                           {item.unit_type && (
-                            <span className="text-xs text-gray-500">{item.unit_type}</span>
+                            <span className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{item.unit_type}</span>
                           )}
                           {item.floor_level && (
-                            <span className="text-xs text-gray-500">Floor {item.floor_level}</span>
+                            <span className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>Floor {item.floor_level}</span>
                           )}
                           {item.price && (
-                            <span className="text-xs font-semibold text-gray-700">
+                            <span className="text-xs font-semibold" style={{ color: "var(--ds-text-body)" }}>
                               {formatPrice(item.price)}
                             </span>
                           )}
                         </div>
 
                         {item.notes && (
-                          <p className="text-xs text-gray-400 mt-1.5 line-clamp-2">{item.notes}</p>
+                          <p className="text-xs mt-1.5 line-clamp-2" style={{ color: "var(--ds-text-subtle)" }}>{item.notes}</p>
                         )}
 
                         {/* Photo thumbnails */}
@@ -807,21 +797,23 @@ export default function InventoryPage() {
                               onClick={() => handleStatusToggle(item)}
                               disabled={togglingId === item.id}
                               title="Tap to change status"
-                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition-opacity ${st.color} ${
-                                togglingId === item.id ? "opacity-50" : "hover:opacity-80 active:scale-95"
-                              }`}
+                              className="text-[11px] font-semibold px-2.5 py-1 rounded-full transition-opacity pointer-fine:hover:opacity-80 active:scale-95"
+                              style={{ background: st.bg, color: st.text, opacity: togglingId === item.id ? 0.5 : 1 }}
                             >
                               {st.label}
                             </button>
                           ) : (
-                            <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${st.color}`}>
+                            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ background: st.bg, color: st.text }}>
                               {st.label}
                             </span>
                           )}
 
                           {outdated && (
-                            <span className="text-[10px] font-semibold text-amber-600 flex items-center gap-0.5">
-                              ⚠ May be outdated
+                            <span className="text-[10px] font-semibold flex items-center gap-0.5" style={{ color: "var(--ds-warning-text)" }}>
+                              <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                              </svg>
+                              May be outdated
                             </span>
                           )}
 
@@ -829,17 +821,18 @@ export default function InventoryPage() {
                             <button
                               onClick={() => handleTeamVisibleToggle(item)}
                               disabled={togglingTeamId === item.id}
-                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors disabled:opacity-50 ${
+                              className="text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors disabled:opacity-50"
+                              style={
                                 item.team_visible
-                                  ? "bg-[var(--ds-brand-softer)] border-[var(--ds-brand-medium)] text-[var(--ds-brand)]"
-                                  : "bg-gray-50 border-gray-200 text-gray-400"
-                              }`}
+                                  ? { background: "var(--ds-brand-softer)", borderColor: "var(--ds-brand-medium)", color: "var(--ds-brand)" }
+                                  : { background: "var(--ds-bg-soft)", borderColor: "var(--ds-border)", color: "var(--ds-text-subtle)" }
+                              }
                             >
                               {item.team_visible ? "Team Visible" : "Private"}
                             </button>
                           )}
 
-                          <span className="text-[10px] text-gray-300 ml-auto">
+                          <span className="text-[10px] ml-auto" style={{ color: "var(--ds-text-subtle)" }}>
                             {timeAgo(item.last_updated)}
                           </span>
                         </div>
@@ -849,11 +842,8 @@ export default function InventoryPage() {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleShare(item)}
-                          className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer transition-colors ${
-                            copiedId === item.id
-                              ? "bg-green-100 text-green-600"
-                              : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
-                          }`}
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer transition-colors pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+                          style={copiedId === item.id ? { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" } : { color: "var(--ds-text-subtle)" }}
                           title={copiedId === item.id ? "Copied!" : "Share"}
                         >
                           {copiedId === item.id ? (
@@ -878,7 +868,7 @@ export default function InventoryPage() {
                         )}
                       </div>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
