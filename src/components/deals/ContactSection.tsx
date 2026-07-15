@@ -16,6 +16,7 @@ interface Props {
   unitPrice: number;
   financingType: string;
   reservationFee?: number;
+  notes?: string;
   // Property-type-specific
   towerName?: string;
   parkingIncluded?: boolean;
@@ -48,9 +49,14 @@ function CopyButton({ text }: { text: string }) {
     } catch {}
   }
   return (
-    <button onClick={copy} title="Copy" className="ml-1.5 text-gray-300 hover:text-[var(--ds-brand)] transition-colors shrink-0">
+    <button
+      onClick={copy}
+      title="Copy"
+      className="ml-1.5 transition-colors shrink-0"
+      style={{ color: copied ? "var(--ds-success)" : "var(--ds-text-subtle)" }}
+    >
       {copied ? (
-        <svg className="w-3.5 h-3.5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       ) : (
@@ -94,9 +100,24 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
     if (e.key === "Escape") { setDraft(value); setEditing(false); }
   }
 
+  // Uses the F-05 field tokens directly (not the Field.tsx wrapper components,
+  // whose baked-in FieldLabel would duplicate this row's own left-side label) —
+  // same visual contract, different layout: label-left/value-right, not
+  // label-above-input.
+  const fieldStyle: React.CSSProperties = {
+    minHeight: "var(--ds-field-min-h)",
+    background: "var(--ds-field-bg)",
+    border: "1px solid var(--ds-field-border-focus)",
+    borderRadius: "var(--ds-field-radius)",
+    boxShadow: "var(--ds-field-ring)",
+    color: "var(--ds-text-heading)",
+    fontSize: "16px",
+    padding: "6px 8px",
+  };
+
   return (
     <div className="flex gap-3 items-start group/field">
-      <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">{label}</span>
+      <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>{label}</span>
       <div className="flex-1 min-w-0">
         {editing ? (
           multiline ? (
@@ -108,7 +129,8 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
               onKeyDown={handleKeyDown}
               autoFocus
               rows={2}
-              className="w-full text-sm text-gray-900 border border-[var(--ds-brand-medium)] rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] resize-none"
+              className="w-full text-sm resize-none focus:outline-none"
+              style={fieldStyle}
             />
           ) : (
             <input
@@ -119,27 +141,28 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               autoFocus
-              className="w-full text-sm text-gray-900 border border-[var(--ds-brand-medium)] rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)]"
+              className="w-full text-sm focus:outline-none"
+              style={fieldStyle}
             />
           )
         ) : (
           <div className="flex items-center gap-1">
             <span
               onClick={() => { setDraft(value); setEditing(true); }}
-              className={`text-sm cursor-text rounded px-1 -mx-1 hover:bg-[var(--ds-brand-softer)] transition-colors flex-1 min-w-0 ${
-                value ? "text-gray-700" : "text-gray-300 italic"
-              } ${saving ? "opacity-50" : ""}`}
+              className="text-sm cursor-text rounded px-1 -mx-1 transition-colors flex-1 min-w-0 pointer-fine:hover:bg-[var(--ds-brand-softer)]"
+              style={{ color: value ? "var(--ds-text-body)" : "var(--ds-text-subtle)", opacity: saving ? 0.5 : 1 }}
             >
               {value ? (
-                href ? <a href={href} className="text-[var(--ds-brand)] hover:underline" onClick={(e) => e.stopPropagation()}>{value}</a> : value
+                href ? <a href={href} style={{ color: "var(--ds-brand)" }} className="hover:underline" onClick={(e) => e.stopPropagation()}>{value}</a> : value
               ) : (
-                <span className="text-gray-300">{placeholder ?? "—"}</span>
+                <span style={{ color: "var(--ds-text-subtle)" }}>{placeholder ?? "—"}</span>
               )}
             </span>
             {suffix}
             <button
               onClick={() => { setDraft(value); setEditing(true); }}
-              className="opacity-100 sm:opacity-0 group-hover/field:opacity-100 transition-opacity shrink-0 text-gray-300 hover:text-[var(--ds-brand)]"
+              className="pointer-fine:opacity-0 pointer-fine:group-hover/field:opacity-100 transition-opacity shrink-0"
+              style={{ color: "var(--ds-text-subtle)" }}
               title="Edit"
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -157,8 +180,8 @@ function NumericRow({ label, value, unit }: { label: string; value?: number; uni
   if (value == null) return null;
   return (
     <div className="flex gap-3">
-      <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">{label}</span>
-      <span className="text-sm text-gray-700">{value.toLocaleString("en-PH")}{unit ? ` ${unit}` : ""}</span>
+      <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>{label}</span>
+      <span className="text-sm" style={{ color: "var(--ds-text-body)" }}>{value.toLocaleString("en-PH")}{unit ? ` ${unit}` : ""}</span>
     </div>
   );
 }
@@ -167,15 +190,15 @@ function BoolRow({ label, value }: { label: string; value?: boolean }) {
   if (value == null) return null;
   return (
     <div className="flex gap-3">
-      <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">{label}</span>
-      <span className={`text-sm font-medium ${value ? "text-green-600" : "text-gray-400"}`}>{value ? "Yes" : "No"}</span>
+      <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>{label}</span>
+      <span className="text-sm font-medium" style={{ color: value ? "var(--ds-success-text)" : "var(--ds-text-subtle)" }}>{value ? "Yes" : "No"}</span>
     </div>
   );
 }
 
 export default function ContactSection({
   dealId, contact, developer, project, propertyType,
-  unitType, floorLevel, unitNo, unitPrice, financingType, reservationFee,
+  unitType, floorLevel, unitNo, unitPrice, financingType, reservationFee, notes,
   towerName, parkingIncluded, lotAreaSqm, floorAreaSqm,
   bedrooms, bathrooms, storeys, pricePerSqm, lotClassification, cornerLot, tctCct, blockNo,
   onUpdate,
@@ -205,8 +228,8 @@ export default function ContactSection({
   return (
     <div className="space-y-4">
       {/* ── Buyer Info ── */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5">
-        <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Buyer Info</h2>
+      <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
+        <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--ds-text-subtle)" }}>Buyer Info</h2>
         <div className="space-y-3">
           <InlineField label="Name" value={contact.name} fieldKey="name" onSave={saveField} />
           <InlineField
@@ -243,8 +266,8 @@ export default function ContactSection({
       </div>
 
       {/* ── Property Details ── */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5">
-        <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Property Details</h2>
+      <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
+        <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--ds-text-subtle)" }}>Property Details</h2>
         <div className="space-y-3">
           <InlineField label="Developer" value={developer} fieldKey="developer" onSave={saveField} />
           <InlineField label="Project" value={project} fieldKey="project" onSave={saveField} />
@@ -267,8 +290,8 @@ export default function ContactSection({
               <NumericRow label="Lot Area" value={lotAreaSqm} unit="sqm" />
               <NumericRow label="Floor Area" value={floorAreaSqm} unit="sqm" />
               <div className="flex gap-3">
-                <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">Layout</span>
-                <span className="text-sm text-gray-700">
+                <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>Layout</span>
+                <span className="text-sm" style={{ color: "var(--ds-text-body)" }}>
                   {[bedrooms && `${bedrooms}BR`, bathrooms && `${bathrooms}BA`, storeys && `${storeys} storey${storeys > 1 ? "s" : ""}`]
                     .filter(Boolean).join(" · ") || "—"}
                 </span>
@@ -284,8 +307,8 @@ export default function ContactSection({
               {pricePerSqm && <NumericRow label="Price / sqm" value={pricePerSqm} />}
               {lotClassification && (
                 <div className="flex gap-3">
-                  <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">Classification</span>
-                  <span className="text-sm text-gray-700 capitalize">{lotClassification}</span>
+                  <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>Classification</span>
+                  <span className="text-sm capitalize" style={{ color: "var(--ds-text-body)" }}>{lotClassification}</span>
                 </div>
               )}
               <BoolRow label="Corner Lot" value={cornerLot} />
@@ -309,19 +332,20 @@ export default function ContactSection({
               fieldKey="unitPrice"
               onSave={saveField}
               type="text"
-              suffix={<span className="text-xs text-gray-400 shrink-0">PHP</span>}
+              suffix={<span className="text-xs shrink-0" style={{ color: "var(--ds-text-subtle)" }}>PHP</span>}
             />
           )}
           <div className="flex gap-3">
-            <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">Financing</span>
-            <span className="text-sm text-gray-700">{FINANCING_LABEL[financingType] ?? financingType}</span>
+            <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>Financing</span>
+            <span className="text-sm" style={{ color: "var(--ds-text-body)" }}>{FINANCING_LABEL[financingType] ?? financingType}</span>
           </div>
           {reservationFee && (
             <div className="flex gap-3">
-              <span className="text-xs text-gray-400 w-28 shrink-0 pt-0.5">Reservation Fee</span>
-              <span className="text-sm text-gray-700">₱{reservationFee.toLocaleString("en-PH")}</span>
+              <span className="text-xs w-28 shrink-0 pt-0.5" style={{ color: "var(--ds-text-subtle)" }}>Reservation Fee</span>
+              <span className="text-sm" style={{ color: "var(--ds-text-body)" }}>₱{reservationFee.toLocaleString("en-PH")}</span>
             </div>
           )}
+          <InlineField label="Notes" value={notes ?? ""} fieldKey="notes" onSave={saveField} multiline placeholder="Add notes" />
         </div>
       </div>
     </div>

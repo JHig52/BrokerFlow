@@ -243,6 +243,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
               unitPrice={deal.unitPrice}
               financingType={deal.financingType}
               reservationFee={deal.reservationFee}
+              notes={deal.notes}
               towerName={deal.towerName}
               parkingIncluded={deal.parkingIncluded}
               lotAreaSqm={deal.lotAreaSqm}
