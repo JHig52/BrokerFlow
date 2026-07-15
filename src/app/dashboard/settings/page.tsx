@@ -203,7 +203,7 @@ export default async function SettingsPage() {
           </div>
         </Card>
 
-        <p className="text-center text-xs pb-2" style={{ color: "var(--ds-text-subtle)" }}>BrokerFlow · v0.7.0</p>
+        <p className="text-center text-xs pb-2" style={{ color: "var(--ds-text-subtle)" }}>BrokerFlow · v0.2.0</p>
       </div>
     </div>
   );
