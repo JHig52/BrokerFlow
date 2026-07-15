@@ -18,6 +18,7 @@ import DeleteDealModal from "./DeleteDealModal";
 import PerDealPrompt from "./PerDealPrompt";
 import TurnedOverCelebration from "./TurnedOverCelebration";
 import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
+import { useToast } from "@/components/ui/ToastProvider";
 import { useDashboardData } from "@/components/providers/DashboardDataProvider";
 
 const CACHE_KEY = "brokerflow_pipeline_v1";
@@ -75,6 +76,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
 
   // ── Overdue deal IDs (for orange dot on deal cards) ──────────────────────
   const { followUps } = useDashboardData();
+  const { toast } = useToast();
   const overdueDealIds = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -234,10 +236,15 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
     } catch {
       const rollback = savedStages.current.get(id) ?? prevStage;
       setDeals((prev) => prev.map((d) => (d.id === id ? { ...d, stage: rollback } : d)));
+      toast({
+        message: "Couldn't move the deal. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => persistStage(id, stage, prevStage) },
+      });
     } finally {
       setSaving((s) => { const n = new Set(s); n.delete(id); return n; });
     }
-  }, []);
+  }, [toast]);
 
   function handleDragStart({ active }: DragStartEvent) { setActiveId(active.id as string); }
 
@@ -278,16 +285,31 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
   // ── Delete / Archive / Mark Contacted ────────────────────────────────────
   async function handleDeleteConfirm() {
     if (!dealToDelete) return;
-    const res = await fetch(`/api/deals/${dealToDelete.id}`, { method: "DELETE" });
+    const deal = dealToDelete;
+    const res = await fetch(`/api/deals/${deal.id}`, { method: "DELETE" });
     if (res.ok) {
-      setDeals((prev) => prev.filter((d) => d.id !== dealToDelete.id));
+      setDeals((prev) => prev.filter((d) => d.id !== deal.id));
       setDealToDelete(null);
+    } else {
+      toast({
+        message: "Couldn't delete the deal. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => handleDeleteConfirm() },
+      });
     }
   }
 
   async function handleArchive(id: string) {
     const res = await fetch(`/api/deals/${id}/archive`, { method: "POST" });
-    if (res.ok) setDeals((prev) => prev.filter((d) => d.id !== id));
+    if (res.ok) {
+      setDeals((prev) => prev.filter((d) => d.id !== id));
+    } else {
+      toast({
+        message: "Couldn't archive the deal. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => handleArchive(id) },
+      });
+    }
   }
 
   async function handleMarkContacted(id: string) {
