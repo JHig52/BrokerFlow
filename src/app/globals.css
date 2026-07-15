@@ -72,16 +72,6 @@
   --stage-rfo:                  #E11D48;
   --stage-turned_over:          #16A34A;
 
-  /* Legacy stage aliases — consumed until Slice 5 repoints Column/DealCard;
-     remove with Task 5.1. */
-  --stage-new-lead:      var(--stage-new_lead);
-  --stage-site-visit-1:  var(--stage-site_visit_scheduled);
-  --stage-site-visit-2:  var(--stage-site_visit_done);
-  --stage-reservation:   var(--stage-reservation_fee_paid);
-  --stage-cts:           var(--stage-cts_signed);
-  --stage-loan:          var(--stage-loan_financing);
-  --stage-turned-over:   var(--stage-turned_over);
-
   /* F-05: form field system */
   --ds-field-bg: #FFFFFF;
   --ds-field-border: var(--ds-border-medium);

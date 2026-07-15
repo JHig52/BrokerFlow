@@ -1,6 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { Stage, Deal } from "@/types/deals";
+import { stageDotColor } from "@/components/ui/StageDot";
 import DealCard from "./DealCard";
 
 interface Props {
@@ -20,7 +21,7 @@ export default function Column({ stage, deals, onDelete, onArchive, onMarkContac
     <div className="flex flex-col min-w-[260px] max-w-[260px] shrink-0 lg:flex-1 lg:min-w-[150px] lg:max-w-none">
       {/* Column header */}
       <div className="flex items-center gap-2 mb-3 px-1">
-        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${stage.color}`} />
+        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stageDotColor(stage.id) }} />
         <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide truncate">
           {stage.label}
         </h3>
