@@ -80,7 +80,7 @@ export default function DocumentTracker({ dealId }: Props) {
   const received  = docs.filter((d) => d.status === "received").length;
   const total     = docs.length;
   const pct       = total > 0 ? Math.round((received / total) * 100) : 0;
-  const displayed = showMissing ? docs.filter((d) => d.status !== "received") : docs;
+  const missingCount = total - received;
 
   if (loading) {
     return (
@@ -132,15 +132,19 @@ export default function DocumentTracker({ dealId }: Props) {
         </button>
       )}
 
-      {/* Document rows */}
-      <ul className="space-y-2">
-        {displayed.map((doc) => {
+      {/* Document rows — all rows stay mounted; "missing only" collapses the
+          received ones via CSS instead of dropping them from the list, so
+          the filter reads as a smooth fold rather than a hard cut. */}
+      <ul>
+        {docs.map((doc) => {
           const cfg   = STATUS_CONFIG[doc.status];
           const isSav = saving === doc.doc_key;
           const expiring = isExpiringSoon(doc.expires_at);
+          const hidden = showMissing && doc.status === "received";
 
           return (
-            <li key={doc.doc_key} className="flex items-center gap-3 group">
+            <li key={doc.doc_key} className={`collapsible-row${hidden ? " is-leaving" : ""}`}>
+            <div className="collapsible-row-inner flex items-center gap-3 group">
               {/* Status chip — tap to cycle */}
               <button
                 onClick={() => cycleStatus(doc)}
@@ -174,12 +178,13 @@ export default function DocumentTracker({ dealId }: Props) {
                   </span>
                 )}
               </div>
+            </div>
             </li>
           );
         })}
       </ul>
 
-      {displayed.length === 0 && showMissing && (
+      {missingCount === 0 && showMissing && (
         <p className="text-sm text-center py-4" style={{ color: "var(--ds-text-subtle)" }}>All documents received!</p>
       )}
 

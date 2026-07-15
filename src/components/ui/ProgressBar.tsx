@@ -17,7 +17,7 @@ export function ProgressBar({ pct, complete }: ProgressBarProps) {
           width: `${clamped}%`,
           borderRadius: "var(--ds-radius-full)",
           background: (complete ?? clamped === 100) ? "var(--ds-success)" : "var(--ds-brand)",
-          transition: "width var(--duration-drawer) ease",
+          transition: "width var(--duration-drawer) var(--ease-out)",
         }}
       />
     </div>

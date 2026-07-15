@@ -3,7 +3,12 @@
 import { useState, useEffect, useMemo } from "react";
 import { TextField } from "@/components/ui/Field";
 import { Switch } from "@/components/ui/Switch";
+import { useToast } from "@/components/ui/ToastProvider";
 import { computeCommission } from "./commission";
+
+function clamp(n: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, n));
+}
 
 interface Props {
   defaultUnitPrice: number;
@@ -75,7 +80,7 @@ function exportCommission({
 ${cwtEnabled ? `<p class="note">CWT is creditable against your annual income tax. Keep the BIR Form 2307 from your developer as proof.</p>` : ""}
 </body></html>`;
   const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  window.open(url, "_blank");
+  return window.open(url, "_blank");
 }
 
 export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
@@ -88,6 +93,7 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
   const [presets, setPresets]             = useState<DevPreset[]>(loadPresets);
   const [showPresets, setShowPresets]     = useState(false);
   const [presetName, setPresetName]       = useState(developer ?? "");
+  const { toast } = useToast();
 
   // Auto-apply preset if developer matches
   useEffect(() => {
@@ -148,7 +154,15 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
             Presets
           </button>
           <button
-            onClick={() => exportCommission({ unitPrice, devRate, coBrokerSplit, vatLiable, cwtEnabled, cwtRate, grossCommission, coBrokerShare, cwtDeduction, vatDeduction, agentNet, totalDeductions })}
+            onClick={() => {
+              const win = exportCommission({ unitPrice, devRate, coBrokerSplit, vatLiable, cwtEnabled, cwtRate, grossCommission, coBrokerShare, cwtDeduction, vatDeduction, agentNet, totalDeductions });
+              if (!win) {
+                toast({
+                  message: "Pop-up blocked. Allow pop-ups for BrokerFlow to export the summary.",
+                  variant: "error",
+                });
+              }
+            }}
             className="flex items-center gap-1 text-xs font-medium active:scale-95 transition-transform"
             style={{ color: "var(--ds-brand)" }}
           >
@@ -228,9 +242,9 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
             inputMode="decimal"
             value={String(devRate)}
             onChange={(v) => {
+              if (v === "") { setDevRate(0); return; }
               const parsed = parseFloat(v);
-              if (!isNaN(parsed) && parsed >= 0 && parsed <= 20) setDevRate(parsed);
-              else if (v === "") setDevRate(0);
+              if (!isNaN(parsed)) setDevRate(clamp(parsed, 0, 20));
             }}
           />
           <TextField
@@ -239,9 +253,9 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
             inputMode="numeric"
             value={String(coBrokerSplit)}
             onChange={(v) => {
+              if (v === "") { setCoBrokerSplit(0); return; }
               const parsed = parseInt(v, 10);
-              if (!isNaN(parsed) && parsed >= 0 && parsed <= 100) setCoBrokerSplit(parsed);
-              else if (v === "") setCoBrokerSplit(0);
+              if (!isNaN(parsed)) setCoBrokerSplit(clamp(parsed, 0, 100));
             }}
           />
         </div>
@@ -256,9 +270,9 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
           <div className="pl-[52px]">
             <div className="w-28">
               <TextField label="CWT Rate (%)" suffix="%" inputMode="decimal" value={String(cwtRate)} onChange={(v) => {
+                if (v === "") { setCwtRate(0); return; }
                 const parsed = parseFloat(v);
-                if (!isNaN(parsed) && parsed >= 0 && parsed <= 30) setCwtRate(parsed);
-                else if (v === "") setCwtRate(0);
+                if (!isNaN(parsed)) setCwtRate(clamp(parsed, 0, 30));
               }} />
             </div>
             <p className="text-xs mt-1" style={{ color: "var(--ds-text-subtle)" }}>Default 10% for brokers, 5% for some developers</p>

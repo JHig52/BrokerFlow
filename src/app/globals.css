@@ -299,25 +299,26 @@ html {
   transition: transform 100ms ease-out;
 }
 
-/* Command Center (FollowUpDrawer) priority row — grid-rows collapse so a
-   handled priority folds away and the rest of the list reflows smoothly,
-   instead of vanishing and snapping the list shut. */
-.priority-row {
+/* Generic list-row collapse — grid-rows so a removed/filtered-out row folds
+   away and the rest of the list reflows smoothly, instead of vanishing and
+   snapping the list shut. Used by the Command Center (FollowUpDrawer) and
+   Documents' "show missing only" filter. */
+.collapsible-row {
   display: grid;
   grid-template-rows: 1fr;
   padding-bottom: var(--space-2);
   transition: grid-template-rows var(--duration-modal) var(--ease-out), padding-bottom var(--duration-modal) var(--ease-out);
 }
-.priority-row > .priority-row-inner {
+.collapsible-row > .collapsible-row-inner {
   overflow: hidden;
   opacity: 1;
   transition: opacity var(--duration-base) var(--ease-out);
 }
-.priority-row.is-leaving {
+.collapsible-row.is-leaving {
   grid-template-rows: 0fr;
   padding-bottom: 0;
 }
-.priority-row.is-leaving > .priority-row-inner {
+.collapsible-row.is-leaving > .collapsible-row-inner {
   opacity: 0;
 }
 
@@ -376,10 +377,10 @@ html {
     animation: none !important;
     opacity: 1 !important;
   }
-  .priority-row {
+  .collapsible-row {
     transition: opacity var(--duration-base) ease !important;
   }
-  .priority-row.is-leaving {
+  .collapsible-row.is-leaving {
     grid-template-rows: 0fr !important;
     padding-bottom: 0 !important;
   }

@@ -177,11 +177,11 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
               const leaving = exitingIds.has(f.id);
 
               return (
-                <div key={f.id} className={`priority-row${leaving ? " is-leaving" : ""}`}>
+                <div key={f.id} className={`collapsible-row${leaving ? " is-leaving" : ""}`}>
                 <Card
                   padding="sm"
                   radius="lg"
-                  className="priority-row-inner flex items-start gap-3"
+                  className="collapsible-row-inner flex items-start gap-3"
                   style={{
                     background: urgent ? "var(--ds-danger-bg)" : "var(--ds-warning-bg)",
                     borderColor: urgent ? "var(--ds-danger-border)" : "var(--ds-warning-border)",
