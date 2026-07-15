@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { Interaction, InteractionType } from "@/types/crm";
 import { INTERACTION_TYPE_CONFIG as TYPE_CONFIG, INTERACTION_TYPE_ORDER as TYPE_ORDER, relativeTime, formatDate } from "@/lib/interactionDisplay";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface Props {
   dealId: string;
@@ -21,6 +22,7 @@ export default function InteractionLog({ dealId }: Props) {
   const [formError, setFormError]       = useState("");
   const [showForm, setShowForm]         = useState(false);
   const hasFetched = useRef<boolean>(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (hasFetched.current) return;
@@ -58,9 +60,32 @@ export default function InteractionLog({ dealId }: Props) {
     }
   }
 
+  function closeForm() {
+    setShowForm(false);
+    setSummary(""); setNextAction(""); setNextDate(""); setFormError("");
+  }
+
   async function remove(id: string) {
+    const index = interactions.findIndex((i) => i.id === id);
+    const removed = interactions[index];
     setInteractions((prev) => prev.filter((i) => i.id !== id));
-    await fetch(`/api/deals/${dealId}/interactions?interaction_id=${id}`, { method: "DELETE" });
+    try {
+      const res = await fetch(`/api/deals/${dealId}/interactions?interaction_id=${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+    } catch {
+      if (removed) {
+        setInteractions((prev) => {
+          const next = [...prev];
+          next.splice(Math.min(index, next.length), 0, removed);
+          return next;
+        });
+      }
+      toast({
+        message: "Couldn't delete that entry. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => remove(id) },
+      });
+    }
   }
 
   const nextDueInteraction = [...interactions]
@@ -88,7 +113,7 @@ export default function InteractionLog({ dealId }: Props) {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Activity</h2>
           <button
-            onClick={() => setShowForm((v) => !v)}
+            onClick={() => (showForm ? closeForm() : setShowForm(true))}
             className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ds-brand)] bg-[var(--ds-brand-softer)] px-2.5 py-1 rounded-full hover:bg-[var(--ds-brand-soft)] active:scale-95 transition-all"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -100,7 +125,7 @@ export default function InteractionLog({ dealId }: Props) {
 
         {/* Log form */}
         {showForm && (
-          <form onSubmit={submit} className="mb-5 bg-gray-50 rounded-xl p-4 space-y-3">
+          <form onSubmit={submit} className="tab-panel mb-5 bg-gray-50 rounded-xl p-4 space-y-3">
             {/* Type selector */}
             <div className="flex flex-wrap gap-1.5">
               {TYPE_ORDER.map((t) => {
@@ -159,7 +184,7 @@ export default function InteractionLog({ dealId }: Props) {
               </button>
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
+                onClick={closeForm}
                 className="px-4 text-sm text-gray-500 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 active:scale-[0.98] transition-all"
               >
                 Cancel

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Card from "@/components/ui/Card";
 import Skeleton from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/ToastProvider";
 import type { InteractionType } from "@/types/crm";
 import { INTERACTION_TYPE_CONFIG, relativeTime, formatDate } from "@/lib/interactionDisplay";
 
@@ -30,6 +31,7 @@ export default function ContactActivityTimeline({ contactId }: { contactId: stri
   const [items, setItems]     = useState<TimelineItem[]>([]);
   const [loading, setLoading] = useState(true);
   const fetchedFor = useRef<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (fetchedFor.current === contactId) return;
@@ -41,8 +43,23 @@ export default function ContactActivityTimeline({ contactId }: { contactId: stri
   }, [contactId]);
 
   async function remove(item: TimelineItem) {
+    const index = items.findIndex((i) => i.id === item.id);
     setItems((prev) => prev.filter((i) => i.id !== item.id));
-    await fetch(`/api/deals/${item.deal_id}/interactions?interaction_id=${item.id}`, { method: "DELETE" });
+    try {
+      const res = await fetch(`/api/deals/${item.deal_id}/interactions?interaction_id=${item.id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+    } catch {
+      setItems((prev) => {
+        const next = [...prev];
+        next.splice(Math.min(index, next.length), 0, item);
+        return next;
+      });
+      toast({
+        message: "Couldn't delete that entry. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => remove(item) },
+      });
+    }
   }
 
   return (
