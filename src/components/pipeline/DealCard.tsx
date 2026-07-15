@@ -16,6 +16,7 @@ interface Props {
   searchQuery?: string;
   cardIndex?: number;
   hasOverdueAction?: boolean;
+  animateEntrance?: boolean;
 }
 
 function daysPillStyle(days: number, stage: string): React.CSSProperties {
@@ -42,7 +43,7 @@ function highlight(text: string, query: string) {
   );
 }
 
-export default function DealCard({ deal, isDragging, onDelete, onArchive, onMarkContacted, searchQuery = "", cardIndex = 0, hasOverdueAction = false }: Props) {
+export default function DealCard({ deal, isDragging, onDelete, onArchive, onMarkContacted, searchQuery = "", cardIndex = 0, hasOverdueAction = false, animateEntrance = false }: Props) {
   const {
     attributes, listeners, setNodeRef, transform, transition,
     isDragging: isSortableDragging,
@@ -131,6 +132,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
           ...swipeStyle,
           background: "var(--ds-bg)",
           borderColor: isDragging ? "var(--ds-brand)" : isStale ? "var(--ds-warning-border)" : "var(--ds-border)",
+          ...(animateEntrance ? { animationDelay: `${Math.min(cardIndex, 5) * 40}ms` } : {}),
         }}
         {...attributes}
         {...(swiping ? {} : listeners)}
@@ -138,6 +140,8 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         className={`deal-card rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group ${
+          animateEntrance ? "deal-card-enter" : ""
+        } ${
           isDragging ? "is-dragging shadow-xl rotate-1 scale-105" : ""
         }`}
       >

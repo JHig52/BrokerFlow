@@ -144,6 +144,18 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
   const hasFilters  = devFilter !== "all" || stageFilter !== "all" || !!searchQuery.trim();
   const activeDeal  = deals.find((d) => d.id === activeId) ?? null;
 
+  // Once the agent has touched search/filter/sort, card mounts caused by the
+  // list changing (including clearing back to "all") get an entrance fade —
+  // never on first paint, and never while a drag is in progress (would
+  // fight the DragOverlay's own drop animation).
+  const [everFiltered, setEverFiltered] = useState(false);
+  useEffect(() => {
+    if (searchQuery.trim() || devFilter !== "all" || stageFilter !== "all" || sortKey !== "date_added") {
+      setEverFiltered(true);
+    }
+  }, [searchQuery, devFilter, stageFilter, sortKey]);
+  const animateCardEntrance = everFiltered && activeId === null;
+
   const activeDealCount = useMemo(
     () => deals.filter((d) => d.stage !== "turned_over").length,
     [deals]
@@ -553,6 +565,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
                         onMarkContacted={handleMarkContacted}
                         searchQuery={searchQuery}
                         overdueDealIds={overdueDealIds}
+                        animateEntrance={animateCardEntrance}
                       />
                     </div>
                   ))}

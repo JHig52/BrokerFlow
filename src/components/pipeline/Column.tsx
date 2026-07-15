@@ -12,9 +12,10 @@ interface Props {
   onMarkContacted?: (id: string) => void;
   searchQuery?: string;
   overdueDealIds?: Set<string>;
+  animateEntrance?: boolean;
 }
 
-export default function Column({ stage, deals, onDelete, onArchive, onMarkContacted, searchQuery, overdueDealIds }: Props) {
+export default function Column({ stage, deals, onDelete, onArchive, onMarkContacted, searchQuery, overdueDealIds, animateEntrance }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   return (
@@ -54,6 +55,7 @@ export default function Column({ stage, deals, onDelete, onArchive, onMarkContac
               onMarkContacted={onMarkContacted}
               searchQuery={searchQuery}
               hasOverdueAction={overdueDealIds?.has(deal.id) ?? false}
+              animateEntrance={animateEntrance}
             />
           ))}
         </SortableContext>
