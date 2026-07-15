@@ -2,17 +2,24 @@
 
 import { useState, useEffect, useRef } from "react";
 import type { DealDocument, DocStatus } from "@/types/crm";
+import Skeleton from "@/components/ui/Skeleton";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface Props {
   dealId: string;
 }
 
-const STATUS_CONFIG: Record<DocStatus, { label: string; color: string; next: DocStatus }> = {
-  not_requested: { label: "Not Requested", color: "bg-gray-100 text-gray-500",      next: "requested" },
-  requested:     { label: "Requested",     color: "bg-amber-100 text-amber-700",    next: "received"  },
-  received:      { label: "Received",      color: "bg-green-100 text-green-700",    next: "not_requested" },
-  rejected:      { label: "Rejected",      color: "bg-red-100 text-red-600",        next: "requested" },
-  expired:       { label: "Expired",       color: "bg-orange-100 text-orange-700",  next: "requested" },
+// F-03 semantic text tokens — only 4 slots exist (success/warning/danger/info),
+// so "expired" collapses onto the same danger tone as "rejected" (both are
+// blocked/needs-attention states); "requested" (amber) and "expired" (orange)
+// used to be visually distinct hues, but no 5th token is authorized.
+const STATUS_CONFIG: Record<DocStatus, { label: string; bg: string; text: string; next: DocStatus }> = {
+  not_requested: { label: "Not Requested", bg: "var(--ds-bg-medium)",   text: "var(--ds-text-subtle)", next: "requested" },
+  requested:     { label: "Requested",     bg: "var(--ds-warning-bg)",  text: "var(--ds-warning-text)", next: "received"  },
+  received:      { label: "Received",      bg: "var(--ds-success-bg)", text: "var(--ds-success-text)", next: "not_requested" },
+  rejected:      { label: "Rejected",      bg: "var(--ds-danger-bg)",  text: "var(--ds-danger-text)", next: "requested" },
+  expired:       { label: "Expired",       bg: "var(--ds-danger-bg)",  text: "var(--ds-danger-text)", next: "requested" },
 };
 
 function relativeDate(iso?: string) {
@@ -34,6 +41,7 @@ export default function DocumentTracker({ dealId }: Props) {
   const [showMissing, setShowMissing] = useState(false);
   const [saving, setSaving]       = useState<string | null>(null);
   const hasFetched = useRef<boolean>(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (hasFetched.current) return;
@@ -59,6 +67,11 @@ export default function DocumentTracker({ dealId }: Props) {
       setDocs((prev) => prev.map((d) => d.doc_key === doc.doc_key ? updated : d));
     } catch {
       setDocs((prev) => prev.map((d) => d.doc_key === doc.doc_key ? doc : d));
+      toast({
+        message: "Couldn't update document status. Try again.",
+        variant: "error",
+        action: { label: "Retry", onClick: () => cycleStatus(doc) },
+      });
     } finally {
       setSaving(null);
     }
@@ -71,11 +84,11 @@ export default function DocumentTracker({ dealId }: Props) {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-5">
-        <div className="h-4 bg-gray-100 rounded animate-pulse w-40 mb-4" />
+      <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
+        <Skeleton height={16} className="w-40 mb-4" />
         <div className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-10 bg-gray-50 rounded-xl animate-pulse" />
+            <Skeleton key={i} height={40} radius="lg" />
           ))}
         </div>
       </div>
@@ -84,41 +97,36 @@ export default function DocumentTracker({ dealId }: Props) {
 
   if (error) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-5">
-        <p className="text-sm text-red-500">{error}</p>
+      <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
+        <p className="text-sm" style={{ color: "var(--ds-danger-text)" }}>{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5">
+    <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Documents</h2>
-        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-          pct === 100 ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"
-        }`}>
+        <h2 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>Documents</h2>
+        <span
+          className="text-xs font-semibold px-2 py-0.5 rounded-full"
+          style={pct === 100 ? { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" } : { background: "var(--ds-warning-bg)", color: "var(--ds-warning-text)" }}
+        >
           {received}/{total} received
         </span>
       </div>
 
       {/* Progress bar */}
-      <div className="h-1.5 bg-gray-100 rounded-full mb-4 overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-all duration-500 ${pct === 100 ? "bg-green-500" : "bg-[var(--ds-brand)]"}`}
-          style={{ width: `${pct}%` }}
-        />
+      <div className="mb-4">
+        <ProgressBar pct={pct} complete={pct === 100} />
       </div>
 
       {/* Filter toggle */}
       {docs.some((d) => d.status !== "received") && (
         <button
           onClick={() => setShowMissing((v) => !v)}
-          className={`mb-4 text-xs font-medium px-2.5 py-1 rounded-full transition-colors active:scale-95 ${
-            showMissing
-              ? "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-          }`}
+          className="mb-4 text-xs font-medium px-2.5 py-1 rounded-full transition-colors active:scale-95"
+          style={showMissing ? { background: "var(--ds-brand-soft)", color: "var(--ds-brand)" } : { background: "var(--ds-bg-medium)", color: "var(--ds-text-body)" }}
         >
           {showMissing ? "Showing missing only" : "Show missing only"}
         </button>
@@ -137,29 +145,31 @@ export default function DocumentTracker({ dealId }: Props) {
               <button
                 onClick={() => cycleStatus(doc)}
                 disabled={isSav}
-                className={`shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-all active:scale-95 ${cfg.color} ${isSav ? "opacity-50" : "hover:opacity-80"}`}
+                className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-all active:scale-95 pointer-fine:hover:opacity-80"
+                style={{ background: cfg.bg, color: cfg.text, opacity: isSav ? 0.5 : 1 }}
                 title="Tap to change status"
               >
                 {isSav ? "…" : cfg.label}
               </button>
 
               {/* Label */}
-              <span className={`flex-1 text-sm leading-tight ${
-                doc.status === "received" ? "text-gray-400 line-through" : "text-gray-700"
-              }`}>
+              <span
+                className="flex-1 text-sm leading-tight"
+                style={doc.status === "received" ? { color: "var(--ds-text-subtle)", textDecoration: "line-through" } : { color: "var(--ds-text-body)" }}
+              >
                 {doc.label}
               </span>
 
               {/* Meta */}
               <div className="text-right shrink-0">
                 {doc.status === "received" && doc.received_at && (
-                  <span className="text-[11px] text-gray-300">{relativeDate(doc.received_at)}</span>
+                  <span className="text-[11px]" style={{ color: "var(--ds-text-subtle)" }}>{relativeDate(doc.received_at)}</span>
                 )}
                 {doc.status === "requested" && doc.requested_at && (
-                  <span className="text-[11px] text-amber-400">since {relativeDate(doc.requested_at)}</span>
+                  <span className="text-[11px]" style={{ color: "var(--ds-warning-text)" }}>since {relativeDate(doc.requested_at)}</span>
                 )}
                 {expiring && (
-                  <span className="block text-[11px] text-orange-500 font-medium">
+                  <span className="block text-[11px] font-medium" style={{ color: "var(--ds-warning-text)" }}>
                     exp. {relativeDate(doc.expires_at)}
                   </span>
                 )}
@@ -170,11 +180,11 @@ export default function DocumentTracker({ dealId }: Props) {
       </ul>
 
       {displayed.length === 0 && showMissing && (
-        <p className="text-sm text-gray-400 text-center py-4">All documents received!</p>
+        <p className="text-sm text-center py-4" style={{ color: "var(--ds-text-subtle)" }}>All documents received!</p>
       )}
 
       {pct === 100 && (
-        <div className="mt-4 flex items-center gap-2 text-green-700 bg-green-50 rounded-xl px-4 py-3">
+        <div className="mt-4 flex items-center gap-2 rounded-xl px-4 py-3" style={{ color: "var(--ds-success-text)", background: "var(--ds-success-bg)" }}>
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>
