@@ -12,6 +12,9 @@ import InteractionLog from "@/components/deals/InteractionLog";
 import BlurGate from "@/components/ui/BlurGate";
 import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
 import TurnedOverCelebration from "@/components/pipeline/TurnedOverCelebration";
+import TabBar from "@/components/ui/TabBar";
+import { Icon } from "@/components/ui/Icon";
+import { stageDotColor } from "@/components/ui/StageDot";
 
 const TABS = [
   { id: "overview",    label: "Overview"  },
@@ -28,9 +31,9 @@ function daysInStage(iso: string): number {
 
 function StageCounter({ iso, stageLabel }: { iso: string; stageLabel: string }) {
   const days = daysInStage(iso);
-  const color = days < 7 ? "text-green-600" : days <= 14 ? "text-amber-500" : "text-red-500";
+  const color = days < 7 ? "var(--ds-success-text)" : days <= 14 ? "var(--ds-warning-text)" : "var(--ds-danger-text)";
   return (
-    <span className={`text-xs font-medium ${color}`}>
+    <span className="text-xs font-medium" style={{ color }}>
       In {stageLabel} for {days === 0 ? "today" : days === 1 ? "1 day" : `${days} days`}
     </span>
   );
@@ -127,24 +130,24 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
       {/* Sticky header + tabs */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-20">
+      <div className="sticky top-0 z-20" style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}>
         <div className="max-w-3xl mx-auto px-4 pt-4 pb-0">
           {/* Back + stage badge + menu */}
           <div className="flex items-center gap-3 mb-2">
             <Link href="/dashboard/pipeline"
-              className="text-gray-400 hover:text-gray-600 transition-colors p-1 -ml-1" aria-label="Back">
+              className="transition-colors p-1 -ml-1" style={{ color: "var(--ds-text-subtle)" }} aria-label="Back">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
               </svg>
             </Link>
             {stageMeta && (
-              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full text-white ${stageMeta.color}`}>
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full text-white" style={{ background: stageDotColor(currentStage) }}>
                 {stageMeta.label}
               </span>
             )}
-            {stageLoading && <span className="text-xs text-gray-400 animate-pulse">Saving…</span>}
+            {stageLoading && <span className="text-xs animate-pulse" style={{ color: "var(--ds-text-subtle)" }}>Saving…</span>}
 
             {/* Days-in-stage counter */}
             {stageMeta && !stageLoading && (
@@ -155,21 +158,24 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
             <div className="ml-auto relative" ref={menuRef}>
               <button
                 onClick={() => setMenuOpen((v) => !v)}
-                className="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
+                style={{ color: "var(--ds-text-subtle)" }}
                 aria-label="Deal options"
               >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                </svg>
+                <Icon name="dots" size={16} />
               </button>
               {menuOpen && (
-                <div className="dropdown-menu absolute right-0 top-9 z-50 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 overflow-hidden">
+                <div
+                  className="absolute right-0 top-9 z-50 w-44 py-1 overflow-hidden"
+                  style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)", borderRadius: "var(--ds-radius-base)", boxShadow: "var(--shadow-lg)" }}
+                >
                   <button
                     onClick={handleDuplicate}
                     disabled={duplicating}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors disabled:opacity-50 pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+                    style={{ color: "var(--ds-text-body)" }}
                   >
-                    <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="var(--ds-text-subtle)" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
                     {duplicating ? "Duplicating…" : "Duplicate Deal"}
@@ -181,23 +187,18 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
 
           {/* Client name + property */}
           <div className="mb-2">
-            <h1 className="text-xl font-bold text-gray-900">{deal.contact.name}</h1>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <h1 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>{deal.contact.name}</h1>
+            <p className="text-sm mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>
               {[deal.project, deal.unitNo, deal.developer].filter(Boolean).join(" · ")}
             </p>
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 overflow-x-auto -mx-1 px-1 no-scrollbar">
-            {TABS.map((t) => (
-              <button key={t.id} onClick={() => { setTab(t.id); window.scrollTo({ top: 0, behavior: "instant" }); }}
-                className={`shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 transition-[color,border-color,transform] duration-150 active:scale-[0.95] ${
-                  tab === t.id ? "border-[var(--ds-brand)] text-[var(--ds-brand)]" : "border-transparent text-gray-500 hover:text-gray-700"
-                }`}>
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <TabBar
+            tabs={TABS.map((t) => ({ id: t.id, label: t.label }))}
+            active={tab}
+            onChange={(id) => { setTab(id); window.scrollTo({ top: 0, behavior: "instant" }); }}
+          />
         </div>
       </div>
 
@@ -208,17 +209,22 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
         {tab === "overview" && (
           <div key="overview" className="tab-panel">
             {/* Stage picker */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-4">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Move Stage</p>
-              {stageError && <p className="text-xs text-red-500 mb-2">{stageError}</p>}
+            <div className="rounded-2xl border p-4" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
+              <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--ds-text-subtle)" }}>Move Stage</p>
+              {stageError && <p className="text-xs mb-2" style={{ color: "var(--ds-danger-text)" }}>{stageError}</p>}
               <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
                 {STAGES.map((s) => (
-                  <button key={s.id} onClick={() => handleStageChange(s.id)} disabled={stageLoading}
-                    className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all active:scale-95 ${
+                  <button
+                    key={s.id}
+                    onClick={() => handleStageChange(s.id)}
+                    disabled={stageLoading}
+                    className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all active:scale-95"
+                    style={
                       s.id === currentStage
-                        ? `${s.color} text-white border-transparent`
-                        : "border-gray-200 text-gray-600 hover:border-gray-300 bg-white"
-                    }`}>
+                        ? { background: stageDotColor(s.id), color: "#fff", borderColor: "transparent" }
+                        : { borderColor: "var(--ds-border)", color: "var(--ds-text-body)", background: "var(--ds-bg)" }
+                    }
+                  >
                     {s.label}
                   </button>
                 ))}

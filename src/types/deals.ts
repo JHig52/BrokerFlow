@@ -11,18 +11,18 @@ export type StageId =
 export interface Stage {
   id: StageId;
   label: string;
-  color: string; // tailwind bg color for column header
 }
 
+// Colors come from --stage-<id> (globals.css) via stageDotColor()/StageDot — never a field here (F-04).
 export const STAGES: Stage[] = [
-  { id: "new_lead",               label: "New Lead",               color: "bg-gray-400" },
-  { id: "site_visit_scheduled",   label: "Site Visit Scheduled",   color: "bg-blue-400" },
-  { id: "site_visit_done",        label: "Site Visit Done",        color: "bg-indigo-400" },
-  { id: "reservation_fee_paid",   label: "Reservation Fee Paid",   color: "bg-violet-500" },
-  { id: "cts_signed",             label: "CTS Signed",             color: "bg-purple-500" },
-  { id: "loan_financing",         label: "Loan / Financing",       color: "bg-orange-400" },
-  { id: "rfo",                    label: "RFO",                    color: "bg-yellow-500" },
-  { id: "turned_over",            label: "Turned Over",            color: "bg-green-500" },
+  { id: "new_lead",               label: "New Lead" },
+  { id: "site_visit_scheduled",   label: "Site Visit Scheduled" },
+  { id: "site_visit_done",        label: "Site Visit Done" },
+  { id: "reservation_fee_paid",   label: "Reservation Fee Paid" },
+  { id: "cts_signed",             label: "CTS Signed" },
+  { id: "loan_financing",         label: "Loan / Financing" },
+  { id: "rfo",                    label: "RFO" },
+  { id: "turned_over",            label: "Turned Over" },
 ];
 
 export type PropertyType = "condo" | "house_lot" | "lot_only" | "commercial";
