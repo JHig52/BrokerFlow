@@ -31,17 +31,22 @@ export default function BlurGate({ banner, onUnlock, children }: Props) {
       <div className="absolute bottom-0 left-0 right-0 pb-4 px-4 flex justify-center">
         <button
           onClick={onUnlock}
-          className="group flex items-center gap-2 bg-white border border-[var(--ds-border)] shadow-md hover:shadow-lg hover:border-[var(--ds-brand-medium)] active:scale-[0.98] transition-all rounded-2xl px-5 py-3"
+          className="group flex items-center gap-2 active:scale-[0.98] transition-all rounded-2xl px-5 py-3 pointer-fine:hover:shadow-[var(--shadow-md)] pointer-fine:hover:border-[var(--ds-brand-medium)]"
+          style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)", boxShadow: "var(--shadow-sm)" }}
         >
           {/* Lock icon */}
           <svg
-            className="w-3.5 h-3.5 text-[var(--ds-brand)] group-hover:text-[var(--ds-brand-strong)] shrink-0 transition-colors"
+            className="w-3.5 h-3.5 shrink-0 transition-colors pointer-fine:group-hover:text-[var(--ds-brand-strong)]"
+            style={{ color: "var(--ds-brand)" }}
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
           >
             <path strokeLinecap="round" strokeLinejoin="round"
               d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
-          <span className="text-xs font-semibold text-gray-700 group-hover:text-[var(--ds-brand)] transition-colors leading-tight">
+          <span
+            className="text-xs font-semibold transition-colors leading-tight pointer-fine:group-hover:text-[var(--ds-brand)]"
+            style={{ color: "var(--ds-text-body)" }}
+          >
             {banner}
           </span>
         </button>
