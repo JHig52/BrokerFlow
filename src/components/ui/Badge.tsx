@@ -11,10 +11,10 @@ const tones: Record<NonNullable<BadgeProps["tone"]>, { background: string; color
   neutral: { background: "var(--ds-bg-medium)", color: "var(--ds-text-subtle)" },
   brand:   { background: "var(--ds-brand-softer)", color: "var(--ds-brand)" },
   gold:    { background: "var(--ds-gold-bg)", color: "#92700A" },
-  success: { background: "var(--ds-success-bg)", color: "var(--ds-success)" },
-  warning: { background: "var(--ds-warning-bg)", color: "var(--ds-warning)" },
-  danger:  { background: "var(--ds-danger-bg)", color: "var(--ds-danger)" },
-  info:    { background: "var(--ds-info-bg)", color: "var(--ds-info)" },
+  success: { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" },
+  warning: { background: "var(--ds-warning-bg)", color: "var(--ds-warning-text)" },
+  danger:  { background: "var(--ds-danger-bg)", color: "var(--ds-danger-text)" },
+  info:    { background: "var(--ds-info-bg)", color: "var(--ds-info-text)" },
 };
 
 export function Badge({ tone = "neutral", children, dot, style }: BadgeProps) {

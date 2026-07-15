@@ -51,11 +51,18 @@ function variantStyle(variant: NonNullable<ButtonProps["variant"]>): React.CSSPr
     case "danger":
       return {
         background: "var(--ds-danger-bg)",
-        color: "var(--ds-danger)",
+        color: "var(--ds-danger-text)",
         borderColor: "var(--ds-danger-border)",
       };
   }
 }
+
+const hoverShadowClass: Record<NonNullable<ButtonProps["variant"]>, string> = {
+  primary: "pointer-fine:hover:shadow-[var(--shadow-md)]",
+  secondary: "pointer-fine:hover:shadow-[var(--shadow-sm)]",
+  ghost: "",
+  danger: "pointer-fine:hover:shadow-[var(--shadow-sm)]",
+};
 
 export function Button({
   variant = "primary",
@@ -64,6 +71,7 @@ export function Button({
   children,
   icon,
   style,
+  className,
   ...rest
 }: ButtonProps) {
   const disabledStyle: React.CSSProperties = disabled
@@ -72,6 +80,7 @@ export function Button({
   return (
     <button
       disabled={disabled}
+      className={[hoverShadowClass[variant], className].filter(Boolean).join(" ") || undefined}
       style={{ ...base, ...sizes[size], ...variantStyle(variant), ...disabledStyle, ...style }}
       onMouseDown={(e) => { if (!disabled) e.currentTarget.style.transform = "scale(0.97)"; }}
       onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
