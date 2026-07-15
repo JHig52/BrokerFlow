@@ -9,6 +9,8 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { STAGES, type Deal, type StageId } from "@/types/deals";
 import { stageDotColor } from "@/components/ui/StageDot";
+import SummaryStrip from "./SummaryStrip";
+import PipelineToolbar, { type SortKey } from "./PipelineToolbar";
 import Column from "./Column";
 import DealCard from "./DealCard";
 import AddDealModal from "./AddDealModal";
@@ -23,28 +25,6 @@ const CACHE_KEY = "brokerflow_pipeline_v1";
 const emptySubscribe = () => () => {};
 function useMounted() {
   return useSyncExternalStore(emptySubscribe, () => true, () => false);
-}
-
-type SortKey = "date_added" | "last_updated" | "value_desc" | "developer_az";
-const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "date_added",   label: "Date added" },
-  { value: "last_updated", label: "Last updated" },
-  { value: "value_desc",   label: "Value ↓" },
-  { value: "developer_az", label: "Developer A-Z" },
-];
-
-function FilterPill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick}
-      style={active ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)" } : undefined}
-      className={`shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.95] ${
-        active
-          ? "text-white border-transparent"
-          : "border-[var(--ds-border)] text-[var(--ds-text-body)] hover:border-[var(--ds-brand-medium)]"
-      }`}>
-      {children}
-    </button>
-  );
 }
 
 function mapRow(row: Record<string, string>): Deal {
@@ -82,7 +62,6 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
   const [stageFilter, setStageFilter]   = useState<StageId | "all">("all");
   const [searchQuery, setSearchQuery]   = useState("");
   const [sortKey, setSortKey]           = useState<SortKey>("date_added");
-  const [showSortMenu, setShowSortMenu] = useState(false);
   const [perDealPrompt, setPerDealPrompt] = useState<{ dealName: string; checkoutUrl: string } | null>(null);
   const [turnedOverCelebration, setTurnedOverCelebration] = useState<{ dealName: string; unitPrice?: number } | null>(null);
   const [showBellTooltip, setShowBellTooltip] = useState(false);
@@ -349,30 +328,6 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
               )}
             </p>
 
-            {/* Summary metrics — inline in header on desktop, replaces the strip below */}
-            {deals.length > 0 && view === "board" && (
-              <div className="hidden lg:flex items-center gap-4 mt-3">
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-sm font-bold tabular-nums ${activeDealCount > 0 ? "text-[var(--ds-brand)]" : "text-gray-300"}`}>{activeDealCount}</span>
-                  <span className="text-xs text-gray-400">Active</span>
-                </div>
-                <div className="w-px h-3 bg-gray-200" />
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-sm font-bold tabular-nums ${summaryMetrics.totalValue > 0 ? "text-[var(--ds-brand)]" : "text-gray-300"}`}>{formatPHP(summaryMetrics.totalValue)}</span>
-                  <span className="text-xs text-gray-400">Pipeline</span>
-                </div>
-                <div className="w-px h-3 bg-gray-200" />
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-sm font-bold tabular-nums ${summaryMetrics.staleCount > 0 ? "text-amber-500" : "text-gray-300"}`}>{summaryMetrics.staleCount}</span>
-                  <span className="text-xs text-gray-400">Follow-up</span>
-                </div>
-                <div className="w-px h-3 bg-gray-200" />
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-sm font-bold tabular-nums ${summaryMetrics.closedThisMonth > 0 ? "text-green-500" : "text-gray-300"}`}>{summaryMetrics.closedThisMonth}</span>
-                  <span className="text-xs text-gray-400">Closed</span>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="flex items-center gap-2 pb-0.5 shrink-0">
@@ -436,87 +391,30 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
           </div>
         </div>
 
-        {/* ── Desktop combined toolbar — sticks with the header as one unit ── */}
-        {deals.length > 0 && view === "board" && (
-          <div className="hidden lg:flex items-center gap-3 mt-3 pt-3 border-t border-gray-100 -mx-8 px-8 pb-1">
-          {/* Search */}
-          <div className="relative w-64 shrink-0">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="search"
-              placeholder="Search client, developer…"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-full border border-gray-200 bg-gray-50 pl-8 pr-3 py-1.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent"
+        {/* ── Toolbar + summary — one reflowing unit, nested in the sticky header so it stays visible on scroll at every width (Task 5.2) ── */}
+        {view === "board" && deals.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-gray-100 -mx-4 lg:-mx-8 px-4 lg:px-8">
+            <SummaryStrip
+              active={activeDealCount}
+              pipelineValue={formatPHP(summaryMetrics.totalValue)}
+              followUp={summaryMetrics.staleCount}
+              closed={summaryMetrics.closedThisMonth}
             />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {/* Sort */}
-          <div className="relative shrink-0">
-            <button onClick={() => setShowSortMenu((v) => !v)}
-              className="flex items-center gap-1 text-xs font-medium text-gray-500 border border-gray-200 rounded-full px-2.5 py-1.5 hover:border-[var(--ds-brand-medium)] hover:text-[var(--ds-brand)] transition-colors">
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
-              </svg>
-              {SORT_OPTIONS.find((s) => s.value === sortKey)?.label}
-            </button>
-            {showSortMenu && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setShowSortMenu(false)} />
-                <div className="dropdown-menu [--dropdown-origin:top_left] absolute left-0 top-9 z-40 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 overflow-hidden">
-                  {SORT_OPTIONS.map((opt) => (
-                    <button key={opt.value}
-                      onClick={() => { setSortKey(opt.value); setShowSortMenu(false); }}
-                      className={`w-full text-left px-3 py-2 text-xs transition-colors ${
-                        sortKey === opt.value
-                          ? "text-[var(--ds-brand)] font-semibold bg-[var(--ds-brand-softer)]"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }`}>
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="w-px h-4 bg-gray-200 shrink-0" />
-
-          {/* Dev filter pills */}
-          {developers.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 max-w-[260px]">
-              <FilterPill active={devFilter === "all"} onClick={() => setDevFilter("all")}>All Devs</FilterPill>
-              {developers.map((dev) => (
-                <FilterPill key={dev} active={devFilter === dev} onClick={() => setDevFilter(devFilter === dev ? "all" : dev)}>
-                  {dev}
-                </FilterPill>
-              ))}
+            <div className="mt-2.5 lg:mt-3">
+              <PipelineToolbar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                sortKey={sortKey}
+                onSortChange={setSortKey}
+                developers={developers}
+                devFilter={devFilter}
+                onDevFilterChange={setDevFilter}
+                stageFilter={stageFilter}
+                onStageFilterChange={setStageFilter}
+              />
             </div>
-          )}
-
-          <div className="w-px h-4 bg-gray-200 shrink-0" />
-
-          {/* Stage filter pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
-            <FilterPill active={stageFilter === "all"} onClick={() => setStageFilter("all")}>All Stages</FilterPill>
-            {STAGES.map((s) => (
-              <FilterPill key={s.id} active={stageFilter === s.id} onClick={() => setStageFilter(stageFilter === s.id ? "all" : s.id)}>
-                {s.label}
-              </FilterPill>
-            ))}
           </div>
-        </div>
-      )}
+        )}
       </div>{/* ── /Header ── */}
 
       {/* ── Archived view ── */}
@@ -549,115 +447,6 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
 
       {view === "board" && (
         <>
-          {/* ── Summary strip — mobile only; desktop shows metrics inline in the header ── */}
-          {deals.length > 0 && (
-            <div className="lg:hidden bg-white border-b border-gray-100 px-4 py-2 flex gap-4 overflow-x-auto no-scrollbar">
-              <div className="shrink-0 text-center">
-                <p className={`text-lg font-bold leading-none ${activeDealCount > 0 ? "text-[var(--ds-brand)]" : "text-gray-300"}`}>{activeDealCount}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Active</p>
-              </div>
-              <div className="w-px bg-gray-100 shrink-0" />
-              <div className="shrink-0 text-center">
-                <p className={`text-lg font-bold leading-none ${summaryMetrics.totalValue > 0 ? "text-[var(--ds-brand)]" : "text-gray-300"}`}>{formatPHP(summaryMetrics.totalValue)}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Pipeline</p>
-              </div>
-              <div className="w-px bg-gray-100 shrink-0" />
-              <div className="shrink-0 text-center">
-                <p className={`text-lg font-bold leading-none ${summaryMetrics.staleCount > 0 ? "text-amber-500" : "text-gray-300"}`}>
-                  {summaryMetrics.staleCount}
-                </p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Follow-up</p>
-              </div>
-              <div className="w-px bg-gray-100 shrink-0" />
-              <div className="shrink-0 text-center">
-                <p className={`text-lg font-bold leading-none ${summaryMetrics.closedThisMonth > 0 ? "text-green-500" : "text-gray-300"}`}>
-                  {summaryMetrics.closedThisMonth}
-                </p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Closed</p>
-              </div>
-            </div>
-          )}
-
-          {/* ── Search + Sort bar — mobile only ── */}
-          {deals.length > 0 && (
-            <div className="lg:hidden bg-white border-b border-gray-100 px-4 pt-2.5 pb-2 flex items-center gap-2">
-              {/* Search */}
-              <div className="relative flex-1">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input
-                  type="search"
-                  placeholder="Search client, developer, property…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-full border border-gray-200 bg-gray-50 pl-8 pr-3 py-1.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent"
-                />
-                {searchQuery && (
-                  <button onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-
-              {/* Sort */}
-              <div className="relative shrink-0">
-                <button onClick={() => setShowSortMenu((v) => !v)}
-                  className="flex items-center gap-1 text-xs font-medium text-gray-500 border border-gray-200 rounded-full px-2.5 py-1.5 hover:border-[var(--ds-brand-medium)] hover:text-[var(--ds-brand)] transition-colors">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
-                  </svg>
-                  {SORT_OPTIONS.find((s) => s.value === sortKey)?.label}
-                </button>
-                {showSortMenu && (
-                  <>
-                    <div className="fixed inset-0 z-30" onClick={() => setShowSortMenu(false)} />
-                    <div className="dropdown-menu absolute right-0 top-9 z-40 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 overflow-hidden">
-                      {SORT_OPTIONS.map((opt) => (
-                        <button key={opt.value}
-                          onClick={() => { setSortKey(opt.value); setShowSortMenu(false); }}
-                          className={`w-full text-left px-3 py-2 text-xs transition-colors ${
-                            sortKey === opt.value
-                              ? "text-[var(--ds-brand)] font-semibold bg-[var(--ds-brand-softer)]"
-                              : "text-gray-700 hover:bg-gray-50"
-                          }`}>
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ── Filter pills — mobile only ── */}
-          {deals.length > 0 && (
-            <div className="lg:hidden bg-white border-b border-gray-100 sticky top-[57px] z-10">
-              {developers.length > 0 && (
-                <div className="flex gap-2 px-4 pt-2.5 pb-1.5 overflow-x-auto no-scrollbar">
-                  <FilterPill active={devFilter === "all"} onClick={() => setDevFilter("all")}>All Devs</FilterPill>
-                  {developers.map((dev) => (
-                    <FilterPill key={dev} active={devFilter === dev} onClick={() => setDevFilter(devFilter === dev ? "all" : dev)}>
-                      {dev}
-                    </FilterPill>
-                  ))}
-                </div>
-              )}
-              <div className="flex gap-2 px-4 pt-1 pb-2.5 overflow-x-auto no-scrollbar">
-                <FilterPill active={stageFilter === "all"} onClick={() => setStageFilter("all")}>All Stages</FilterPill>
-                {STAGES.map((s) => (
-                  <FilterPill key={s.id} active={stageFilter === s.id} onClick={() => setStageFilter(stageFilter === s.id ? "all" : s.id)}>
-                    {s.label}
-                  </FilterPill>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* ── Saving toast ── */}
           {saving.size > 0 && (
             <div className="modal-backdrop-enter fixed top-4 right-4 z-50 flex items-center gap-1.5 bg-gray-900 text-white text-xs px-3 py-1.5 rounded-full shadow-lg pointer-events-none">
