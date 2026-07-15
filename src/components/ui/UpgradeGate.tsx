@@ -19,19 +19,20 @@ export default function UpgradeGate({
   return (
     <div className="flex items-center justify-between gap-3 py-1">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center shrink-0">
-          <svg className="w-[18px] h-[18px] text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--ds-bg-soft)" }}>
+          <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} style={{ color: "var(--ds-text-subtle)" }}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-gray-900">{feature}</p>
-          <p className="text-xs text-gray-400 mt-0.5 leading-snug line-clamp-2">{description}</p>
+          <p className="text-sm font-bold" style={{ color: "var(--ds-text-heading)" }}>{feature}</p>
+          <p className="text-xs mt-0.5 leading-snug line-clamp-2" style={{ color: "var(--ds-text-subtle)" }}>{description}</p>
         </div>
       </div>
       <Link
         href={`/checkout?plan=${plan}`}
-        className="shrink-0 text-xs font-bold text-[var(--ds-brand)] border border-[var(--ds-brand-medium)] px-3 py-1.5 rounded-full hover:bg-[var(--ds-brand-softer)] transition-colors whitespace-nowrap active:scale-95"
+        className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full transition-colors whitespace-nowrap active:scale-95"
+        style={{ color: "var(--ds-brand)", border: "1px solid var(--ds-brand-medium)" }}
       >
         Upgrade →
       </Link>

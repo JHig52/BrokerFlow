@@ -68,30 +68,29 @@ export default function BrokerInviteSection() {
   }
 
   if (loading) {
-    return <div className="h-24 bg-gray-50 rounded-xl animate-pulse" />;
+    return <div className="h-24 rounded-xl animate-pulse" style={{ background: "var(--ds-bg-soft)" }} />;
   }
 
   return (
     <div className="space-y-3">
       {error && (
-        <p className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
+        <p className="text-xs rounded-lg px-3 py-2" style={{ color: "var(--ds-danger)", background: "var(--ds-danger-bg)" }}>{error}</p>
       )}
 
       {invite ? (
         <div className="space-y-3">
           {/* Link display */}
           <div className="flex items-stretch gap-2">
-            <div className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 min-w-0">
-              <p className="text-xs text-gray-500 mb-0.5">Shareable link</p>
-              <p className="text-xs font-mono text-gray-800 truncate">{invite.link}</p>
+            <div className="flex-1 rounded-lg px-3 py-2.5 min-w-0" style={{ background: "var(--ds-bg-soft)", border: "1px solid var(--ds-border)" }}>
+              <p className="text-xs mb-0.5" style={{ color: "var(--ds-text-subtle)" }}>Shareable link</p>
+              <p className="text-xs font-mono truncate" style={{ color: "var(--ds-text-heading)" }}>{invite.link}</p>
             </div>
             <button
               onClick={copyLink}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-all active:scale-95 ${
-                copied
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                  : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
+              className="flex-shrink-0 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-all active:scale-95"
+              style={copied
+                ? { background: "var(--ds-success-bg)", borderColor: "var(--ds-success)", color: "var(--ds-success)" }
+                : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
             >
               {copied ? (
                 <>
@@ -112,11 +111,11 @@ export default function BrokerInviteSection() {
           </div>
 
           {/* Meta row */}
-          <div className="flex items-center justify-between text-xs text-gray-500">
+          <div className="flex items-center justify-between text-xs" style={{ color: "var(--ds-text-subtle)" }}>
             <div className="flex items-center gap-3">
               <span>Expires in {daysUntil(invite.expires_at)} days</span>
               {invite.claimed_by && (
-                <span className="flex items-center gap-1 text-emerald-600">
+                <span className="flex items-center gap-1" style={{ color: "var(--ds-success)" }}>
                   <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -129,15 +128,17 @@ export default function BrokerInviteSection() {
                 href={invite.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--ds-brand)] hover:underline"
+                style={{ color: "var(--ds-brand)" }}
+                className="hover:underline"
               >
                 Preview ↗
               </a>
-              <span className="text-gray-300">·</span>
+              <span style={{ color: "var(--ds-border-medium)" }}>·</span>
               <button
                 onClick={revoke}
                 disabled={revoking}
-                className="text-red-500 hover:text-red-600 disabled:opacity-50"
+                className="disabled:opacity-50"
+                style={{ color: "var(--ds-danger)" }}
               >
                 {revoking ? "Revoking…" : "Revoke"}
               </button>
@@ -146,13 +147,14 @@ export default function BrokerInviteSection() {
         </div>
       ) : (
         <div className="text-center py-4">
-          <p className="text-xs text-gray-500 mb-3">
+          <p className="text-xs mb-3" style={{ color: "var(--ds-text-subtle)" }}>
             No active invite link. Generate one to share your pipeline with your broker.
           </p>
           <button
             onClick={generate}
             disabled={generating}
-            className="inline-flex items-center gap-2 bg-[var(--ds-brand)] text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-[var(--ds-brand-strong)] active:scale-95 transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 text-white text-sm font-medium px-4 py-2.5 rounded-lg active:scale-95 transition-all disabled:opacity-50"
+            style={{ background: "var(--ds-brand)" }}
           >
             {generating ? (
               <>
@@ -180,11 +182,12 @@ export default function BrokerInviteSection() {
           <button
             onClick={generate}
             disabled={generating}
-            className="text-xs text-gray-500 hover:text-gray-700 underline underline-offset-2 disabled:opacity-50"
+            className="text-xs underline underline-offset-2 disabled:opacity-50"
+            style={{ color: "var(--ds-text-subtle)" }}
           >
             {generating ? "Regenerating…" : "Revoke & regenerate"}
           </button>
-          <span className="text-xs text-gray-400 ml-1">(resets the 30-day timer, old link stops working)</span>
+          <span className="text-xs ml-1" style={{ color: "var(--ds-text-subtle)" }}>(resets the 30-day timer, old link stops working)</span>
         </div>
       )}
     </div>
