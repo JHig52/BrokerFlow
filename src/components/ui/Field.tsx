@@ -66,6 +66,7 @@ export function TextField({
   prefix,
   placeholder,
   type = "text",
+  ref,
   ...rest
 }: BaseFieldProps & {
   value: string;
@@ -75,6 +76,8 @@ export function TextField({
   prefix?: React.ReactNode;
   placeholder?: string;
   type?: string;
+  /** React 19 passes `ref` as a normal prop — forwarded to the underlying <input> (e.g. for autofocus-on-mount). */
+  ref?: React.Ref<HTMLInputElement>;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "prefix">) {
   const id = useId();
   const errId = `${id}-err`;
@@ -92,6 +95,7 @@ export function TextField({
           </span>
         )}
         <input
+          ref={ref}
           id={id}
           type={type}
           value={value}
