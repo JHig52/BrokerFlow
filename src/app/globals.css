@@ -299,6 +299,28 @@ html {
   transition: transform 100ms ease-out;
 }
 
+/* Command Center (FollowUpDrawer) priority row — grid-rows collapse so a
+   handled priority folds away and the rest of the list reflows smoothly,
+   instead of vanishing and snapping the list shut. */
+.priority-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding-bottom: var(--space-2);
+  transition: grid-template-rows var(--duration-modal) var(--ease-out), padding-bottom var(--duration-modal) var(--ease-out);
+}
+.priority-row > .priority-row-inner {
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.priority-row.is-leaving {
+  grid-template-rows: 0fr;
+  padding-bottom: 0;
+}
+.priority-row.is-leaving > .priority-row-inner {
+  opacity: 0;
+}
+
 /* Deal card stagger entry */
 .deal-card-enter {
   animation: deal-enter 250ms var(--ease-out) both;
@@ -353,6 +375,13 @@ html {
   .deal-card-enter {
     animation: none !important;
     opacity: 1 !important;
+  }
+  .priority-row {
+    transition: opacity var(--duration-base) ease !important;
+  }
+  .priority-row.is-leaving {
+    grid-template-rows: 0fr !important;
+    padding-bottom: 0 !important;
   }
   .lp-fade-in,
   .lp-fade-in-delay,

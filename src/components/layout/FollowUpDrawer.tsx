@@ -6,6 +6,11 @@ import dynamic from "next/dynamic";
 import UpgradeGate from "@/components/ui/UpgradeGate";
 import Sheet from "@/components/ui/Sheet";
 import Card from "@/components/ui/Card";
+import { useToast } from "@/components/ui/ToastProvider";
+
+// Matches --duration-modal (200ms) — the collapse animation must finish
+// before the row is actually removed from the list, or the exit never plays.
+const EXIT_MS = 200;
 
 const QuickLogSheet = dynamic(() => import("@/components/pipeline/QuickLogSheet"), { ssr: false });
 
@@ -52,18 +57,46 @@ interface Props {
 export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isFree = false }: Props) {
   const [snoozing, setSnoozing] = useState<string | null>(null);
   const [quickLogDeal, setQuickLogDeal] = useState<{ id: string; name: string } | null>(null);
+  const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
+  const { toast } = useToast();
+
+  // A priority only leaves the list once its action is confirmed (matches
+  // the archive/document-status F-06 convention elsewhere in the app — never
+  // remove speculatively, since there's nothing to roll back that way).
+  // The collapse animation plays first; the row is dropped from the parent's
+  // list only once it's finished, so remaining priorities reflow smoothly.
+  function dismiss(id: string) {
+    setExitingIds((prev) => new Set(prev).add(id));
+    window.setTimeout(() => {
+      onSnooze(id);
+      setExitingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }, EXIT_MS);
+  }
 
   async function handleSnooze(id: string) {
+    const target = followUps.find((f) => f.id === id);
     setSnoozing(id);
     try {
-      await fetch(`/api/followups/${id}/snooze`, {
+      const res = await fetch(`/api/followups/${id}/snooze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ days: 2 }),
       });
-      onSnooze(id);
-    } catch { /* silent */ }
-    finally { setSnoozing(null); }
+      if (!res.ok) throw new Error("snooze failed");
+      dismiss(id);
+    } catch {
+      toast({
+        message: `Couldn't snooze ${target?.buyer_name ?? "that deal"} — try again.`,
+        variant: "error",
+        action: { label: "Retry", onClick: () => handleSnooze(id) },
+      });
+    } finally {
+      setSnoozing(null);
+    }
   }
 
   const subtitle =
@@ -108,7 +141,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
 
         {/* List */}
         <div
-          className="px-4 pt-3 space-y-2"
+          className="px-4 pt-3"
           style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)" }}
         >
           {isFree ? (
@@ -117,7 +150,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
               description="Get daily alerts for deals that haven't moved in 3+ days so you never miss a follow-up. Available on Solo plan."
             />
           ) : followUps.length === 0 ? (
-            <div className="text-center py-12">
+            <div className="deal-card-enter text-center py-12">
               <p className="text-sm font-medium" style={{ color: "var(--ds-text-body)" }}>
                 You&apos;re all caught up!
               </p>
@@ -141,12 +174,14 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                 : `${daysOverdue} days ago`
                 : null;
 
+              const leaving = exitingIds.has(f.id);
+
               return (
+                <div key={f.id} className={`priority-row${leaving ? " is-leaving" : ""}`}>
                 <Card
-                  key={f.id}
                   padding="sm"
                   radius="lg"
-                  className="flex items-start gap-3"
+                  className="priority-row-inner flex items-start gap-3"
                   style={{
                     background: urgent ? "var(--ds-danger-bg)" : "var(--ds-warning-bg)",
                     borderColor: urgent ? "var(--ds-danger-border)" : "var(--ds-warning-border)",
@@ -193,14 +228,15 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={(e) => { e.stopPropagation(); setQuickLogDeal({ id: f.id, name: f.buyer_name }); }}
-                      className="text-xs font-medium px-3 min-h-[44px] rounded-lg border cursor-pointer transition-colors"
+                      disabled={leaving}
+                      className="text-xs font-medium px-3 min-h-[44px] rounded-lg border cursor-pointer transition-colors disabled:opacity-50"
                       style={{ color: "var(--ds-brand)", borderColor: "var(--ds-brand-medium)", background: "var(--ds-bg)" }}
                     >
                       Log
                     </button>
                     <button
                       onClick={() => handleSnooze(f.id)}
-                      disabled={snoozing === f.id}
+                      disabled={snoozing === f.id || leaving}
                       className="text-xs font-medium px-3 min-h-[44px] rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                       style={{
                         color: "var(--ds-text-body)",
@@ -212,6 +248,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
                     </button>
                   </div>
                 </Card>
+                </div>
               );
             })
           )}
@@ -225,8 +262,9 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
           onClose={() => setQuickLogDeal(null)}
           onSaved={() => {
             setQuickLogDeal(null);
-            // Optionally snooze the follow-up after logging
-            onSnooze(quickLogDeal.id);
+            // A saved log counts as handling the priority — same collapse
+            // treatment as a confirmed snooze.
+            dismiss(quickLogDeal.id);
           }}
         />
       )}
