@@ -147,7 +147,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                   strokeWidth={2.5}
-                  style={{ color: "var(--ds-brand, #6C47FF)" }}
+                  style={{ color: "var(--ds-brand)" }}
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
@@ -157,7 +157,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
           ) : rows.length === 0 ? (
             <div
               onClick={() => fileRef.current?.click()}
-              className="border-2 border-dashed border-gray-200 rounded-2xl p-10 text-center cursor-pointer hover:border-[var(--ds-brand-medium,#a78bfa)] transition-colors"
+              className="border-2 border-dashed border-gray-200 rounded-2xl p-10 text-center cursor-pointer hover:border-[var(--ds-brand-medium)] transition-colors"
             >
               <svg
                 className="w-8 h-8 mx-auto mb-3 text-gray-300"
@@ -241,7 +241,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
               onClick={handleImport}
               disabled={importing}
               className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-transform min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:ring-offset-2"
-              style={{ background: "var(--ds-brand, #6C47FF)" }}
+              style={{ background: "var(--ds-brand)" }}
             >
               {importing ? (
                 <span className="flex items-center justify-center gap-2">

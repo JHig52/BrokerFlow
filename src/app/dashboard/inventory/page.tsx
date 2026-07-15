@@ -630,7 +630,7 @@ export default function InventoryPage() {
               <button
                 onClick={() => setShowImport(true)}
                 className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border cursor-pointer transition-colors min-h-[44px]"
-                style={{ color: "var(--ds-brand, #6C47FF)", borderColor: "var(--ds-brand-medium, #a78bfa)" }}
+                style={{ color: "var(--ds-brand)", borderColor: "var(--ds-brand-medium)" }}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />

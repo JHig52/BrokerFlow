@@ -8,12 +8,12 @@ interface Props {
 }
 
 const TYPE_CONFIG: Record<InteractionType, { icon: React.ReactNode; label: string; color: string }> = {
-  call:       { icon: <PhoneIcon />,    label: "Call",       color: "bg-violet-100 text-violet-600" },
+  call:       { icon: <PhoneIcon />,    label: "Call",       color: "bg-[var(--ds-info-bg)] text-[var(--ds-info)]"       },
   message:    { icon: <MessageIcon />,  label: "Message",    color: "bg-[var(--ds-brand-soft)] text-[var(--ds-brand)]"    },
-  site_visit: { icon: <HomeIcon />,     label: "Site Visit", color: "bg-orange-100 text-orange-600" },
-  email:      { icon: <EmailIcon />,    label: "Email",      color: "bg-sky-100 text-sky-600"      },
-  meeting:    { icon: <MeetingIcon />,  label: "Meeting",    color: "bg-emerald-100 text-emerald-600" },
-  note:       { icon: <NoteIcon />,     label: "Note",       color: "bg-yellow-100 text-yellow-700" },
+  site_visit: { icon: <HomeIcon />,     label: "Site Visit", color: "bg-[var(--ds-success-bg)] text-[var(--ds-success)]" },
+  email:      { icon: <EmailIcon />,    label: "Email",      color: "bg-[var(--ds-bg-medium)] text-[var(--ds-text-subtle)]" },
+  meeting:    { icon: <MeetingIcon />,  label: "Meeting",    color: "bg-[var(--ds-warning-bg)] text-[var(--ds-warning)]"  },
+  note:       { icon: <NoteIcon />,     label: "Note",       color: "bg-[var(--ds-bg-medium)] text-[var(--ds-text-body)]" },
 };
 
 const TYPE_ORDER: InteractionType[] = ["call", "message", "site_visit", "email", "meeting", "note"];
