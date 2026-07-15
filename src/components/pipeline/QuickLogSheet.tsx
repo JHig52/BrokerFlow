@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TextField, TextareaField, DateField } from "@/components/ui/Field";
 
 type LogType = "call" | "message" | "site_visit" | "email" | "meeting" | "note";
 
@@ -97,42 +98,28 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
           </div>
 
           {/* Note */}
-          <div>
-            <label className="text-xs font-semibold text-gray-500 mb-1 block">What happened?</label>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Called, interested in 2BR unit. Wants site visit next week."
-              rows={3}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 resize-none"
-              style={{ "--tw-ring-color": "var(--ds-brand)" } as React.CSSProperties}
-            />
-            {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
-          </div>
+          <TextareaField
+            label="What happened?"
+            value={note}
+            onChange={setNote}
+            error={error || undefined}
+            rows={3}
+            placeholder="e.g. Called, interested in 2BR unit. Wants site visit next week."
+          />
 
           {/* Next action */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-semibold text-gray-500 mb-1 block">Next action</label>
-              <input
-                type="text"
-                value={nextAction}
-                onChange={(e) => setNextAction(e.target.value)}
-                placeholder="e.g. Call to confirm"
-                className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-                style={{ "--tw-ring-color": "var(--ds-brand)" } as React.CSSProperties}
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-gray-500 mb-1 block">By when</label>
-              <input
-                type="date"
-                value={nextDate}
-                onChange={(e) => setNextDate(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2"
-                style={{ "--tw-ring-color": "var(--ds-brand)" } as React.CSSProperties}
-              />
-            </div>
+            <TextField
+              label="Next action"
+              value={nextAction}
+              onChange={setNextAction}
+              placeholder="e.g. Call to confirm"
+            />
+            <DateField
+              label="By when"
+              value={nextDate}
+              onChange={setNextDate}
+            />
           </div>
 
           {/* Submit */}

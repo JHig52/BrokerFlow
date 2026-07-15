@@ -161,11 +161,13 @@ export function TextareaField({
   disabled,
   maxLength,
   rows = 3,
+  placeholder,
 }: BaseFieldProps & {
   value: string;
   onChange: (v: string) => void;
   maxLength?: number;
   rows?: number;
+  placeholder?: string;
 }) {
   const id = useId();
   const errId = `${id}-err`;
@@ -182,6 +184,7 @@ export function TextareaField({
         disabled={disabled}
         maxLength={maxLength}
         rows={rows}
+        placeholder={placeholder}
         aria-invalid={!!error}
         aria-describedby={error ? errId : undefined}
         style={{ ...controlStyle({ focused, error, disabled }), resize: "vertical" }}
