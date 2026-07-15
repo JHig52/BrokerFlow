@@ -86,7 +86,9 @@ export default function Sheet({
   const maxW = size === "lg" ? "lg:max-w-2xl" : "lg:max-w-md";
 
   return (
-    <div className="fixed inset-0 z-40 lg:flex lg:items-center lg:justify-center">
+    // z-50: the shell mounts this before the content tree, so it must sit
+    // above the FAB (z-40) and bottom nav (z-30) regardless of DOM order.
+    <div className="fixed inset-0 z-50 lg:flex lg:items-center lg:justify-center">
       {/* Scrim */}
       <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
 
