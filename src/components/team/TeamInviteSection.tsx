@@ -50,53 +50,54 @@ export default function TeamInviteSection() {
   }
 
   if (invite === undefined) {
-    return <div className="h-16 bg-gray-50 rounded-xl animate-pulse" />;
+    return <div className="h-16 rounded-xl animate-pulse" style={{ background: "var(--ds-bg-soft)" }} />;
   }
 
   return (
     <div className="space-y-3">
       {error && (
-        <p className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
+        <p className="text-xs rounded-lg px-3 py-2" style={{ color: "var(--ds-danger)", background: "var(--ds-danger-bg)" }}>{error}</p>
       )}
 
       {invite ? (
         <div className="space-y-3">
           <div className="flex items-stretch gap-2">
-            <div className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 min-w-0">
-              <p className="text-[10px] text-gray-400 mb-0.5">Invite link</p>
-              <p className="text-xs font-mono text-gray-800 truncate">{invite.link}</p>
+            <div className="flex-1 rounded-lg px-3 py-2.5 min-w-0" style={{ background: "var(--ds-bg-soft)", border: "1px solid var(--ds-border)" }}>
+              <p className="text-[10px] mb-0.5" style={{ color: "var(--ds-text-subtle)" }}>Invite link</p>
+              <p className="text-xs font-mono truncate" style={{ color: "var(--ds-text-heading)" }}>{invite.link}</p>
             </div>
             <button
               onClick={copyLink}
-              className={`flex-shrink-0 px-3 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
-                copied
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                  : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
+              className="flex-shrink-0 px-3 rounded-lg border text-xs font-semibold transition-all active:scale-95"
+              style={copied
+                ? { background: "var(--ds-success-bg)", borderColor: "var(--ds-success)", color: "var(--ds-success)" }
+                : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
             >
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>
             Expires in {daysUntil(invite.expires_at)} day{daysUntil(invite.expires_at) !== 1 ? "s" : ""}
           </p>
           <button
             onClick={generate}
             disabled={generating}
-            className="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2 disabled:opacity-50"
+            className="text-xs underline underline-offset-2 disabled:opacity-50"
+            style={{ color: "var(--ds-text-subtle)" }}
           >
             {generating ? "Regenerating..." : "Regenerate link"}
           </button>
         </div>
       ) : (
         <div className="text-center py-4">
-          <p className="text-xs text-gray-500 mb-3">
+          <p className="text-xs mb-3" style={{ color: "var(--ds-text-subtle)" }}>
             Generate a link to invite agents to your team.
           </p>
           <button
             onClick={generate}
             disabled={generating}
-            className="inline-flex items-center gap-2 bg-[var(--ds-brand)] text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-[var(--ds-brand-strong)] active:scale-[0.97] transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 text-white text-sm font-semibold px-4 py-2.5 rounded-xl active:scale-[0.97] transition-all disabled:opacity-50"
+            style={{ background: "var(--ds-brand)" }}
           >
             {generating ? "Generating..." : "Generate Invite Link"}
           </button>
