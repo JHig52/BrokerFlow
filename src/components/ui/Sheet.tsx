@@ -1,0 +1,132 @@
+"use client";
+
+import React, { useEffect, useRef } from "react";
+
+/**
+ * The shared modal/bottom-sheet shell — the `modal-backdrop` +
+ * `modal-sheet` (mobile) / `modal-dialog` (desktop) convention used by
+ * FollowUpDrawer, QuickLogSheet, CreateDealSheet, DeleteModal, etc.
+ *
+ * <lg: slides up from the bottom (sheet). ≥lg: centered dialog that scales in.
+ * Focus is trapped while open; Esc and scrim-click close. Motion collapses to
+ * opacity-only under prefers-reduced-motion (globals.css).
+ */
+export default function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  size = "md",
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Rendered as the sheet header with a 44px close button. Omit to fully own the content. */
+  title?: string;
+  children: React.ReactNode;
+  size?: "md" | "lg";
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Body scroll lock
+  useEffect(() => {
+    if (open) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  // Esc to close + focus trap
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+
+    function focusables(): HTMLElement[] {
+      if (!panel) return [];
+      return Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      );
+    }
+
+    // Move focus into the sheet
+    const first = focusables()[0];
+    (first ?? panel)?.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const els = focusables();
+      if (els.length === 0) return;
+      const firstEl = els[0];
+      const lastEl = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const maxW = size === "lg" ? "lg:max-w-2xl" : "lg:max-w-md";
+
+  return (
+    <div className="fixed inset-0 z-40 lg:flex lg:items-center lg:justify-center">
+      {/* Scrim */}
+      <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
+
+      {/* Panel: bottom sheet <lg, centered dialog ≥lg */}
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className={`modal-sheet sheet-panel absolute bottom-0 left-0 right-0 rounded-t-3xl max-h-[80vh] flex flex-col outline-none
+          lg:static lg:rounded-2xl lg:w-full ${maxW} lg:max-h-[85vh] lg:shadow-xl`}
+        style={{ background: "var(--ds-bg)" }}
+      >
+        {/* Drag handle (mobile affordance) */}
+        <div className="flex justify-center pt-3 pb-1 shrink-0 lg:hidden">
+          <div className="w-10 h-1 rounded-full" style={{ background: "var(--ds-border-medium)" }} />
+        </div>
+
+        {title && (
+          <div
+            className="flex items-center justify-between pl-5 pr-2 py-2 shrink-0"
+            style={{ borderBottom: "1px solid var(--ds-border)" }}
+          >
+            <h2 style={{ font: "var(--text-h3)", color: "var(--ds-text-heading)" }}>{title}</h2>
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer transition-colors"
+              style={{ color: "var(--ds-text-subtle)" }}
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
+
+        <div className="flex-1 overflow-y-auto min-h-0">{children}</div>
+      </div>
+    </div>
+  );
+}
