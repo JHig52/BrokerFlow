@@ -280,7 +280,7 @@ export default function Home() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div style={{ fontFamily: "'Lato', 'Inter', system-ui, sans-serif", background: ds.bg, color: ds.heading }}>
+    <div style={{ fontFamily: "var(--font-sans), system-ui, sans-serif", background: ds.bg, color: ds.heading }}>
 
       {/* ══════════════════════════════════════════════════════
           NAVBAR — Double Bar
@@ -566,7 +566,7 @@ export default function Home() {
                   height: "8px",
                   borderRadius: "50%",
                   background: ds.brand,
-                  boxShadow: `0 0 0 3px rgba(108,71,255,0.3)`,
+                  boxShadow: `0 0 0 3px rgba(30,64,175,0.3)`,
                   display: "inline-block",
                   flexShrink: 0,
                 }}
@@ -580,6 +580,7 @@ export default function Home() {
             {/* Headline */}
             <h1
               style={{
+                fontFamily: "var(--font-serif)",
                 fontSize: "clamp(36px, 6vw, 64px)",
                 fontWeight: "700",
                 color: ds.white,
@@ -592,7 +593,7 @@ export default function Home() {
               Close more deals.{" "}
               <span
                 style={{
-                  background: `linear-gradient(135deg, #a78bff 0%, #7c5cff 100%)`,
+                  background: `linear-gradient(135deg, ${ds.brandMedium} 0%, ${ds.brand} 100%)`,
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
