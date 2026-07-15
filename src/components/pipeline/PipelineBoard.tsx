@@ -334,7 +334,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
         <div className="flex items-end lg:items-start justify-between gap-4">
           <div>
             {/* Eyebrow — hidden on desktop where sidebar provides context */}
-            <p className="text-[9px] font-bold tracking-[0.15em] uppercase text-gray-400 leading-none mb-1 lg:hidden">BrokerFlow</p>
+            <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400 leading-none mb-1 lg:hidden">BrokerFlow</p>
             <div className="flex items-center gap-2">
               <h1 className="text-xl lg:text-2xl font-extrabold tracking-tight text-gray-900 leading-none">Pipeline</h1>
               {isOffline && (
@@ -379,7 +379,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
             {isFree && (
               <div ref={bellRef} className="relative lg:hidden">
                 <button onClick={() => setShowBellTooltip((v) => !v)} aria-label="Follow-up reminders"
-                  className="relative w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+                  className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
                   <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                   </svg>
@@ -567,7 +567,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
           {/* ── FAB (mobile) ── */}
           <button
             onClick={() => setShowAddDeal(true)}
-            className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-2xl text-white shadow-lg flex items-center justify-center active:scale-[0.93] transition-[transform,background-color,box-shadow] duration-150 md:hidden" style={{ background: "linear-gradient(180deg,var(--ds-brand) 0%,var(--ds-brand-strong) 100%)" }}
+            className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-2xl text-white shadow-lg flex items-center justify-center active:scale-[0.93] transition-[transform,background-color,box-shadow] duration-150 lg:hidden" style={{ background: "var(--ds-brand)" }}
             aria-label="Add deal"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

@@ -158,7 +158,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
             <div className="ml-auto relative" ref={menuRef}>
               <button
                 onClick={() => setMenuOpen((v) => !v)}
-                className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors"
                 style={{ color: "var(--ds-text-subtle)" }}
                 aria-label="Deal options"
               >

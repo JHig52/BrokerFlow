@@ -53,7 +53,7 @@ export default function NavShell() {
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
               style={{
-                background: "linear-gradient(135deg, var(--ds-brand) 0%, var(--ds-brand-strong) 100%)",
+                background: "var(--ds-brand)",
                 boxShadow: "var(--shadow-sm)",
               }}
             >
