@@ -14,9 +14,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/auth/otp");
-    // Authenticated users always reach the dashboard.
-    // Free tier: no subscription required. Feature limits are enforced
-    // inside each page/component rather than at the layout gate.
+    // Authenticated users always reach the dashboard — no subscription
+    // check, no feature gate. The product is 100% free during beta
+    // (see NEXT_PUBLIC_FREE_BETA_MODE in CLAUDE.md).
   }
 
   return (

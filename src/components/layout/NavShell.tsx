@@ -85,7 +85,9 @@ export default function NavShell() {
           {/* Follow-ups: drawer trigger, never a route (F-01) */}
           <button
             onClick={() => setDrawerOpen(true)}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors text-left font-medium cursor-pointer"
+            className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors text-left font-medium cursor-pointer ${
+              drawerOpen ? "" : "pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+            }`}
             style={
               drawerOpen
                 ? { background: "var(--ds-brand-softer)", color: "var(--ds-brand)" }
@@ -93,12 +95,6 @@ export default function NavShell() {
                 ? { color: "var(--ds-warning)" }
                 : { color: "var(--ds-text-body)" }
             }
-            onMouseEnter={(e) => {
-              if (!drawerOpen) e.currentTarget.style.background = "var(--ds-bg-medium)";
-            }}
-            onMouseLeave={(e) => {
-              if (!drawerOpen) e.currentTarget.style.background = "";
-            }}
           >
             <span
               className="shrink-0"
@@ -131,6 +127,7 @@ export default function NavShell() {
               <Link
                 key={item.key}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className="relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors active:scale-[0.88]"
                 style={{ color: isActive ? "var(--ds-brand)" : "var(--ds-text-subtle)" }}
               >
@@ -193,16 +190,11 @@ function SidebarRow({
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm transition-colors ${
-        active ? "font-semibold" : "font-medium"
+        active ? "font-semibold" : "font-medium pointer-fine:hover:bg-[var(--ds-bg-medium)]"
       }`}
       style={active ? { background: "var(--ds-brand-softer)", color: "var(--ds-brand)" } : undefined}
-      onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = "var(--ds-bg-medium)";
-      }}
-      onMouseLeave={(e) => {
-        if (!active) e.currentTarget.style.background = "";
-      }}
     >
       <span className="shrink-0" style={{ color: active ? "var(--ds-brand)" : "var(--ds-text-subtle)" }}>
         {icon}
