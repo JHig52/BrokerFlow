@@ -16,7 +16,7 @@ export default function CountBadge({
   if (count <= 0) return null;
   const bg =
     tone === "danger"
-      ? "#EF4444"
+      ? "var(--ds-danger)"
       : tone === "warning"
       ? "var(--ds-warning)"
       : tone === "brand"

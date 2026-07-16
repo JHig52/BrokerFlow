@@ -14,6 +14,7 @@ export const SEMANTIC_TEXT_TOKENS: Record<string, { text: string; bg: string }> 
   warning: { text: "#B45309", bg: "#FFFBEB" }, // --ds-warning-text on --ds-warning-bg
   danger:  { text: "#B91C1C", bg: "#FEF2F2" }, // --ds-danger-text  on --ds-danger-bg
   info:    { text: "#0369A1", bg: "#F0F9FF" }, // --ds-info-text    on --ds-info-bg
+  gold:    { text: "#8A6A08", bg: "#FEF7E0" }, // --ds-gold-text    on --ds-gold-bg
 };
 
 /** F-03 — darkened subtle text (was #747686, failed AA on soft/medium). */

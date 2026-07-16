@@ -26,6 +26,7 @@
   --ds-gold:          #F7C11F;
   --ds-gold-bg:       #FEF7E0;
   --ds-gold-border:   #FBE4A0;
+  --ds-gold-text:     #8A6A08; /* F-03-style semantic text — darkened from #92700A (4.31:1, failed AA) to clear 4.5:1 on --ds-gold-bg */
 
   /* Text */
   --ds-text-heading:  #131316;

@@ -8,7 +8,16 @@ export interface SwitchProps {
 
 export function Switch({ on, onToggle, label }: SwitchProps) {
   return (
-    <label style={{ display: "flex", alignItems: "center", gap: "12px", cursor: "pointer", fontFamily: "var(--font-sans)" }}>
+    <label
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "12px",
+        minHeight: "var(--touch-target-min)",
+        cursor: "pointer",
+        fontFamily: "var(--font-sans)",
+      }}
+    >
       <span
         role="switch"
         aria-checked={on}

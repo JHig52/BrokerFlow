@@ -10,7 +10,7 @@ export interface BadgeProps {
 const tones: Record<NonNullable<BadgeProps["tone"]>, { background: string; color: string }> = {
   neutral: { background: "var(--ds-bg-medium)", color: "var(--ds-text-subtle)" },
   brand:   { background: "var(--ds-brand-softer)", color: "var(--ds-brand)" },
-  gold:    { background: "var(--ds-gold-bg)", color: "#92700A" },
+  gold:    { background: "var(--ds-gold-bg)", color: "var(--ds-gold-text)" },
   success: { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" },
   warning: { background: "var(--ds-warning-bg)", color: "var(--ds-warning-text)" },
   danger:  { background: "var(--ds-danger-bg)", color: "var(--ds-danger-text)" },
