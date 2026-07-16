@@ -1,9 +1,9 @@
 import React from "react";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary = brand gradient fill w/ glint shadow (main CTAs). secondary = white/outline. ghost = text-only. danger = destructive actions. */
+  /** primary = flat brand fill (main CTAs). secondary = white/outline. ghost = text-only. danger = destructive actions. */
   variant?: "primary" | "secondary" | "ghost" | "danger";
-  /** sm = 32px compact controls (filter bars). md = 44px, the touch-target-safe default. */
+  /** sm and md are both touch-target-safe (44px); sm reads tighter via padding, not height. */
   size?: "sm" | "md";
   icon?: React.ReactNode;
 }
@@ -24,7 +24,7 @@ const base: React.CSSProperties = {
 };
 
 const sizes: Record<NonNullable<ButtonProps["size"]>, React.CSSProperties> = {
-  sm: { padding: "6px 14px", fontSize: "13px", minHeight: "32px" },
+  sm: { padding: "6px 14px", fontSize: "13px", minHeight: "44px" },
   md: { padding: "10px 24px", fontSize: "14px", minHeight: "44px" },
 };
 
@@ -32,9 +32,9 @@ function variantStyle(variant: NonNullable<ButtonProps["variant"]>): React.CSSPr
   switch (variant) {
     case "primary":
       return {
-        background: "linear-gradient(180deg, var(--ds-brand) 0%, var(--ds-brand-strong) 100%)",
+        background: "var(--ds-brand)",
         color: "#fff",
-        boxShadow: "var(--shadow-xs), inset var(--color-1-400) 0 6px 0px -5px, var(--color-1-700) 0 4px 10px -5px",
+        boxShadow: "var(--shadow-xs)",
       };
     case "secondary":
       return {

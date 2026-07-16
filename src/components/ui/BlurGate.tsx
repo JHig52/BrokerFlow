@@ -1,7 +1,7 @@
 "use client";
 
 interface Props {
-  /** Text shown in the clickable banner over the blurred content */
+  /** Text shown in the clickable banner over the dimmed content */
   banner: string;
   /** Called when the banner is clicked */
   onUnlock: () => void;
@@ -9,23 +9,26 @@ interface Props {
 }
 
 /**
- * Renders children with a soft blur + gradient overlay.
+ * Renders children dimmed under a flat veil (no blur/gradient — F-09).
  * A small banner floats at the bottom inviting the user to upgrade.
- * Content is aria-hidden so screen readers skip the unreadable blurred copy.
+ * Content is aria-hidden so screen readers skip the unreadable dimmed copy.
  */
 export default function BlurGate({ banner, onUnlock, children }: Props) {
   return (
     <div className="relative rounded-2xl overflow-hidden">
-      {/* Blurred content — not interactive, not announced to assistive tech */}
+      {/* Dimmed content — not interactive, not announced to assistive tech */}
       <div
-        className="blur-[3px] opacity-60 pointer-events-none select-none"
+        className="opacity-40 pointer-events-none select-none"
         aria-hidden="true"
       >
         {children}
       </div>
 
-      {/* Gradient veil — fades the bottom half to near-white */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/40 to-white/95 pointer-events-none" />
+      {/* Flat veil */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: "var(--ds-bg)", opacity: 0.7 }}
+      />
 
       {/* Banner */}
       <div className="absolute bottom-0 left-0 right-0 pb-4 px-4 flex justify-center">
