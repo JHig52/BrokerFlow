@@ -93,7 +93,7 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
         <button
           onClick={handleSave}
           disabled={saving || !dirty}
-          className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] text-white disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] text-white disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
           style={{ background: saved ? "var(--ds-success)" : "var(--ds-brand)" }}
         >
           {saving ? "Saving…" : saved ? "Saved ✓" : "Save changes"}

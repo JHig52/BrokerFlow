@@ -107,7 +107,7 @@ export default function TeamDashboard() {
                   <button
                     onClick={() => removeMember(m.id)}
                     disabled={removing === m.id}
-                    className="text-xs disabled:opacity-50 font-medium"
+                    className="text-xs disabled:opacity-50 font-medium min-h-[44px] min-w-[44px] flex items-center justify-end"
                     style={{ color: "var(--ds-danger)" }}
                   >
                     {removing === m.id ? "Removing..." : "Remove"}

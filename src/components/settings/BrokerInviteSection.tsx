@@ -87,7 +87,7 @@ export default function BrokerInviteSection() {
             </div>
             <button
               onClick={copyLink}
-              className="flex-shrink-0 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-all active:scale-95"
+              className="flex-shrink-0 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-medium transition-all active:scale-95 min-h-[44px]"
               style={copied
                 ? { background: "var(--ds-success-bg)", borderColor: "var(--ds-success)", color: "var(--ds-success)" }
                 : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
@@ -129,7 +129,7 @@ export default function BrokerInviteSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: "var(--ds-brand)" }}
-                className="hover:underline"
+                className="pointer-fine:hover:underline min-h-[44px] flex items-center"
               >
                 Preview ↗
               </a>
@@ -137,7 +137,7 @@ export default function BrokerInviteSection() {
               <button
                 onClick={revoke}
                 disabled={revoking}
-                className="disabled:opacity-50"
+                className="disabled:opacity-50 min-h-[44px] flex items-center"
                 style={{ color: "var(--ds-danger)" }}
               >
                 {revoking ? "Revoking…" : "Revoke"}
@@ -153,7 +153,7 @@ export default function BrokerInviteSection() {
           <button
             onClick={generate}
             disabled={generating}
-            className="inline-flex items-center gap-2 text-white text-sm font-medium px-4 py-2.5 rounded-lg active:scale-95 transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 text-white text-sm font-medium px-4 py-2.5 rounded-xl active:scale-95 transition-all disabled:opacity-50 min-h-[44px]"
             style={{ background: "var(--ds-brand)" }}
           >
             {generating ? (

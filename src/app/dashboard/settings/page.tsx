@@ -110,7 +110,7 @@ export default async function SettingsPage() {
           <Card padding="none" radius="lg" className="overflow-hidden">
             <Link
               href="/dashboard/broker"
-              className="flex items-center justify-between px-5 py-4 transition-colors"
+              className="flex items-center justify-between px-5 py-4 transition-colors min-h-[44px] pointer-fine:hover:bg-[var(--ds-bg-medium)]"
             >
               <div className="flex items-center gap-3.5">
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--ds-success-bg)" }}>

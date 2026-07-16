@@ -76,7 +76,7 @@ export default function GCashAdminTable({ rows }: Props) {
                     <button
                       disabled={status === "loading"}
                       onClick={() => verify(row.id)}
-                      className="text-xs font-semibold text-white px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
+                      className="text-xs font-semibold text-white px-3 py-2 rounded-lg disabled:opacity-50 transition-colors min-h-[44px]"
                       style={{ background: "var(--ds-brand)" }}
                     >
                       {status === "loading" ? "Verifying…" : "Mark Verified"}

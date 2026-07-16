@@ -68,7 +68,7 @@ export default function TeamInviteSection() {
             </div>
             <button
               onClick={copyLink}
-              className="flex-shrink-0 px-3 rounded-lg border text-xs font-semibold transition-all active:scale-95"
+              className="flex-shrink-0 px-3 rounded-lg border text-xs font-semibold transition-all active:scale-95 min-h-[44px]"
               style={copied
                 ? { background: "var(--ds-success-bg)", borderColor: "var(--ds-success)", color: "var(--ds-success)" }
                 : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
@@ -96,7 +96,7 @@ export default function TeamInviteSection() {
           <button
             onClick={generate}
             disabled={generating}
-            className="inline-flex items-center gap-2 text-white text-sm font-semibold px-4 py-2.5 rounded-xl active:scale-[0.97] transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-2 text-white text-sm font-semibold px-4 py-2.5 rounded-xl active:scale-[0.97] transition-all disabled:opacity-50 min-h-[44px]"
             style={{ background: "var(--ds-brand)" }}
           >
             {generating ? "Generating..." : "Generate Invite Link"}
