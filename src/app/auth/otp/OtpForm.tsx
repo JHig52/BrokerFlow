@@ -61,22 +61,23 @@ export default function OtpForm() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "var(--ds-bg-soft)" }}>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Image src="/logo.png" alt="BrokerFlow" width={48} height={48} className="mx-auto mb-4 rounded-2xl" priority />
-          <h1 className="text-2xl font-bold text-gray-900">Welcome to BrokerFlow</h1>
-          <p className="text-gray-500 mt-1 text-sm">Sign in to your account</p>
+          <h1 className="text-2xl font-bold" style={{ color: "var(--ds-text-heading)" }}>Welcome to BrokerFlow</h1>
+          <p className="mt-1 text-sm" style={{ color: "var(--ds-text-subtle)" }}>Sign in to your account</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
+        <div className="rounded-2xl p-6 space-y-4" style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)" }}>
 
           {/* Google Sign In */}
           <button
             type="button"
             onClick={handleGoogleSignIn}
             disabled={googleLoading || loading}
-            className="w-full flex items-center justify-center gap-2.5 border border-gray-300 rounded-lg py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            className="w-full flex items-center justify-center gap-2.5 rounded-lg py-2.5 text-sm font-medium min-h-[44px] pointer-fine:hover:bg-[var(--ds-bg-soft)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            style={{ border: "1px solid var(--ds-border)", color: "var(--ds-text-body)" }}
           >
             {googleLoading ? (
               <svg className="w-4 h-4 animate-spin text-gray-400" fill="none" viewBox="0 0 24 24">
@@ -104,7 +105,7 @@ export default function OtpForm() {
           {/* Email OTP */}
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="email" className="block text-sm font-medium mb-1" style={{ color: "var(--ds-text-body)" }}>
                 Email address
               </label>
               <input
@@ -115,26 +116,28 @@ export default function OtpForm() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent"
+                className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent min-h-[44px]"
+                style={{ border: "1px solid var(--ds-border)", color: "var(--ds-text-heading)", background: "var(--ds-field-bg)" }}
                 required
               />
             </div>
 
             {error && (
-              <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>
+              <p className="text-sm rounded-lg px-3 py-2" style={{ color: "var(--ds-danger)", background: "var(--ds-danger-bg)" }}>{error}</p>
             )}
 
             <button
               type="submit"
               disabled={loading || !email}
-              className="w-full bg-[var(--ds-brand)] text-white rounded-lg py-2.5 text-sm font-semibold hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="w-full text-white rounded-xl py-3 text-sm font-semibold min-h-[44px] pointer-fine:hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              style={{ background: "var(--ds-brand)" }}
             >
               {loading ? "Sending…" : "Get login code"}
             </button>
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-gray-400">
+        <p className="mt-6 text-center text-xs" style={{ color: "var(--ds-text-subtle)" }}>
           A 6-digit code will be sent to your email.
         </p>
       </div>
