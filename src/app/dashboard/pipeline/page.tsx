@@ -38,7 +38,7 @@ async function getDeals(): Promise<Deal[]> {
 export default async function PipelinePage() {
   const deals = await getDeals();
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
       <PipelineBoard initialDeals={deals} />
     </div>
   );

@@ -37,7 +37,7 @@ function highlight(text: string, query: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded-sm px-0.5" style={{ background: "var(--ds-gold-bg)", color: "#92700A" }}>{text.slice(idx, idx + query.length)}</mark>
+      <mark className="rounded-sm px-0.5" style={{ background: "var(--ds-gold-bg)", color: "var(--ds-gold-text)" }}>{text.slice(idx, idx + query.length)}</mark>
       {text.slice(idx + query.length)}
     </>
   );
@@ -159,9 +159,9 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
             onClick={(e) => e.stopPropagation()}
             draggable={false}
           >
-            <p className="font-bold text-sm leading-tight truncate transition-colors" style={{ color: "var(--ds-text-heading)" }}
-               onMouseEnter={(e) => { const p = (e.target as HTMLElement); p.style.color = "var(--ds-brand)"; }}
-               onMouseLeave={(e) => { const p = (e.target as HTMLElement); p.style.color = "var(--ds-text-heading)"; }}
+            <p
+              className="font-bold text-sm leading-tight truncate transition-colors pointer-fine:hover:text-[var(--ds-brand)]"
+              style={{ color: "var(--ds-text-heading)" }}
             >
               {highlight(deal.clientName, searchQuery)}
             </p>

@@ -82,7 +82,9 @@ export default function PipelineToolbar({
                   <button
                     key={opt.value}
                     onClick={() => { onSortChange(opt.value); setShowSortMenu(false); }}
-                    className="w-full text-left px-3 py-2 text-xs transition-colors"
+                    className={`w-full text-left px-3 py-2 text-xs transition-colors ${
+                      sortKey === opt.value ? "" : "pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+                    }`}
                     style={sortKey === opt.value ? { color: "var(--ds-brand)", fontWeight: 600, background: "var(--ds-brand-softer)" } : { color: "var(--ds-text-body)" }}
                   >
                     {opt.label}

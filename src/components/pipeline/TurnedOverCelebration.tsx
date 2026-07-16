@@ -66,7 +66,7 @@ export default function TurnedOverCelebration({ dealName, unitPrice, developer, 
 
         <button
           onClick={onClose}
-          className="w-full py-3.5 text-white font-semibold text-sm rounded-2xl transition-colors"
+          className="w-full py-3.5 text-white font-semibold text-sm rounded-xl transition-colors"
           style={{ background: "var(--ds-success)" }}
         >
           Nice!

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { TextField, TextareaField, DateField } from "@/components/ui/Field";
 import Sheet from "@/components/ui/Sheet";
-import { Button } from "@/components/ui/Button";
 
 type LogType = "call" | "message" | "site_visit" | "email" | "meeting" | "note";
 
@@ -126,9 +125,14 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
           </div>
 
           {/* Submit */}
-          <Button type="submit" disabled={saving} className="w-full justify-center">
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-all"
+            style={{ background: "var(--ds-brand)" }}
+          >
             {saving ? "Saving…" : "Save Interaction"}
-          </Button>
+          </button>
       </form>
     </Sheet>
   );

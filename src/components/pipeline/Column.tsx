@@ -40,7 +40,7 @@ export default function Column({ stage, deals, onDelete, onArchive, onMarkContac
           isOver
             ? "border-2 border-dashed border-[var(--ds-brand)] bg-[var(--ds-brand-softer)]"
             : deals.length === 0
-            ? "border-2 border-dashed border-[var(--ds-border)] hover:border-[var(--ds-brand-medium)] hover:bg-[var(--ds-bg-soft)]"
+            ? "border-2 border-dashed border-[var(--ds-border)] pointer-fine:hover:border-[var(--ds-brand-medium)] pointer-fine:hover:bg-[var(--ds-bg-soft)]"
             : "bg-[var(--ds-bg-medium)]/60"
         }`}
       >

@@ -6,7 +6,6 @@ import { INTERACTION_TYPE_CONFIG as TYPE_CONFIG, INTERACTION_TYPE_ORDER as TYPE_
 import { useToast } from "@/components/ui/ToastProvider";
 import Card from "@/components/ui/Card";
 import Skeleton from "@/components/ui/Skeleton";
-import { Button } from "@/components/ui/Button";
 import { TextField, TextareaField, DateField } from "@/components/ui/Field";
 
 interface Props {
@@ -181,12 +180,22 @@ export default function InteractionLog({ dealId }: Props) {
             {formError && <p className="text-xs font-medium" style={{ color: "var(--ds-field-error)" }}>{formError}</p>}
 
             <div className="flex gap-2">
-              <Button type="submit" disabled={submitting} className="flex-1 justify-center">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex-1 text-white text-sm font-semibold py-2 rounded-xl active:scale-[0.98] transition-all disabled:opacity-50 pointer-fine:hover:bg-[var(--ds-brand-strong)]"
+                style={{ background: "var(--ds-brand)" }}
+              >
                 {submitting ? "Saving…" : "Save"}
-              </Button>
-              <Button type="button" variant="secondary" onClick={closeForm}>
+              </button>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="px-4 text-sm rounded-xl active:scale-[0.98] transition-all pointer-fine:hover:bg-[var(--ds-bg-soft)]"
+                style={{ color: "var(--ds-text-body)", background: "var(--ds-bg)", border: "1px solid var(--ds-border)" }}
+              >
                 Cancel
-              </Button>
+              </button>
             </div>
           </form>
         )}

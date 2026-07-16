@@ -319,23 +319,36 @@ export default function PipelineBoard({ initialDeals }: Props) {
   return (
     <>
       {/* ── Header ── */}
-      <div className="bg-white border-b border-gray-100 px-4 lg:px-8 pt-8 lg:pt-6 pb-3 lg:pb-4 sticky top-0 z-20">
+      <div
+        className="px-4 lg:px-8 pt-8 lg:pt-6 pb-3 lg:pb-4 sticky top-0 z-20"
+        style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}
+      >
         <div className="flex items-end lg:items-start justify-between gap-4">
           <div>
             {/* Eyebrow — hidden on desktop where sidebar provides context */}
-            <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400 leading-none mb-1 lg:hidden">BrokerFlow</p>
+            <p
+              className="uppercase leading-none mb-1 lg:hidden"
+              style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}
+            >
+              BrokerFlow
+            </p>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl lg:text-2xl font-extrabold tracking-tight text-gray-900 leading-none">Pipeline</h1>
+              <h1 className="text-xl lg:text-2xl font-extrabold leading-none" style={{ letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}>Pipeline</h1>
               {isOffline && (
-                <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Offline</span>
+                <span
+                  className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                  style={{ color: "var(--ds-warning-text)", background: "var(--ds-warning-bg)", border: "1px solid var(--ds-warning-border)" }}
+                >
+                  Offline
+                </span>
               )}
             </div>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs mt-1" style={{ color: "var(--ds-text-subtle)" }}>
               {hasFilters
                 ? `${visibleDeals.length} of ${deals.length} deal${deals.length !== 1 ? "s" : ""}`
                 : `${deals.length} deal${deals.length !== 1 ? "s" : ""}`}
               {summaryMetrics.totalValue > 0 && !hasFilters && (
-                <span className="ml-1.5 text-[var(--ds-brand)] font-semibold">· {formatPHP(summaryMetrics.totalValue)}</span>
+                <span className="ml-1.5 font-semibold" style={{ color: "var(--ds-brand)" }}>· {formatPHP(summaryMetrics.totalValue)}</span>
               )}
             </p>
 
@@ -348,18 +361,21 @@ export default function PipelineBoard({ initialDeals }: Props) {
                 if (view === "board") { setView("archived"); loadArchived(); }
                 else setView("board");
               }}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
-                view === "archived"
-                  ? "bg-amber-500 border-amber-500 text-white"
-                  : "border-gray-200 text-gray-500 hover:border-amber-400 hover:text-amber-600"
-              }`}
+              className="text-xs font-semibold px-3 rounded-full border transition-colors"
+              style={{
+                minHeight: "var(--touch-target-min)",
+                background: view === "archived" ? "var(--ds-brand-soft)" : "transparent",
+                borderColor: view === "archived" ? "var(--ds-brand)" : "var(--ds-border)",
+                color: view === "archived" ? "var(--ds-brand)" : "var(--ds-text-body)",
+              }}
             >
               {view === "archived" ? "← Board" : "Archived"}
             </button>
 
             {hasFilters && view === "board" && (
               <button onClick={() => { setDevFilter("all"); setStageFilter("all"); setSearchQuery(""); }}
-                className="text-xs font-semibold text-gray-400 hover:text-gray-700 underline underline-offset-2">
+                className="text-xs font-semibold underline underline-offset-2 pointer-fine:hover:text-[var(--ds-brand-strong)]"
+                style={{ color: "var(--ds-brand)", minHeight: "var(--touch-target-min)" }}>
                 Clear
               </button>
             )}
@@ -367,7 +383,8 @@ export default function PipelineBoard({ initialDeals }: Props) {
             {/* Add Deal button */}
             {view === "board" && (
               <button onClick={() => setShowAddDeal(true)}
-                className="text-xs font-bold text-white px-3.5 py-1.5 rounded-full active:scale-[0.96] transition-[transform,background-color] duration-150" style={{ background: "var(--ds-brand)" }}>
+                className="flex items-center text-sm font-bold text-white px-4 rounded-xl active:scale-[0.97] transition-[transform,background-color] duration-150"
+                style={{ background: "var(--ds-brand)", minHeight: "var(--touch-target-min)" }}>
                 + Add Deal
               </button>
             )}
@@ -376,7 +393,7 @@ export default function PipelineBoard({ initialDeals }: Props) {
 
         {/* ── Toolbar + summary — one reflowing unit, nested in the sticky header so it stays visible on scroll at every width (Task 5.2) ── */}
         {view === "board" && deals.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-gray-100 -mx-4 lg:-mx-8 px-4 lg:px-8">
+          <div className="mt-3 pt-3 -mx-4 lg:-mx-8 px-4 lg:px-8" style={{ borderTop: "1px solid var(--ds-border)" }}>
             <SummaryStrip
               active={activeDealCount}
               pipelineValue={formatPHP(summaryMetrics.totalValue)}
@@ -404,22 +421,27 @@ export default function PipelineBoard({ initialDeals }: Props) {
       {view === "archived" && (
         <div className="max-w-2xl mx-auto px-4 py-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-700">Archived Deals</h2>
-            <p className="text-xs text-gray-400">{archivedDeals.length} deal{archivedDeals.length !== 1 ? "s" : ""}</p>
+            <h2 className="text-sm font-semibold" style={{ color: "var(--ds-text-body)" }}>Archived Deals</h2>
+            <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{archivedDeals.length} deal{archivedDeals.length !== 1 ? "s" : ""}</p>
           </div>
           {archivedLoading ? (
-            <div className="text-sm text-gray-400 text-center py-10">Loading…</div>
+            <div className="text-sm text-center py-10" style={{ color: "var(--ds-text-subtle)" }}>Loading…</div>
           ) : archivedDeals.length === 0 ? (
-            <div className="text-sm text-gray-400 text-center py-10">No archived deals.</div>
+            <div className="text-sm text-center py-10" style={{ color: "var(--ds-text-subtle)" }}>No archived deals.</div>
           ) : (
             archivedDeals.map((d) => (
-              <div key={d.id} className="flex items-center justify-between bg-white rounded-xl border border-gray-100 px-4 py-3 gap-3">
+              <div
+                key={d.id}
+                className="flex items-center justify-between rounded-xl px-4 py-3 gap-3"
+                style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)" }}
+              >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-gray-800 truncate">{d.clientName}</p>
-                  <p className="text-xs text-gray-400 truncate mt-0.5">{d.property || d.developer}</p>
+                  <p className="text-sm font-semibold truncate" style={{ color: "var(--ds-text-heading)" }}>{d.clientName}</p>
+                  <p className="text-xs truncate mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>{d.property || d.developer}</p>
                 </div>
                 <button onClick={() => handleRestore(d.id)}
-                  className="shrink-0 text-xs font-semibold text-[var(--ds-brand)] border border-[var(--ds-brand-medium)] px-3 py-1.5 rounded-full hover:bg-[var(--ds-brand-softer)] transition-colors">
+                  className="shrink-0 text-xs font-semibold px-3 rounded-full transition-colors pointer-fine:hover:bg-[var(--ds-brand-softer)]"
+                  style={{ color: "var(--ds-brand)", border: "1px solid var(--ds-brand-medium)", minHeight: "var(--touch-target-min)" }}>
                   Restore
                 </button>
               </div>
@@ -432,7 +454,10 @@ export default function PipelineBoard({ initialDeals }: Props) {
         <>
           {/* ── Saving toast ── */}
           {saving.size > 0 && (
-            <div className="modal-backdrop-enter fixed top-4 right-4 z-50 flex items-center gap-1.5 bg-gray-900 text-white text-xs px-3 py-1.5 rounded-full shadow-lg pointer-events-none">
+            <div
+              className="modal-backdrop-enter fixed top-4 right-4 z-50 flex items-center gap-1.5 text-white text-xs px-3 py-1.5 rounded-full shadow-lg pointer-events-none"
+              style={{ background: "var(--ds-text-heading)" }}
+            >
               <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -444,17 +469,18 @@ export default function PipelineBoard({ initialDeals }: Props) {
           {/* ── Empty state ── */}
           {deals.length === 0 && (
             <div className="flex flex-col items-center justify-center py-24 px-6 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--ds-brand-softer)] flex items-center justify-center mb-5">
-                <svg className="w-7 h-7 text-[var(--ds-brand-medium)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5" style={{ background: "var(--ds-brand-softer)" }}>
+                <svg className="w-7 h-7" style={{ color: "var(--ds-brand-medium)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75-9.75A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                 </svg>
               </div>
-              <h2 className="text-lg font-bold text-gray-900">Your pipeline is empty</h2>
-              <p className="text-sm text-gray-500 mt-1.5 mb-6 max-w-[260px]">
+              <h2 className="text-lg font-bold" style={{ color: "var(--ds-text-heading)" }}>Your pipeline is empty</h2>
+              <p className="text-sm mt-1.5 mb-6 max-w-[260px]" style={{ color: "var(--ds-text-body)" }}>
                 Add your first client to start tracking deals across all stages
               </p>
               <button onClick={() => setShowAddDeal(true)}
-                className="text-white text-sm font-semibold px-5 py-2.5 rounded-xl active:scale-[0.97] transition-[transform,background-color] duration-150" style={{ background: "var(--ds-brand)" }}>
+                className="flex items-center text-white text-sm font-semibold px-5 rounded-xl active:scale-[0.97] transition-[transform,background-color] duration-150"
+                style={{ background: "var(--ds-brand)", minHeight: "var(--touch-target-min)" }}>
                 + Add your first deal
               </button>
             </div>
@@ -463,9 +489,10 @@ export default function PipelineBoard({ initialDeals }: Props) {
           {/* ── Filtered empty ── */}
           {deals.length > 0 && visibleDeals.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-              <p className="text-sm font-medium text-gray-500">No deals match your search</p>
+              <p className="text-sm font-medium" style={{ color: "var(--ds-text-body)" }}>No deals match your search</p>
               <button onClick={() => { setDevFilter("all"); setStageFilter("all"); setSearchQuery(""); }}
-                className="mt-3 text-sm text-[var(--ds-brand)] hover:underline">
+                className="mt-3 text-sm underline underline-offset-2 pointer-fine:hover:text-[var(--ds-brand-strong)]"
+                style={{ color: "var(--ds-brand)", minHeight: "var(--touch-target-min)" }}>
                 Clear filters
               </button>
             </div>
@@ -479,16 +506,16 @@ export default function PipelineBoard({ initialDeals }: Props) {
                   <div key={stage.id} className="flex flex-col min-w-[260px] max-w-[260px] shrink-0 lg:flex-1 lg:min-w-[150px] lg:max-w-none">
                     <div className="flex items-center gap-2 mb-3 px-1">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stageDotColor(stage.id) }} />
-                      <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide truncate">{stage.label}</h3>
-                      <span className="ml-auto text-xs font-medium text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide truncate" style={{ color: "var(--ds-text-body)" }}>{stage.label}</h3>
+                      <span className="ml-auto text-xs font-medium px-1.5 py-0.5 rounded-full" style={{ color: "var(--ds-text-subtle)", background: "var(--ds-bg-medium)" }}>
                         {dealsByStage(stage.id).length}
                       </span>
                     </div>
-                    <div className="flex-1 flex flex-col gap-2.5 rounded-2xl p-2.5 min-h-[120px] bg-gray-100/60">
+                    <div className="flex-1 flex flex-col gap-2.5 rounded-2xl p-2.5 min-h-[120px]" style={{ background: "var(--ds-bg-medium)" }}>
                       {dealsByStage(stage.id).map((deal) => (
-                        <div key={deal.id} className="bg-white rounded-xl border border-gray-200 p-3.5 shadow-sm">
-                          <p className="font-semibold text-sm text-gray-900 truncate">{deal.clientName}</p>
-                          {deal.property && <p className="text-xs text-gray-500 mt-1 truncate">{deal.property}</p>}
+                        <div key={deal.id} className="rounded-xl p-3.5" style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)", boxShadow: "var(--shadow-xs)" }}>
+                          <p className="font-semibold text-sm truncate" style={{ color: "var(--ds-text-heading)" }}>{deal.clientName}</p>
+                          {deal.property && <p className="text-xs mt-1 truncate" style={{ color: "var(--ds-text-body)" }}>{deal.property}</p>}
                         </div>
                       ))}
                     </div>
@@ -526,10 +553,10 @@ export default function PipelineBoard({ initialDeals }: Props) {
             </div>
           )}
 
-          {/* ── FAB (mobile) ── */}
+          {/* ── FAB (mobile) — rounded-full to match the shared shell FAB's shape (src/components/layout/FAB.tsx) ── */}
           <button
             onClick={() => setShowAddDeal(true)}
-            className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-2xl text-white shadow-lg flex items-center justify-center active:scale-[0.93] transition-[transform,background-color,box-shadow] duration-150 lg:hidden" style={{ background: "var(--ds-brand)" }}
+            className="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full text-white shadow-lg flex items-center justify-center active:scale-[0.93] transition-[transform,background-color,box-shadow] duration-150 lg:hidden" style={{ background: "var(--ds-brand)" }}
             aria-label="Add deal"
           >
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
