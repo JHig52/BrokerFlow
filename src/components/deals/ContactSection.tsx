@@ -52,6 +52,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       onClick={copy}
       title="Copy"
+      aria-label="Copy"
       className="ml-1.5 transition-colors shrink-0"
       style={{ color: copied ? "var(--ds-success)" : "var(--ds-text-subtle)" }}
     >
@@ -153,7 +154,7 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
               style={{ color: value ? "var(--ds-text-body)" : "var(--ds-text-subtle)", opacity: saving ? 0.5 : 1 }}
             >
               {value ? (
-                href ? <a href={href} style={{ color: "var(--ds-brand)" }} className="hover:underline" onClick={(e) => e.stopPropagation()}>{value}</a> : value
+                href ? <a href={href} style={{ color: "var(--ds-brand)" }} className="pointer-fine:hover:underline" onClick={(e) => e.stopPropagation()}>{value}</a> : value
               ) : (
                 <span style={{ color: "var(--ds-text-subtle)" }}>{placeholder ?? "—"}</span>
               )}
@@ -164,6 +165,7 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
               className="pointer-fine:opacity-0 pointer-fine:group-hover/field:opacity-100 transition-opacity shrink-0"
               style={{ color: "var(--ds-text-subtle)" }}
               title="Edit"
+              aria-label={`Edit ${label}`}
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
