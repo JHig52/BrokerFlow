@@ -8,8 +8,6 @@ import ContactSection from "@/components/deals/ContactSection";
 import DocumentTracker from "@/components/deals/DocumentTracker";
 import CommissionCalc from "@/components/deals/CommissionCalc";
 import InteractionLog from "@/components/deals/InteractionLog";
-import BlurGate from "@/components/ui/BlurGate";
-import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
 import TurnedOverCelebration from "@/components/pipeline/TurnedOverCelebration";
 import TabBar from "@/components/ui/TabBar";
 import { Icon } from "@/components/ui/Icon";
@@ -41,10 +39,9 @@ function StageCounter({ iso, stageLabel }: { iso: string; stageLabel: string }) 
 interface Props {
   deal: DealDetail;
   initialActivity?: unknown[];
-  isFree?: boolean;
 }
 
-export default function DealDetailView({ deal, isFree = false }: Props) {
+export default function DealDetailView({ deal }: Props) {
   const router = useRouter();
   const [tab, setTab]                     = useState<TabId>("overview");
   const contentRef = useRef<HTMLDivElement>(null);
@@ -52,7 +49,6 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
   const [stageChangedAt, setStageChangedAt] = useState(deal.lastStageChange);
   const [stageLoading, setStageLoading]   = useState(false);
   const [stageError, setStageError]       = useState("");
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [menuOpen, setMenuOpen]           = useState(false);
   const [duplicating, setDuplicating]     = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -272,13 +268,7 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
         {/* ── Documents ── */}
         {tab === "documents" && (
           <div key="documents" className="tab-panel">
-            {isFree ? (
-              <BlurGate banner="Stay on top of every requirement. Unlock with Solo." onUnlock={() => setShowUpgradeModal(true)}>
-                <DocumentTracker dealId={deal.id} />
-              </BlurGate>
-            ) : (
-              <DocumentTracker dealId={deal.id} />
-            )}
+            <DocumentTracker dealId={deal.id} />
           </div>
         )}
 
@@ -297,7 +287,6 @@ export default function DealDetailView({ deal, isFree = false }: Props) {
         )}
       </div>
 
-      {showUpgradeModal && <SoftUpgradeModal onClose={() => setShowUpgradeModal(false)} />}
       {showCelebration && (
         <TurnedOverCelebration
           dealName={deal.contact.name}

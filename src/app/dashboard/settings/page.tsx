@@ -5,10 +5,8 @@ import BrokerInviteSection from "@/components/settings/BrokerInviteSection";
 import LeaveTeamButton from "@/components/settings/LeaveTeamButton";
 import ProfileForm from "@/components/settings/ProfileForm";
 import SignOutButton from "@/components/settings/SignOutButton";
-import UpgradeGate from "@/components/ui/UpgradeGate";
 import PageHeader from "@/components/ui/PageHeader";
 import Card from "@/components/ui/Card";
-import { getUserPlanId, isFree } from "@/lib/subscription";
 
 async function getProfile(userId: string, googleName?: string) {
   const admin = await createAdminClient();
@@ -79,13 +77,11 @@ export default async function SettingsPage() {
     googleName = user.user_metadata?.full_name ?? user.user_metadata?.name;
   }
 
-  const [profile, brokerLinkCount, planId, teamMembership] = await Promise.all([
+  const [profile, brokerLinkCount, teamMembership] = await Promise.all([
     getProfile(userId, googleName),
     getBrokerLinkCount(userId),
-    getUserPlanId(),
     getTeamMembership(userId),
   ]);
-  const free = isFree(planId);
 
   return (
     <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
@@ -110,32 +106,8 @@ export default async function SettingsPage() {
         </Card>
 
         {/* Nav rows */}
-        <Card padding="none" radius="lg" className="overflow-hidden">
-
-          {/* Billing */}
-          <Link
-            href="/dashboard/settings/billing"
-            className="flex items-center justify-between px-5 py-4 transition-colors"
-            style={{ borderBottom: brokerLinkCount > 0 ? "1px solid var(--ds-border)" : undefined }}
-          >
-            <div className="flex items-center gap-3.5">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "var(--ds-brand-softer)" }}>
-                <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: "var(--ds-brand)" }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                </svg>
-              </div>
-              <div>
-                <p className="text-sm font-bold" style={{ color: "var(--ds-text-heading)" }}>Billing</p>
-                <p className="text-xs mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>Subscription & payment</p>
-              </div>
-            </div>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: "var(--ds-text-subtle)" }}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
-
-          {/* Broker Dashboard */}
-          {brokerLinkCount > 0 && (
+        {brokerLinkCount > 0 && (
+          <Card padding="none" radius="lg" className="overflow-hidden">
             <Link
               href="/dashboard/broker"
               className="flex items-center justify-between px-5 py-4 transition-colors"
@@ -157,8 +129,8 @@ export default async function SettingsPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </Link>
-          )}
-        </Card>
+          </Card>
+        )}
 
         {/* Team membership (member view) */}
         {teamMembership.isMember && (
@@ -192,14 +164,7 @@ export default async function SettingsPage() {
             </p>
           </div>
           <div className="px-5 py-4">
-            {free ? (
-              <UpgradeGate
-                feature="Broker Invite Links"
-                description="Generate a secure link so your broker can view your pipeline. Available on Solo plan."
-              />
-            ) : (
-              <BrokerInviteSection />
-            )}
+            <BrokerInviteSection />
           </div>
         </Card>
 

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import UpgradeGate from "@/components/ui/UpgradeGate";
 import Sheet from "@/components/ui/Sheet";
 import Card from "@/components/ui/Card";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -47,14 +46,12 @@ interface Props {
   followUps: FollowUp[];
   onClose: () => void;
   onSnooze: (id: string) => void;
-  isFree?: boolean;
 }
 
 // The "Command Center" surface — mounted ONCE at the NavShell (Slice 3) and
 // reparented onto the shared Sheet primitive (scrim, focus trap, Esc,
-// scroll lock). Content, actions (Log / Snooze 2d), and the free-tier
-// UpgradeGate substitution are unchanged.
-export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isFree = false }: Props) {
+// scroll lock). Content and actions (Log / Snooze 2d) are unchanged.
+export default function FollowUpDrawer({ open, followUps, onClose, onSnooze }: Props) {
   const [snoozing, setSnoozing] = useState<string | null>(null);
   const [quickLogDeal, setQuickLogDeal] = useState<{ id: string; name: string } | null>(null);
   const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
@@ -144,12 +141,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze, isF
           className="px-4 pt-3"
           style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 24px)" }}
         >
-          {isFree ? (
-            <UpgradeGate
-              feature="Follow-up Reminders"
-              description="Get daily alerts for deals that haven't moved in 3+ days so you never miss a follow-up. Available on Solo plan."
-            />
-          ) : followUps.length === 0 ? (
+          {followUps.length === 0 ? (
             <div className="deal-card-enter text-center py-12">
               <p className="text-sm font-medium" style={{ color: "var(--ds-text-body)" }}>
                 You&apos;re all caught up!

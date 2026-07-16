@@ -21,7 +21,7 @@ import { useActiveNav } from "./useActiveNav";
  */
 export default function NavShell() {
   const active = useActiveNav();
-  const { followUps, isFree, loadingBell, removeFollowUp } = useDashboardData();
+  const { followUps, loadingBell, removeFollowUp } = useDashboardData();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const count = followUps.length;
@@ -35,7 +35,6 @@ export default function NavShell() {
         followUps={followUps}
         onClose={() => setDrawerOpen(false)}
         onSnooze={removeFollowUp}
-        isFree={isFree}
       />
 
       {/* ── Desktop sidebar (≥lg) ─────────────────────────────────────── */}
@@ -114,34 +113,6 @@ export default function NavShell() {
           </button>
         </div>
 
-        <div className="h-px mx-4" style={{ background: "var(--ds-border)" }} />
-
-        {/* Free-plan upgrade card */}
-        {isFree && (
-          <div className="px-4 py-4">
-            <div
-              className="rounded-xl px-3.5 py-3"
-              style={{ background: "var(--ds-brand-softer)", border: "1px solid var(--ds-brand-medium)" }}
-            >
-              <p className="text-xs font-bold leading-none" style={{ color: "var(--ds-brand)" }}>
-                Free plan
-              </p>
-              <p className="text-[11px] mt-1 leading-relaxed" style={{ color: "var(--ds-text-body)" }}>
-                Upgrade for unlimited deals
-              </p>
-              <Link
-                href="/dashboard/settings/billing"
-                className="mt-2.5 flex items-center gap-1 text-xs font-bold transition-colors no-underline"
-                style={{ color: "var(--ds-brand)" }}
-              >
-                Upgrade
-                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        )}
       </nav>
 
       {/* ── Mobile bottom tab bar (<lg) ───────────────────────────────── */}

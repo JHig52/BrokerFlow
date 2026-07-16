@@ -15,9 +15,7 @@ import Column from "./Column";
 import DealCard from "./DealCard";
 import AddDealModal from "./AddDealModal";
 import DeleteDealModal from "./DeleteDealModal";
-import PerDealPrompt from "./PerDealPrompt";
 import TurnedOverCelebration from "./TurnedOverCelebration";
-import SoftUpgradeModal from "@/components/ui/SoftUpgradeModal";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useDashboardData } from "@/components/providers/DashboardDataProvider";
 
@@ -50,10 +48,9 @@ function formatPHP(n: number) {
 
 interface Props {
   initialDeals: Deal[];
-  isFree?: boolean;
 }
 
-export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
+export default function PipelineBoard({ initialDeals }: Props) {
   const [deals, setDeals]               = useState<Deal[]>(initialDeals);
   const [activeId, setActiveId]         = useState<string | null>(null);
   const [saving, setSaving]             = useState<Set<string>>(new Set());
@@ -63,15 +60,11 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
   const [stageFilter, setStageFilter]   = useState<StageId | "all">("all");
   const [searchQuery, setSearchQuery]   = useState("");
   const [sortKey, setSortKey]           = useState<SortKey>("date_added");
-  const [perDealPrompt, setPerDealPrompt] = useState<{ dealName: string; checkoutUrl: string } | null>(null);
   const [turnedOverCelebration, setTurnedOverCelebration] = useState<{ dealName: string; unitPrice?: number } | null>(null);
-  const [showBellTooltip, setShowBellTooltip] = useState(false);
-  const [showFollowUpModal, setShowFollowUpModal] = useState(false);
   const [dealToDelete, setDealToDelete] = useState<Deal | null>(null);
   const [view, setView]                 = useState<"board" | "archived">("board");
   const [archivedDeals, setArchivedDeals] = useState<Deal[]>([]);
   const [archivedLoading, setArchivedLoading] = useState(false);
-  const bellRef = useRef<HTMLDivElement>(null);
   const mounted = useMounted();
 
   // ── Overdue deal IDs (for orange dot on deal cards) ──────────────────────
@@ -90,20 +83,6 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
         .map((f) => f.id)
     );
   }, [followUps]);
-
-  // Close bell tooltip on outside click
-  useEffect(() => {
-    if (!showBellTooltip) return;
-    function handleOutside(e: MouseEvent | TouchEvent) {
-      if (bellRef.current && !bellRef.current.contains(e.target as Node)) setShowBellTooltip(false);
-    }
-    document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("touchstart", handleOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("touchstart", handleOutside);
-    };
-  }, [showBellTooltip]);
 
   const savedStages = useRef<Map<string, StageId>>(
     new Map(initialDeals.map((d) => [d.id, d.stage]))
@@ -231,9 +210,7 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       savedStages.current.set(id, stage);
-      if (data.perDealCheckoutUrl) {
-        setPerDealPrompt({ dealName: data.buyer_name ?? "this deal", checkoutUrl: data.perDealCheckoutUrl });
-      } else if (stage === "turned_over") {
+      if (stage === "turned_over") {
         const deal = deals.find((d) => d.id === id);
         setTurnedOverCelebration({ dealName: data.buyer_name ?? "this deal", unitPrice: deal?.unitPrice });
       }
@@ -385,34 +362,6 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
                 className="text-xs font-semibold text-gray-400 hover:text-gray-700 underline underline-offset-2">
                 Clear
               </button>
-            )}
-
-            {/* Bell nudge — mobile only; desktop uses sidebar Follow-ups */}
-            {isFree && (
-              <div ref={bellRef} className="relative lg:hidden">
-                <button onClick={() => setShowBellTooltip((v) => !v)} aria-label="Follow-up reminders"
-                  className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
-                  <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                  </svg>
-                  <span className="absolute top-1 right-1 flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--ds-brand-medium)] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--ds-brand-medium)]" />
-                  </span>
-                </button>
-                {showBellTooltip && (
-                  <div className="absolute right-0 top-full mt-2.5 w-52 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 z-50">
-                    <div className="absolute -top-1.5 right-2.5 w-3 h-3 bg-white border-l border-t border-gray-100 rotate-45" />
-                    <p className="text-xs text-gray-600 leading-relaxed">
-                      Never miss a follow-up. BrokerFlow can remind you when a client needs attention. Available on Solo.
-                    </p>
-                    <button onClick={() => { setShowBellTooltip(false); setShowFollowUpModal(true); }}
-                      className="mt-2.5 text-xs font-bold text-[var(--ds-brand)] hover:text-[var(--ds-brand-strong)] transition-colors">
-                      Learn more →
-                    </button>
-                  </div>
-                )}
-              </div>
             )}
 
             {/* Add Deal button */}
@@ -592,19 +541,11 @@ export default function PipelineBoard({ initialDeals, isFree = false }: Props) {
 
       {/* ── Modals ── */}
       {showAddDeal && <AddDealModal onClose={() => setShowAddDeal(false)} onDealAdded={handleDealAdded} />}
-      {showFollowUpModal && <SoftUpgradeModal onClose={() => setShowFollowUpModal(false)} />}
       {dealToDelete && (
         <DeleteDealModal
           clientName={dealToDelete.clientName}
           onConfirm={handleDeleteConfirm}
           onCancel={() => setDealToDelete(null)}
-        />
-      )}
-      {perDealPrompt && (
-        <PerDealPrompt
-          dealName={perDealPrompt.dealName}
-          checkoutUrl={perDealPrompt.checkoutUrl}
-          onClose={() => setPerDealPrompt(null)}
         />
       )}
       {turnedOverCelebration && (

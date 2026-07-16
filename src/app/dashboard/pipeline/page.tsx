@@ -1,7 +1,6 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import PipelineBoard from "@/components/pipeline/PipelineBoard";
 import type { Deal, StageId } from "@/types/deals";
-import { getUserPlanId, isFree } from "@/lib/subscription";
 
 async function getDeals(): Promise<Deal[]> {
   let userId: string | null = null;
@@ -37,14 +36,10 @@ async function getDeals(): Promise<Deal[]> {
 }
 
 export default async function PipelinePage() {
-  const [deals, planId] = await Promise.all([getDeals(), getUserPlanId()]);
-  const free = isFree(planId);
+  const deals = await getDeals();
   return (
     <div className="min-h-screen bg-gray-50">
-      <PipelineBoard
-        initialDeals={deals}
-        isFree={free}
-      />
+      <PipelineBoard initialDeals={deals} />
     </div>
   );
 }

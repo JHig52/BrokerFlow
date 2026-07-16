@@ -281,9 +281,6 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        if (res.status === 402 || json.error === "free_limit_reached") {
-          throw new Error("You've reached the 5-deal free plan limit. Upgrade to add unlimited deals.");
-        }
         throw new Error(json.error ?? "Failed to create deal");
       }
       const data = await res.json();

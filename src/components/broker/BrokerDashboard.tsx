@@ -8,10 +8,6 @@ import { stageDotColor } from "@/components/ui/StageDot";
 import Card from "@/components/ui/Card";
 import Skeleton from "@/components/ui/Skeleton";
 
-interface Props {
-  isTeamPlan?: boolean;
-}
-
 interface AgentSummary {
   agent_user_id: string;
   full_name:     string;
@@ -53,7 +49,7 @@ function initials(name: string) {
   return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 }
 
-export default function BrokerDashboard({ isTeamPlan = false }: Props) {
+export default function BrokerDashboard() {
   const [agents,  setAgents]  = useState<AgentSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState("");
@@ -116,11 +112,6 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
               {agents.length} agent{agents.length !== 1 ? "s" : ""} linked
             </p>
           </div>
-          {isTeamPlan && (
-            <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "var(--ds-brand-soft)", color: "var(--ds-brand)" }}>
-              Team Plan
-            </span>
-          )}
         </div>
       </header>
 
@@ -234,25 +225,6 @@ export default function BrokerDashboard({ isTeamPlan = false }: Props) {
             </div>
           </>
         )}
-
-        {/* Team plan upsell — only shown if NOT already on team/brokerage */}
-        {!isTeamPlan && <Card padding="md" radius="base" className="text-white" style={{ background: "var(--ds-brand)" }}>
-          <h2 className="text-sm font-bold mb-1">Upgrade to Team Plan</h2>
-          <p className="text-xs mb-3 leading-relaxed" style={{ color: "rgba(255,255,255,0.8)" }}>
-            Covers up to 8 agents under one subscription (no individual plans needed).
-            Starting at ₱1,799/month.
-          </p>
-          <Link
-            href="/checkout?plan=team"
-            className="inline-flex items-center gap-1.5 font-semibold text-xs px-3 py-2 rounded-lg active:scale-95 transition-all"
-            style={{ background: "#fff", color: "var(--ds-brand)" }}
-          >
-            Upgrade to Team
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </Link>
-        </Card>}
       </div>
     </div>
   );
