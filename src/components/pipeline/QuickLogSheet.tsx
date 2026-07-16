@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TextField, TextareaField, DateField } from "@/components/ui/Field";
 import Sheet from "@/components/ui/Sheet";
+import { Button } from "@/components/ui/Button";
 
 type LogType = "call" | "message" | "site_visit" | "email" | "meeting" | "note";
 
@@ -90,11 +91,9 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
                 type="button"
                 onClick={() => setType(t.value)}
                 className={`px-3 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                  type === t.value
-                    ? "text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  type === t.value ? "text-white" : "pointer-fine:hover:bg-[var(--ds-bg-strong)]"
                 }`}
-                style={type === t.value ? { background: "var(--ds-brand)" } : {}}
+                style={type === t.value ? { background: "var(--ds-brand)" } : { background: "var(--ds-bg-medium)", color: "var(--ds-text-body)" }}
               >
                 {t.label}
               </button>
@@ -127,14 +126,9 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
           </div>
 
           {/* Submit */}
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-all"
-            style={{ background: "var(--ds-brand)" }}
-          >
+          <Button type="submit" disabled={saving} className="w-full justify-center">
             {saving ? "Saving…" : "Save Interaction"}
-          </button>
+          </Button>
       </form>
     </Sheet>
   );

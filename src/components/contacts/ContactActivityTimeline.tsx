@@ -112,6 +112,7 @@ export default function ContactActivityTimeline({ contactId }: { contactId: stri
                       </div>
                       <button
                         onClick={() => remove(item)}
+                        aria-label="Delete entry"
                         className="pointer-fine:opacity-0 pointer-fine:group-hover/item:opacity-100 shrink-0 transition-all active:scale-90 mt-0.5"
                         style={{ color: "var(--ds-text-subtle)" }}
                         title="Delete"
