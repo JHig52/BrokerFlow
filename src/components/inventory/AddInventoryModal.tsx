@@ -635,7 +635,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
           <div className="pb-4">
             <button type="submit" disabled={saving}
-              className="w-full py-3.5 active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm rounded-2xl transition-[transform,background-color] duration-150"
+              className="w-full py-3.5 active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm rounded-xl transition-[transform,background-color] duration-150"
               style={{ background: "var(--ds-brand)" }}>
               {saving ? (isEdit ? "Saving…" : "Adding…") : (isEdit ? "Save Changes" : "Add to Inventory")}
             </button>

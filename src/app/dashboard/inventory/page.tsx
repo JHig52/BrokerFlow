@@ -8,6 +8,7 @@ import Card from "@/components/ui/Card";
 import SearchInput from "@/components/ui/SearchInput";
 import FilterPill from "@/components/ui/FilterPill";
 import Skeleton from "@/components/ui/Skeleton";
+import Sheet from "@/components/ui/Sheet";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -43,8 +44,9 @@ function PhotoLightbox({ urls, startIdx, onClose }: { urls: string[]; startIdx: 
     >
       {/* Close */}
       <button
-        className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
+        className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white pointer-fine:hover:bg-white/20 transition-colors z-10"
         onClick={onClose}
+        aria-label="Close"
       >
         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -54,8 +56,9 @@ function PhotoLightbox({ urls, startIdx, onClose }: { urls: string[]; startIdx: 
       {/* Prev */}
       {idx > 0 && (
         <button
-          className="absolute left-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
+          className="absolute left-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white pointer-fine:hover:bg-white/20 transition-colors z-10"
           onClick={(e) => { e.stopPropagation(); setIdx((i) => i - 1); }}
+          aria-label="Previous photo"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -76,8 +79,9 @@ function PhotoLightbox({ urls, startIdx, onClose }: { urls: string[]; startIdx: 
       {/* Next */}
       {idx < urls.length - 1 && (
         <button
-          className="absolute right-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
+          className="absolute right-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white pointer-fine:hover:bg-white/20 transition-colors z-10"
           onClick={(e) => { e.stopPropagation(); setIdx((i) => i + 1); }}
+          aria-label="Next photo"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -334,11 +338,8 @@ function CreateDealSheet({ item, onClose }: CreateDealSheetProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50">
-      <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="modal-sheet absolute bottom-0 left-0 right-0 rounded-t-3xl p-5 pb-8" style={{ background: "var(--ds-bg)" }}>
-        <div className="w-10 h-1 rounded-full mx-auto mb-5" style={{ background: "var(--ds-border-medium)" }} />
-        <h3 className="text-base font-bold mb-1" style={{ color: "var(--ds-text-heading)" }}>Create Deal from Inventory</h3>
+    <Sheet open onClose={onClose} title="Create Deal from Inventory">
+      <div className="p-5 pb-8">
         <p className="text-sm mb-4" style={{ color: "var(--ds-text-subtle)" }}>
           Copy the unit details below, then add a new deal in your pipeline.
         </p>
@@ -393,7 +394,7 @@ function CreateDealSheet({ item, onClose }: CreateDealSheetProps) {
           </a>
         </div>
       </div>
-    </div>
+    </Sheet>
   );
 }
 
@@ -712,7 +713,7 @@ export default function InventoryPage() {
         {error && (
           <div className="text-center py-16">
             <p className="text-sm" style={{ color: "var(--ds-danger-text)" }}>{error}</p>
-            <button onClick={() => window.location.reload()} className="mt-3 text-sm hover:underline" style={{ color: "var(--ds-brand)" }}>
+            <button onClick={() => window.location.reload()} className="mt-3 text-sm pointer-fine:hover:underline" style={{ color: "var(--ds-brand)" }}>
               Retry
             </button>
           </div>
@@ -845,6 +846,7 @@ export default function InventoryPage() {
                           className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer transition-colors pointer-fine:hover:bg-[var(--ds-bg-medium)]"
                           style={copiedId === item.id ? { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" } : { color: "var(--ds-text-subtle)" }}
                           title={copiedId === item.id ? "Copied!" : "Share"}
+                          aria-label={copiedId === item.id ? "Copied" : "Share"}
                         >
                           {copiedId === item.id ? (
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

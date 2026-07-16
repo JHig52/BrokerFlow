@@ -135,7 +135,7 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
         ) : rows.length === 0 ? (
           <div
             onClick={() => fileRef.current?.click()}
-            className="rounded-2xl p-10 text-center cursor-pointer transition-colors"
+            className="rounded-2xl p-10 text-center cursor-pointer transition-colors pointer-fine:hover:border-[var(--ds-brand-medium)]"
             style={{ border: "2px dashed var(--ds-border)" }}
           >
             <svg

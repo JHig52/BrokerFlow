@@ -13,6 +13,10 @@ import React, { useId, useState } from "react";
  */
 
 export function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: React.ReactNode }) {
+  // Callers sometimes pass label="" when a custom label already sits above
+  // the field (e.g. paired with a badge, or shared across a row of controls)
+  // — skip rendering rather than leave an empty <label> reserving space.
+  if (!children) return null;
   return (
     <label
       htmlFor={htmlFor}
