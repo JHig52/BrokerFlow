@@ -61,6 +61,28 @@ export async function PATCH(
 
   if (error) return serverError(error, "deals/[id]");
 
+  // Keep the linked Contact current — the deal detail page is the actual
+  // buyer-info edit surface, so propagate forward rather than requiring a
+  // separate contact-edit flow.
+  const BUYER_TO_CONTACT_FIELD: Record<string, string> = {
+    buyer_name: "full_name",
+    buyer_phone: "phone",
+    buyer_alt_phone: "alt_phone",
+    buyer_email: "email",
+    buyer_occupation: "occupation",
+    buyer_address: "address",
+  };
+  const contactUpdates: Record<string, unknown> = {};
+  for (const [dealField, contactField] of Object.entries(BUYER_TO_CONTACT_FIELD)) {
+    if (dealField in fields) contactUpdates[contactField] = fields[dealField];
+  }
+  if (data.contact_id && Object.keys(contactUpdates).length > 0) {
+    await admin
+      .from("contacts")
+      .update({ ...contactUpdates, updated_at: now })
+      .eq("id", data.contact_id);
+  }
+
   return NextResponse.json(data);
 }
 
