@@ -17,6 +17,8 @@ See [PRODUCT.md](./PRODUCT.md) for current product truth (users, scope, design p
   beta, see Monetization status below**
 - **Styling:** Tailwind CSS
 - **PDF Parsing:** Make.com + Google Document AI (external, no code needed)
+- **Deployment:** Vercel, connected to this GitHub repo — pushes to `main` auto-deploy to
+  production (`https://brokerflow-two.vercel.app`). No manual `vercel --prod` needed.
 
 ## Rules
 - Always check the current phase before adding new features
