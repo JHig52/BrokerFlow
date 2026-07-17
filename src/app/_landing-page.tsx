@@ -608,7 +608,7 @@ export default function LandingPage() {
               <ul className="bf-tab-ul">
                 <LiBullet>Stale deals surface automatically</LiBullet>
                 <LiBullet>Log or snooze in one tap</LiBullet>
-                <LiBullet>Push notification daily at 8 AM</LiBullet>
+                <LiBullet>Stale deals resurface every morning</LiBullet>
               </ul>
             </div>
             <div className="bf-ui-panel" aria-label="Command Center preview">
