@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import type { DealContact } from "@/types/deal-detail";
 import type { PropertyType } from "@/types/deals";
 
 interface Props {
   dealId: string;
+  contactId?: string;
   contact: DealContact;
   developer: string;
   project: string;
@@ -199,7 +201,7 @@ function BoolRow({ label, value }: { label: string; value?: boolean }) {
 }
 
 export default function ContactSection({
-  dealId, contact, developer, project, propertyType,
+  dealId, contactId, contact, developer, project, propertyType,
   unitType, floorLevel, unitNo, unitPrice, financingType, reservationFee, notes,
   towerName, parkingIncluded, lotAreaSqm, floorAreaSqm,
   bedrooms, bathrooms, storeys, pricePerSqm, lotClassification, cornerLot, tctCct, blockNo,
@@ -234,6 +236,15 @@ export default function ContactSection({
         <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--ds-text-subtle)" }}>Buyer Info</h2>
         <div className="space-y-3">
           <InlineField label="Name" value={contact.name} fieldKey="name" onSave={saveField} />
+          {contactId && (
+            <Link
+              href={`/dashboard/contacts/${contactId}`}
+              className="text-xs font-medium underline underline-offset-2"
+              style={{ color: "var(--ds-brand)" }}
+            >
+              View full contact →
+            </Link>
+          )}
           <InlineField
             label="Mobile"
             value={contact.phone}

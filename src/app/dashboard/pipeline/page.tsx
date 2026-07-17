@@ -20,7 +20,7 @@ async function getDeals(): Promise<Deal[]> {
   const { data, error } = await applyActiveDealsFilter(
     admin
       .from("deals")
-      .select("id, stage, buyer_name, project, developer, unit_no, unit_price, updated_at, last_stage_change")
+      .select("id, stage, buyer_name, project, developer, unit_no, unit_price, updated_at, last_stage_change, contact_id")
       .eq("user_id", userId)
   ).order("updated_at", { ascending: false });
 
@@ -34,6 +34,7 @@ async function getDeals(): Promise<Deal[]> {
     developer:       row.developer ?? "",
     unitPrice:       row.unit_price ? Number(row.unit_price) / 100 : undefined,
     lastStageChange: row.last_stage_change ?? row.updated_at ?? new Date().toISOString(),
+    contactId:       row.contact_id ?? undefined,
   }));
 }
 

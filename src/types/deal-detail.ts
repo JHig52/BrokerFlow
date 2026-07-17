@@ -63,6 +63,7 @@ export interface DealDetail {
   stage: StageId;
   lastStageChange: string; // ISO — for days-in-stage counter
   contact: DealContact;
+  contactId?: string;
   developer: string;
   project: string;
   propertyType: PropertyType;

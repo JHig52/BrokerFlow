@@ -242,6 +242,7 @@ export default function DealDetailView({ deal }: Props) {
 
             <ContactSection
               dealId={deal.id}
+              contactId={deal.contactId}
               contact={deal.contact}
               developer={deal.developer}
               project={deal.project}

@@ -6,7 +6,7 @@ import { pickDealFields } from "@/lib/validate";
 import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
 import { findMatchingContact } from "@/lib/contacts/matchContact";
 
-const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_type, unit_price, updated_at, last_stage_change";
+const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_type, unit_price, updated_at, last_stage_change, contact_id";
 
 // GET /api/deals — list all deals for the current user
 // ?archived=1 → return archived deals instead of active ones

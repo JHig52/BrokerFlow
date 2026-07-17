@@ -38,6 +38,7 @@ function mapRow(row: Record<string, string>): Deal {
     unitPrice:       row.unit_price ? Number(row.unit_price) / 100 : undefined,
     propertyType:    (row.property_type as Deal["propertyType"]) ?? undefined,
     updatedAt:       row.updated_at,
+    contactId:       row.contact_id ?? undefined,
   };
 }
 

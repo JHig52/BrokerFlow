@@ -176,6 +176,18 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
             />
           )}
 
+          {deal.contactId && (
+            <Link
+              href={`/dashboard/contacts/${deal.contactId}`}
+              onClick={(e) => e.stopPropagation()}
+              className="shrink-0 mt-1"
+              aria-label="View contact"
+              style={{ color: "var(--ds-text-subtle)" }}
+            >
+              <Icon name="contacts" size={12} />
+            </Link>
+          )}
+
           {/* 3-dot menu */}
           {(onDelete || onArchive) && (
             <div className="relative shrink-0 -mt-0.5 -mr-1">
