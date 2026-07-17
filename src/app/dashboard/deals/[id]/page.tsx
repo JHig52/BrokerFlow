@@ -8,7 +8,7 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-const DEAL_COLUMNS = "id, stage, last_stage_change, updated_at, created_at, buyer_name, buyer_phone, buyer_alt_phone, buyer_email, buyer_address, buyer_occupation, developer, project, property_type, unit_type, unit_no, floor_level, unit_price, financing_type, reservation_fee, checked_docs, notes, tower_name, parking_included, lot_area_sqm, floor_area_sqm, bedrooms, bathrooms, storeys, price_per_sqm, lot_classification, corner_lot, tct_cct, block_no";
+const DEAL_COLUMNS = "id, stage, last_stage_change, updated_at, created_at, buyer_name, buyer_phone, buyer_alt_phone, buyer_email, buyer_address, buyer_occupation, developer, project, property_type, unit_type, unit_no, floor_level, unit_price, financing_type, reservation_fee, checked_docs, notes, tower_name, parking_included, lot_area_sqm, floor_area_sqm, bedrooms, bathrooms, storeys, price_per_sqm, lot_classification, corner_lot, tct_cct, block_no, contact_id";
 
 async function getDeal(id: string): Promise<{ deal: DealDetail } | null> {
   let userId: string | null = null;
@@ -38,6 +38,7 @@ async function getDeal(id: string): Promise<{ deal: DealDetail } | null> {
     id: row.id,
     stage: row.stage,
     lastStageChange: row.last_stage_change ?? row.updated_at,
+    contactId: row.contact_id ?? undefined,
     contact: {
       name: row.buyer_name,
       phone: row.buyer_phone ?? "",

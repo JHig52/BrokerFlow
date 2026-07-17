@@ -38,6 +38,7 @@ function mapRow(row: Record<string, string>): Deal {
     unitPrice:       row.unit_price ? Number(row.unit_price) / 100 : undefined,
     propertyType:    (row.property_type as Deal["propertyType"]) ?? undefined,
     updatedAt:       row.updated_at,
+    contactId:       row.contact_id ?? undefined,
   };
 }
 
@@ -337,7 +338,7 @@ export default function PipelineBoard({ initialDeals }: Props) {
               BrokerFlow
             </p>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl lg:text-2xl font-extrabold leading-none" style={{ letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}>Pipeline</h1>
+              <h1 className="leading-none" style={{ font: "var(--text-h1)", letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}>Pipeline</h1>
               {isOffline && (
                 <span
                   className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
@@ -425,7 +426,7 @@ export default function PipelineBoard({ initialDeals }: Props) {
       {view === "archived" && (
         <div className="max-w-2xl mx-auto px-4 py-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold" style={{ color: "var(--ds-text-body)" }}>Archived Deals</h2>
+            <h2 style={{ font: "var(--text-h2)", letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}>Archived Deals</h2>
             <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{archivedDeals.length} deal{archivedDeals.length !== 1 ? "s" : ""}</p>
           </div>
           {archivedLoading ? (
@@ -478,7 +479,7 @@ export default function PipelineBoard({ initialDeals }: Props) {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75-9.75A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                 </svg>
               </div>
-              <h2 className="text-lg font-bold" style={{ color: "var(--ds-text-heading)" }}>Your pipeline is empty</h2>
+              <h2 style={{ font: "var(--text-h2)", letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}>Your pipeline is empty</h2>
               <p className="text-sm mt-1.5 mb-6 max-w-[260px]" style={{ color: "var(--ds-text-body)" }}>
                 Add your first client to start tracking deals across all stages
               </p>
@@ -510,7 +511,7 @@ export default function PipelineBoard({ initialDeals }: Props) {
                   <div key={stage.id} className="flex flex-col min-w-[260px] max-w-[260px] shrink-0 lg:flex-1 lg:min-w-[150px] lg:max-w-none">
                     <div className="flex items-center gap-2 mb-3 px-1">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stageDotColor(stage.id) }} />
-                      <h3 className="text-xs font-semibold uppercase tracking-wide truncate" style={{ color: "var(--ds-text-body)" }}>{stage.label}</h3>
+                      <h3 className="uppercase truncate" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-body)" }}>{stage.label}</h3>
                       <span className="ml-auto text-xs font-medium px-1.5 py-0.5 rounded-full" style={{ color: "var(--ds-text-subtle)", background: "var(--ds-bg-medium)" }}>
                         {dealsByStage(stage.id).length}
                       </span>

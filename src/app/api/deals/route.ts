@@ -4,8 +4,9 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { resolveUserId } from "@/lib/auth";
 import { pickDealFields } from "@/lib/validate";
 import { checkRateLimit, getClientIp, rateLimitedResponse, LIMITS } from "@/lib/rate-limit";
+import { findMatchingContact } from "@/lib/contacts/matchContact";
 
-const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_type, unit_price, updated_at, last_stage_change";
+const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_type, unit_price, updated_at, last_stage_change, contact_id";
 
 // GET /api/deals — list all deals for the current user
 // ?archived=1 → return archived deals instead of active ones
@@ -74,6 +75,41 @@ export async function POST(req: NextRequest) {
   // Strip any fields that don't yet exist in the DB (migration 008 columns).
   // If the insert fails with "column … does not exist", retry without those fields.
   const admin = await createAdminClient();
+
+  // Every deal should resolve to a real Contact record. If the client didn't
+  // explicitly link one (AddDealModal's typeahead), match by phone against
+  // this agent's existing contacts, or create a new one from the buyer
+  // fields just entered.
+  if (!fields.contact_id) {
+    const { data: existingContacts } = await admin
+      .from("contacts")
+      .select("id, phone")
+      .eq("user_id", userId);
+
+    const matchedId = findMatchingContact(
+      typeof fields.buyer_phone === "string" ? fields.buyer_phone : null,
+      existingContacts ?? []
+    );
+
+    if (matchedId) {
+      fields.contact_id = matchedId;
+    } else {
+      const { data: newContact } = await admin
+        .from("contacts")
+        .insert({
+          user_id: userId,
+          full_name: fields.buyer_name,
+          phone: fields.buyer_phone ?? null,
+          email: fields.buyer_email ?? null,
+          occupation: fields.buyer_occupation ?? null,
+          address: fields.buyer_address ?? null,
+        })
+        .select("id")
+        .single();
+      if (newContact) fields.contact_id = newContact.id;
+    }
+  }
+
   const tryInsert = async (insertFields: Record<string, unknown>) => {
     const { data, error } = await admin
       .from("deals")

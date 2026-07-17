@@ -229,7 +229,7 @@ export default function InteractionLog({ dealId }: Props) {
                     <div className="flex-1 min-w-0 pt-0.5">
                       <div className="flex items-start justify-between gap-1">
                         <div className="min-w-0">
-                          <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>{cfg.label}</span>
+                          <span className="uppercase" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>{cfg.label}</span>
                           {item.summary && <p className="text-sm leading-snug mt-0.5" style={{ color: "var(--ds-text-body)" }}>{item.summary}</p>}
                         </div>
                         <button

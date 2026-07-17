@@ -1,5 +1,6 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import PipelineBoard from "@/components/pipeline/PipelineBoard";
+import { applyActiveDealsFilter } from "@/lib/deals/activeDealsFilter";
 import type { Deal, StageId } from "@/types/deals";
 
 async function getDeals(): Promise<Deal[]> {
@@ -16,11 +17,12 @@ async function getDeals(): Promise<Deal[]> {
   if (!userId) return [];
 
   const admin = await createAdminClient();
-  const { data, error } = await admin
-    .from("deals")
-    .select("id, stage, buyer_name, project, developer, unit_no, unit_price, updated_at, last_stage_change")
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false });
+  const { data, error } = await applyActiveDealsFilter(
+    admin
+      .from("deals")
+      .select("id, stage, buyer_name, project, developer, unit_no, unit_price, updated_at, last_stage_change, contact_id")
+      .eq("user_id", userId)
+  ).order("updated_at", { ascending: false });
 
   if (error || !data) return [];
 
@@ -32,6 +34,7 @@ async function getDeals(): Promise<Deal[]> {
     developer:       row.developer ?? "",
     unitPrice:       row.unit_price ? Number(row.unit_price) / 100 : undefined,
     lastStageChange: row.last_stage_change ?? row.updated_at ?? new Date().toISOString(),
+    contactId:       row.contact_id ?? undefined,
   }));
 }
 

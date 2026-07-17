@@ -23,7 +23,7 @@ export default function Column({ stage, deals, onDelete, onArchive, onMarkContac
       {/* Column header */}
       <div className="flex items-center gap-2 mb-3 px-1">
         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stageDotColor(stage.id) }} />
-        <h3 className="text-xs font-semibold uppercase tracking-wide truncate" style={{ color: "var(--ds-text-body)" }}>
+        <h3 className="uppercase truncate" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-body)" }}>
           {stage.label}
         </h3>
         <span className={`ml-auto text-[11px] font-medium px-1.5 py-0.5 rounded-full shrink-0 ${

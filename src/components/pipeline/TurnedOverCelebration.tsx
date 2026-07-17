@@ -47,7 +47,7 @@ export default function TurnedOverCelebration({ dealName, unitPrice, developer, 
 
         {estimate && (
           <Card padding="sm" radius="lg" className="mb-5" style={{ background: "var(--ds-success-bg)", borderColor: "var(--ds-success-border)" }}>
-            <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--ds-success-text)" }}>
+            <p className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-success-text)" }}>
               Estimated Commission ({estimate.devRate}% rate)
             </p>
             <div className="flex items-baseline justify-between">

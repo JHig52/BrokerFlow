@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import type { DealDocument, DocStatus } from "@/types/crm";
 import Skeleton from "@/components/ui/Skeleton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useToast } from "@/components/ui/ToastProvider";
+import { Icon } from "@/components/ui/Icon";
+
+const STATUS_ORDER: DocStatus[] = ["not_requested", "requested", "received", "rejected", "expired"];
 
 interface Props {
   dealId: string;
@@ -14,12 +18,12 @@ interface Props {
 // so "expired" collapses onto the same danger tone as "rejected" (both are
 // blocked/needs-attention states); "requested" (amber) and "expired" (orange)
 // used to be visually distinct hues, but no 5th token is authorized.
-const STATUS_CONFIG: Record<DocStatus, { label: string; bg: string; text: string; next: DocStatus }> = {
-  not_requested: { label: "Not Requested", bg: "var(--ds-bg-medium)",   text: "var(--ds-text-subtle)", next: "requested" },
-  requested:     { label: "Requested",     bg: "var(--ds-warning-bg)",  text: "var(--ds-warning-text)", next: "received"  },
-  received:      { label: "Received",      bg: "var(--ds-success-bg)", text: "var(--ds-success-text)", next: "not_requested" },
-  rejected:      { label: "Rejected",      bg: "var(--ds-danger-bg)",  text: "var(--ds-danger-text)", next: "requested" },
-  expired:       { label: "Expired",       bg: "var(--ds-danger-bg)",  text: "var(--ds-danger-text)", next: "requested" },
+const STATUS_CONFIG: Record<DocStatus, { label: string; bg: string; text: string }> = {
+  not_requested: { label: "Not Requested", bg: "var(--ds-bg-medium)",   text: "var(--ds-text-subtle)" },
+  requested:     { label: "Requested",     bg: "var(--ds-warning-bg)",  text: "var(--ds-warning-text)" },
+  received:      { label: "Received",      bg: "var(--ds-success-bg)", text: "var(--ds-success-text)" },
+  rejected:      { label: "Rejected",      bg: "var(--ds-danger-bg)",  text: "var(--ds-danger-text)" },
+  expired:       { label: "Expired",       bg: "var(--ds-danger-bg)",  text: "var(--ds-danger-text)" },
 };
 
 function relativeDate(iso?: string) {
@@ -40,6 +44,7 @@ export default function DocumentTracker({ dealId }: Props) {
   const [error, setError]         = useState("");
   const [showMissing, setShowMissing] = useState(false);
   const [saving, setSaving]       = useState<string | null>(null);
+  const [openDoc, setOpenDoc]     = useState<{ docKey: string; rect: DOMRect } | null>(null);
   const hasFetched = useRef<boolean>(false);
   const { toast } = useToast();
 
@@ -51,8 +56,21 @@ export default function DocumentTracker({ dealId }: Props) {
       .catch(() => { setError("Failed to load documents"); setLoading(false); hasFetched.current = true; });
   }, [dealId]);
 
-  async function cycleStatus(doc: DealDocument) {
-    const nextStatus = STATUS_CONFIG[doc.status].next;
+  useEffect(() => {
+    if (!openDoc) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenDoc(null); };
+    const onScroll = () => setOpenDoc(null);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [openDoc]);
+
+  async function setDocStatus(doc: DealDocument, nextStatus: DocStatus) {
+    setOpenDoc(null);
+    if (nextStatus === doc.status) return;
     setSaving(doc.doc_key);
     setDocs((prev) => prev.map((d) => d.doc_key === doc.doc_key ? { ...d, status: nextStatus } : d));
 
@@ -70,7 +88,7 @@ export default function DocumentTracker({ dealId }: Props) {
       toast({
         message: "Couldn't update document status. Try again.",
         variant: "error",
-        action: { label: "Retry", onClick: () => cycleStatus(doc) },
+        action: { label: "Retry", onClick: () => setDocStatus(doc, nextStatus) },
       });
     } finally {
       setSaving(null);
@@ -107,7 +125,7 @@ export default function DocumentTracker({ dealId }: Props) {
     <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>Documents</h2>
+        <h2 className="uppercase" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Documents</h2>
         <span
           className="text-xs font-semibold px-2 py-0.5 rounded-full"
           style={pct === 100 ? { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" } : { background: "var(--ds-warning-bg)", color: "var(--ds-warning-text)" }}
@@ -145,15 +163,18 @@ export default function DocumentTracker({ dealId }: Props) {
           return (
             <li key={doc.doc_key} className={`collapsible-row${hidden ? " is-leaving" : ""}`}>
             <div className="collapsible-row-inner flex items-center gap-3 group">
-              {/* Status chip — tap to cycle */}
+              {/* Status chip — tap to open the status dropdown */}
               <button
-                onClick={() => cycleStatus(doc)}
+                onClick={(e) => setOpenDoc({ docKey: doc.doc_key, rect: e.currentTarget.getBoundingClientRect() })}
                 disabled={isSav}
-                className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-all active:scale-95 pointer-fine:hover:opacity-80"
+                aria-haspopup="listbox"
+                aria-expanded={openDoc?.docKey === doc.doc_key}
+                className="shrink-0 flex items-center gap-1 text-[11px] font-semibold pl-2 pr-1.5 py-0.5 rounded-full transition-all active:scale-95 pointer-fine:hover:opacity-80"
                 style={{ background: cfg.bg, color: cfg.text, opacity: isSav ? 0.5 : 1 }}
                 title="Tap to change status"
               >
                 {isSav ? "…" : cfg.label}
+                {!isSav && <Icon name="chevronDown" size={11} strokeWidth={2.5} />}
               </button>
 
               {/* Label */}
@@ -195,6 +216,57 @@ export default function DocumentTracker({ dealId }: Props) {
           </svg>
           <span className="text-sm font-medium">All documents received. Ready to proceed!</span>
         </div>
+      )}
+
+      {openDoc && typeof document !== "undefined" && createPortal(
+        (() => {
+          const doc = docs.find((d) => d.doc_key === openDoc.docKey);
+          if (!doc) return null;
+          const { rect } = openDoc;
+          const menuWidth = 168;
+          const left = Math.min(rect.left, window.innerWidth - menuWidth - 8);
+          return (
+            <>
+              <div className="fixed inset-0 z-30" onClick={() => setOpenDoc(null)} />
+              <div
+                role="listbox"
+                className="dropdown-menu fixed z-40 py-1 overflow-hidden"
+                style={{
+                  top: rect.bottom + 6,
+                  left,
+                  width: menuWidth,
+                  background: "var(--ds-bg)",
+                  border: "1px solid var(--ds-border)",
+                  borderRadius: "var(--ds-radius-base)",
+                  boxShadow: "var(--shadow-lg)",
+                  "--dropdown-origin": "top left",
+                } as React.CSSProperties}
+              >
+                {STATUS_ORDER.map((status) => {
+                  const opt = STATUS_CONFIG[status];
+                  const selected = status === doc.status;
+                  return (
+                    <button
+                      key={status}
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => setDocStatus(doc, status)}
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors min-h-[36px] pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+                      style={{ color: "var(--ds-text-body)" }}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: opt.text }} />
+                        {opt.label}
+                      </span>
+                      {selected && <Icon name="check" size={12} strokeWidth={2.5} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          );
+        })(),
+        document.body
       )}
     </div>
   );

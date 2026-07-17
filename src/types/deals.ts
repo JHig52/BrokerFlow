@@ -45,6 +45,7 @@ export interface Deal {
   propertyType?: PropertyType;
   updatedAt?: string;      // ISO — for sort-by-last-updated
   nextActionDate?: string | null;
+  contactId?: string;
 }
 
 export const PLACEHOLDER_DEALS: Deal[] = [

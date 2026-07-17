@@ -15,6 +15,18 @@ interface ContactSuggestion {
   deals?: { id: string; stage: string; developer?: string; project?: string }[];
 }
 
+interface LotCategoryOption {
+  id: string;
+  label: string;
+}
+
+interface ProjectOption {
+  id: string;
+  developer: string;
+  name: string;
+  lot_categories: LotCategoryOption[];
+}
+
 interface Props {
   onClose: () => void;
   onDealAdded: (deal: Deal) => void;
@@ -95,6 +107,21 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [propertyType, setPropertyType] = useState<PropertyType>("condo");
+
+  // Optional inventory link — lets the agent tie this deal to a real lot
+  // category so its availability count reflects the reservation automatically.
+  const [projectOptions, setProjectOptions] = useState<ProjectOption[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [selectedLotCategoryId, setSelectedLotCategoryId] = useState("");
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: ProjectOption[]) => setProjectOptions(data ?? []))
+      .catch(() => {});
+  }, []);
+
+  const selectedProject = projectOptions.find((p) => p.id === selectedProjectId);
 
   const [form, setForm] = useState({
     buyer_name:     "",
@@ -236,6 +263,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     };
 
     if (linkedContact) payload.contact_id = linkedContact.id;
+    if (selectedLotCategoryId) payload.lot_category_id = selectedLotCategoryId;
 
     if (form.buyer_phone.trim()) {
       const raw = form.buyer_phone.replace(/\D/g, "");
@@ -359,7 +387,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
               <div ref={suggestionRef}
                 className="absolute top-full left-0 right-0 mt-1 rounded-xl border overflow-hidden z-50"
                 style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)", boxShadow: "var(--shadow-lg)" }}>
-                <p className="text-[10px] font-semibold uppercase tracking-wide px-3 pt-2.5 pb-1" style={{ color: "var(--ds-text-subtle)" }}>Existing contacts</p>
+                <p className="uppercase px-3 pt-2 pb-1" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Existing contacts</p>
                 {suggestions.map((c) => {
                   const latestDeal = c.deals?.[0];
                   return (
@@ -437,6 +465,32 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
           />
         </div>
 
+        {/* Optional inventory link — ties this deal to a real lot category so
+            availability reflects the reservation automatically. */}
+        {projectOptions.length > 0 && (
+          <div className="grid grid-cols-2 gap-3">
+            <SelectField
+              label="Link to Inventory (optional)"
+              value={selectedProjectId}
+              onChange={(v) => { setSelectedProjectId(v); setSelectedLotCategoryId(""); }}
+              options={[
+                { value: "", label: "None" },
+                ...projectOptions.map((p) => ({ value: p.id, label: `${p.developer} — ${p.name}` })),
+              ]}
+            />
+            <SelectField
+              label="Lot Type"
+              value={selectedLotCategoryId}
+              onChange={setSelectedLotCategoryId}
+              disabled={!selectedProject}
+              options={[
+                { value: "", label: "None" },
+                ...(selectedProject?.lot_categories ?? []).map((c) => ({ value: c.id, label: c.label })),
+              ]}
+            />
+          </div>
+        )}
+
         {/* ── Condo-specific fields ── */}
         {propertyType === "condo" && (
           <>
@@ -488,9 +542,9 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
                 value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} min={0} />
               <TextField
                 label="Price / sqm (₱)"
-                type="text" inputMode="decimal" placeholder="0" prefix="₱"
+                placeholder="0" prefix="₱" money
                 value={form.price_per_sqm}
-                onChange={(v) => set("price_per_sqm", v.replace(/[^0-9.,]/g, ""))}
+                onChange={(v) => set("price_per_sqm", v)}
               />
             </div>
             <FieldRow label="Lot Classification">
@@ -538,9 +592,9 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
         {/* Unit Price */}
         <TextField
           label={propertyType === "lot_only" ? "Total Price (₱, auto-computed)" : "Unit Price (₱)"}
-          type="text" inputMode="decimal" placeholder="0" prefix="₱"
+          placeholder="0" prefix="₱" money
           value={form.unit_price}
-          onChange={(v) => set("unit_price", v.replace(/[^0-9.,]/g, ""))}
+          onChange={(v) => set("unit_price", v)}
           readOnly={propertyType === "lot_only" && !!form.lot_area_sqm && !!form.price_per_sqm}
           disabled={propertyType === "lot_only" && !!form.lot_area_sqm && !!form.price_per_sqm}
         />

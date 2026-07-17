@@ -92,7 +92,6 @@ export async function DELETE(req: NextRequest) {
 
   if (!link) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  await admin.from("inventory").update({ team_visible: false }).eq("user_id", memberId);
   await admin.from("broker_agent_links").delete().eq("id", link.id);
 
   return new NextResponse(null, { status: 204 });

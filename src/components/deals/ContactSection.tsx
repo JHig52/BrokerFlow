@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Link from "next/link";
 import type { DealContact } from "@/types/deal-detail";
 import type { PropertyType } from "@/types/deals";
+import { formatWithCursor } from "@/lib/moneyInput";
 
 interface Props {
   dealId: string;
+  contactId?: string;
   contact: DealContact;
   developer: string;
   project: string;
@@ -79,13 +82,22 @@ interface InlineFieldProps {
   href?: string;
   suffix?: React.ReactNode;
   placeholder?: string;
+  /** Live thousands-separator formatting as the user edits (decimals preserved exactly). */
+  moneyFormat?: boolean;
 }
 
-function InlineField({ label, value, fieldKey, onSave, type = "text", multiline, href, suffix, placeholder }: InlineFieldProps) {
+function InlineField({ label, value, fieldKey, onSave, type = "text", multiline, href, suffix, placeholder, moneyFormat }: InlineFieldProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+
+  function handleMoneyChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const el = e.target;
+    const { formatted, cursor } = formatWithCursor(el.value, el.selectionStart ?? el.value.length);
+    setDraft(formatted);
+    requestAnimationFrame(() => inputRef.current?.setSelectionRange(cursor, cursor));
+  }
 
   async function handleBlur() {
     setEditing(false);
@@ -137,8 +149,9 @@ function InlineField({ label, value, fieldKey, onSave, type = "text", multiline,
             <input
               ref={inputRef as React.Ref<HTMLInputElement>}
               type={type}
+              inputMode={moneyFormat ? "decimal" : undefined}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={moneyFormat ? handleMoneyChange : (e) => setDraft(e.target.value)}
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               autoFocus
@@ -199,7 +212,7 @@ function BoolRow({ label, value }: { label: string; value?: boolean }) {
 }
 
 export default function ContactSection({
-  dealId, contact, developer, project, propertyType,
+  dealId, contactId, contact, developer, project, propertyType,
   unitType, floorLevel, unitNo, unitPrice, financingType, reservationFee, notes,
   towerName, parkingIncluded, lotAreaSqm, floorAreaSqm,
   bedrooms, bathrooms, storeys, pricePerSqm, lotClassification, cornerLot, tctCct, blockNo,
@@ -231,9 +244,18 @@ export default function ContactSection({
     <div className="space-y-4">
       {/* ── Buyer Info ── */}
       <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
-        <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--ds-text-subtle)" }}>Buyer Info</h2>
+        <h2 className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Buyer Info</h2>
         <div className="space-y-3">
           <InlineField label="Name" value={contact.name} fieldKey="name" onSave={saveField} />
+          {contactId && (
+            <Link
+              href={`/dashboard/contacts/${contactId}`}
+              className="text-xs font-medium underline underline-offset-2"
+              style={{ color: "var(--ds-brand)" }}
+            >
+              View full contact →
+            </Link>
+          )}
           <InlineField
             label="Mobile"
             value={contact.phone}
@@ -269,7 +291,7 @@ export default function ContactSection({
 
       {/* ── Property Details ── */}
       <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
-        <h2 className="text-xs font-semibold uppercase tracking-wide mb-4" style={{ color: "var(--ds-text-subtle)" }}>Property Details</h2>
+        <h2 className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Property Details</h2>
         <div className="space-y-3">
           <InlineField label="Developer" value={developer} fieldKey="developer" onSave={saveField} />
           <InlineField label="Project" value={project} fieldKey="project" onSave={saveField} />
@@ -334,6 +356,7 @@ export default function ContactSection({
               fieldKey="unitPrice"
               onSave={saveField}
               type="text"
+              moneyFormat
               suffix={<span className="text-xs shrink-0" style={{ color: "var(--ds-text-subtle)" }}>PHP</span>}
             />
           )}

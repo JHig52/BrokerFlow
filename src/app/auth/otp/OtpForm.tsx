@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/redirect";
+import { buildEmailRedirectTo } from "@/lib/auth/emailRedirect";
 
 const OAUTH_ERROR = "Google sign-in didn't complete. Try again or use your email.";
 
@@ -27,7 +28,10 @@ export default function OtpForm() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true },
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: buildEmailRedirectTo(window.location.origin, next),
+        },
       });
 
       if (error) {

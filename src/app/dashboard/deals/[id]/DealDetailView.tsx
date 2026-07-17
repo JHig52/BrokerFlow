@@ -196,7 +196,7 @@ export default function DealDetailView({ deal }: Props) {
 
           {/* Client name + property */}
           <div className="mb-2">
-            <h1 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>{deal.contact.name}</h1>
+            <h1 style={{ font: "var(--text-h1)", letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}>{deal.contact.name}</h1>
             <p className="text-sm mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>
               {[deal.project, deal.unitNo, deal.developer].filter(Boolean).join(" · ")}
             </p>
@@ -219,7 +219,7 @@ export default function DealDetailView({ deal }: Props) {
           <div key="overview" className="tab-panel">
             {/* Stage picker */}
             <div className="rounded-2xl border p-4" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
-              <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--ds-text-subtle)" }}>Move Stage</p>
+              <p className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Move Stage</p>
               {stageError && <p className="text-xs mb-2" style={{ color: "var(--ds-danger-text)" }}>{stageError}</p>}
               <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
                 {STAGES.map((s) => (
@@ -242,6 +242,7 @@ export default function DealDetailView({ deal }: Props) {
 
             <ContactSection
               dealId={deal.id}
+              contactId={deal.contactId}
               contact={deal.contact}
               developer={deal.developer}
               project={deal.project}

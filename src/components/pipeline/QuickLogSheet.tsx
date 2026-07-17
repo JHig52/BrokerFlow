@@ -65,7 +65,7 @@ export default function QuickLogSheet({ dealId, dealName, onClose, onSaved }: Pr
         style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}
       >
         <div>
-          <h3 className="text-base font-bold" style={{ color: "var(--ds-text-heading)" }}>Log Interaction</h3>
+          <h3 style={{ font: "var(--text-h3)", color: "var(--ds-text-heading)" }}>Log Interaction</h3>
           <p className="text-xs mt-0.5 truncate max-w-[200px]" style={{ color: "var(--ds-text-subtle)" }}>{dealName}</p>
         </div>
         <button

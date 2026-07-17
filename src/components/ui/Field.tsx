@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useId, useRef, useState } from "react";
+import { formatThousands, formatWithCursor, unformatThousands } from "@/lib/moneyInput";
 
 /**
  * F-05 — the shared form-field system. Presentation only: money fields render
@@ -72,6 +73,7 @@ export function TextField({
   placeholder,
   type = "text",
   ref,
+  money = false,
   ...rest
 }: BaseFieldProps & {
   value: string;
@@ -85,10 +87,47 @@ export function TextField({
   type?: string;
   /** React 19 passes `ref` as a normal prop — forwarded to the underlying <input> (e.g. for autofocus-on-mount). */
   ref?: React.Ref<HTMLInputElement>;
+  /**
+   * Live thousands-separator formatting as the user types (1000000 → 1,000,000),
+   * decimals preserved exactly. `value`/`onChange` stay plain numeric strings —
+   * only what's shown in the box is formatted. Cursor position is preserved
+   * across the reformat. Use on every pricing/money field.
+   */
+  money?: boolean;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "prefix">) {
   const id = useId();
   const errId = `${id}-err`;
   const [focused, setFocused] = useState(false);
+  const innerRef = useRef<HTMLInputElement>(null);
+  const [display, setDisplay] = useState(() => (money ? formatThousands(value) : value));
+  const [lastSeenValue, setLastSeenValue] = useState(value);
+
+  // Adjust display from the parent's (always-plain) value during render, not
+  // in an effect — React's documented pattern for "reset derived state when a
+  // prop changes" (avoids an extra commit + the set-state-in-effect lint).
+  // Only resync when the incoming value represents a *different number* than
+  // what's currently shown, so the user can keep typing "1234." or
+  // "1250000.50" without a parent re-render (e.g. parseFloat round-tripping
+  // through numeric state) stripping the trailing dot/zero mid-keystroke.
+  if (money && value !== lastSeenValue) {
+    setLastSeenValue(value);
+    const incoming = unformatThousands(value);
+    const current = unformatThousands(display);
+    if (incoming === "") {
+      setDisplay("");
+    } else if (parseFloat(incoming) !== parseFloat(current)) {
+      setDisplay(formatThousands(value));
+    }
+  }
+
+  function handleMoneyChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const el = e.target;
+    const { formatted, cursor } = formatWithCursor(el.value, el.selectionStart ?? el.value.length);
+    setDisplay(formatted);
+    onChange(unformatThousands(formatted));
+    requestAnimationFrame(() => innerRef.current?.setSelectionRange(cursor, cursor));
+  }
+
   return (
     <div>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -102,15 +141,15 @@ export function TextField({
           </span>
         )}
         <input
-          ref={ref}
+          ref={money ? innerRef : ref}
           id={id}
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          type={money ? "text" : type}
+          inputMode={money ? "decimal" : inputMode}
+          value={money ? display : value}
+          onChange={money ? handleMoneyChange : (e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           disabled={disabled}
-          inputMode={inputMode}
           placeholder={placeholder}
           aria-invalid={!!error}
           aria-describedby={error ? errId : undefined}

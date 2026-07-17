@@ -4,24 +4,25 @@ A lead and pipeline management web app for independent Philippine real estate ag
 
 ## What it does
 
+Core beta features:
+
 - **Pipeline board** — Kanban-style deal tracking across 8 stages (from new lead through reservation, financing, and turnover), with drag-and-drop and filtering by developer/stage.
 - **Contacts & CRM** — searchable contact records with a structured interaction log (calls, visits, messages) and next-action follow-up reminders.
 - **Deal detail & documents** — per-deal client/property info, activity timeline, and a document checklist that adapts to financing type (bank loan, in-house, Pag-IBIG).
-- **Inventory management** — property listing inventory with CSV import, manual verification tracking, and one-tap sharing.
-- **Broker & team sharing** — shareable broker invite links with a read-only summary view, plus team invites and membership management.
+- **Manual inventory** — property listing inventory with manual entry and verification tracking.
 - **Commission calculator** — computes net commission (gross → co-broker split → withholding tax → VAT) with PDF export, kept private to each agent.
-- **Subscriptions & billing** — LemonSqueezy for card subscriptions, plus a manual GCash unlock flow with admin verification.
-- **Phone OTP auth** — Supabase phone-based one-time-password login, with row-level security so each agent only sees their own data.
+- **Follow-up reminders** — free, no gating.
+- **Email OTP + Google sign-in** — Supabase auth, with row-level security so each agent only sees their own data.
 
 ## Tech stack
 
 - **Next.js (App Router) + React** — server-rendered UI, API routes, and client components.
-- **Supabase** — Postgres database, phone OTP authentication, and row-level security policies.
+- **Supabase** — Postgres database, email OTP + Google OAuth authentication, and row-level security policies. The app uses API calls and polling, not realtime subscriptions.
 - **Vercel** — hosting and deployment.
 
 ## Status
 
-Deployed and functional; pre-revenue, actively iterating.
+Free closed beta. No payments or subscriptions are active — the product is 100% free for all beta users.
 
 ## Screenshots
 
