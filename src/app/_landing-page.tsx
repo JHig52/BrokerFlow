@@ -132,7 +132,7 @@ export default function LandingPage() {
       {/* ── Global styles ─────────────────────────────────────────────────── */}
       <style>{`
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: var(--font-sans, 'Geist', system-ui, sans-serif); background: #0B1F4D; }
+        body { font-family: var(--font-geist-sans), system-ui, sans-serif; background: #0B1F4D; }
 
         /* Nav */
         .bf-nav { background: #0B1F4D; border-bottom: 1px solid rgba(255,255,255,0.07); padding: 0 40px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
@@ -169,7 +169,7 @@ export default function LandingPage() {
         /* contrast: rgba(255,255,255,0.45) on #0B1F4D ≈ 4.9:1 ✓ (small, decorative) */
         .bf-comm-calc { font-size: 11px; color: rgba(255,255,255,0.45); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; font-family: var(--font-mono, 'Geist Mono', monospace); margin-bottom: 22px; }
         .bf-hero-rule { width: 36px; height: 2px; background: #F7C11F; opacity: 0.6; margin-bottom: 20px; }
-        .bf-hero-h1 { font-size: clamp(30px, 4.5vw, 48px); font-weight: 800; color: #fff; line-height: 1.1; letter-spacing: -1px; margin-bottom: 12px; max-width: 340px; text-wrap: balance; }
+        .bf-hero-h1 { font: var(--text-display-1); color: #fff; letter-spacing: var(--tracking-tight); margin-bottom: 12px; text-wrap: balance; }
         /* contrast: rgba(255,255,255,0.72) on #0B1F4D ≈ 9.2:1 ✓ (per Phase 8.5A §18 requirement) */
         .bf-hero-sub { font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.72); line-height: 1.65; max-width: 320px; margin-bottom: 24px; }
         .bf-hero-btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 24px; background: #1E40AF; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; letter-spacing: -0.1px; margin-bottom: 36px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 8px rgba(0,0,0,0.3); font-family: inherit; text-decoration: none; min-height: 48px; }
@@ -208,7 +208,7 @@ export default function LandingPage() {
         @media (max-width: 1023px) {
           .bf-hero { padding: 40px 20px 0; }
           .bf-hero-inner { grid-template-columns: 1fr; gap: 32px 0; }
-          .bf-hero-h1 { max-width: 100%; font-size: clamp(28px, 7vw, 40px); }
+          .bf-hero-h1 { max-width: 100%; }
           .bf-hero-sub { max-width: 100%; }
           .bf-comm-figure { font-size: clamp(44px, 10vw, 60px); }
           .bf-stage-rail { max-width: 100%; overflow-x: auto; }
@@ -307,7 +307,7 @@ export default function LandingPage() {
         /* CTA section */
         .bf-cta-section { background: #0B1F4D; padding: 64px 40px; text-align: center; position: relative; overflow: hidden; }
         .bf-cta-section::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
-        .bf-cta-h2 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; color: #fff; letter-spacing: -0.8px; margin-bottom: 8px; position: relative; line-height: 1.1; text-wrap: balance; }
+        .bf-cta-h2 { font: var(--text-display-2); color: #fff; letter-spacing: var(--tracking-tight); margin-bottom: 8px; position: relative; text-wrap: balance; }
         .bf-cta-sub { font-size: 14px; color: rgba(255,255,255,0.55); margin-bottom: 28px; position: relative; }
         .bf-cta-btn { display: inline-flex; padding: 13px 30px; background: #1E40AF; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 16px rgba(0,0,0,0.35); font-family: inherit; text-decoration: none; min-height: 48px; align-items: center; }
 

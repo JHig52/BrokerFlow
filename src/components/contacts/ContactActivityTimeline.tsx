@@ -64,7 +64,7 @@ export default function ContactActivityTimeline({ contactId }: { contactId: stri
 
   return (
     <Card padding="md" radius="lg">
-      <p className="text-[10px] font-bold tracking-[0.15em] uppercase mb-4" style={{ color: "var(--ds-text-subtle)" }}>
+      <p className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>
         Activity
       </p>
 
@@ -99,7 +99,7 @@ export default function ContactActivityTimeline({ contactId }: { contactId: stri
                     <div className="flex items-start justify-between gap-1">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>
+                          <span className="uppercase" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>
                             {cfg.label}
                           </span>
                           {item.deal_label && (

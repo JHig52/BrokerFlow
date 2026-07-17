@@ -24,7 +24,7 @@ export default function ProjectCard({ project, onAddCategory }: { project: Proje
     <Card padding="md" radius="lg">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>
+          <p className="uppercase" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>
             {project.developer}
           </p>
           <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>{project.name}</p>

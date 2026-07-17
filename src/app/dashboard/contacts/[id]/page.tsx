@@ -79,7 +79,10 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
             <span className="text-sm font-bold" style={{ color: "var(--ds-brand)" }}>{initials(contact.full_name)}</span>
           </div>
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight leading-none" style={{ color: "var(--ds-text-heading)" }}>
+            <h1
+              className="leading-none truncate"
+              style={{ font: "var(--text-h1)", letterSpacing: "var(--tracking-tight)", color: "var(--ds-text-heading)" }}
+            >
               {contact.full_name}
             </h1>
             <p className="text-xs mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>
@@ -109,7 +112,7 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
         {/* Contact info */}
         {infoRows.length > 0 && (
           <Card padding="md" radius="lg">
-            <p className="text-[10px] font-bold tracking-[0.15em] uppercase mb-4" style={{ color: "var(--ds-text-subtle)" }}>Contact Info</p>
+            <p className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Contact Info</p>
             <div className="space-y-3">
               {infoRows.map((r) => (
                 <div key={r.label} className="flex gap-3">
@@ -130,7 +133,7 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
         {/* Active deals */}
         {inProgress.length > 0 && (
           <Card padding="md" radius="lg">
-            <p className="text-[10px] font-bold tracking-[0.15em] uppercase mb-4" style={{ color: "var(--ds-text-subtle)" }}>Active Deals</p>
+            <p className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Active Deals</p>
             <ul className="space-y-3">
               {inProgress.map((deal: { id: string; stage: string; developer?: string; project?: string; unit_type?: string; unit_price?: number; last_stage_change: string }) => (
                 <li key={deal.id}>
@@ -157,7 +160,7 @@ export default async function ContactDetailPage({ params }: { params: Promise<{ 
         {/* Turned over deals */}
         {turnedOver.length > 0 && (
           <Card padding="md" radius="lg">
-            <p className="text-[10px] font-bold tracking-[0.15em] uppercase mb-4" style={{ color: "var(--ds-text-subtle)" }}>Closed Deals</p>
+            <p className="uppercase mb-3" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Closed Deals</p>
             <ul className="space-y-3">
               {turnedOver.map((deal: { id: string; stage: string; developer?: string; project?: string; unit_price?: number; updated_at: string }) => (
                 <li key={deal.id}>

@@ -42,7 +42,7 @@ export default function PipelineLoading() {
             >
               <div className="flex items-center gap-2 mb-3 px-1">
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: "var(--ds-border-medium)" }} />
-                <h3 className="text-xs font-semibold uppercase tracking-wide truncate" style={{ color: "var(--ds-text-subtle)" }}>{col.label}</h3>
+                <h3 className="uppercase truncate" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>{col.label}</h3>
                 <span className="ml-auto w-5 h-4 rounded-full animate-pulse" style={{ background: "var(--ds-bg-soft)" }} />
               </div>
               <div className="flex-1 flex flex-col gap-2.5 rounded-2xl p-2.5 min-h-[120px]" style={{ background: "var(--ds-bg-soft)" }}>
