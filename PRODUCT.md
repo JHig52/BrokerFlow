@@ -16,7 +16,7 @@ Primary tasks per screen:
 - **Pipeline:** move a deal forward, spot what's stale
 - **Deal detail:** check document status, see the commission number
 - **Inventory:** find an available unit to pitch to a buyer
-- **Settings:** manage profile, invite a broker
+- **Settings:** manage profile
 
 ## Brand Personality
 
