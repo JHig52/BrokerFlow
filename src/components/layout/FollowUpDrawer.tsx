@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Sheet from "@/components/ui/Sheet";
@@ -56,6 +56,14 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze }: P
   const [quickLogDeal, setQuickLogDeal] = useState<{ id: string; name: string } | null>(null);
   const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
   const { toast } = useToast();
+  const timerIds = useRef<Set<number>>(new Set());
+
+  // Clear all pending dismiss timers on unmount to avoid setState calls on a
+  // stale tree and spurious onSnooze double-fires on rapid tap + route change.
+  useEffect(() => {
+    const timers = timerIds.current;
+    return () => { timers.forEach(clearTimeout); };
+  }, []);
 
   // A priority only leaves the list once its action is confirmed (matches
   // the archive/document-status F-06 convention elsewhere in the app — never
@@ -64,7 +72,8 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze }: P
   // list only once it's finished, so remaining priorities reflow smoothly.
   function dismiss(id: string) {
     setExitingIds((prev) => new Set(prev).add(id));
-    window.setTimeout(() => {
+    const tid = window.setTimeout(() => {
+      timerIds.current.delete(tid);
       onSnooze(id);
       setExitingIds((prev) => {
         const next = new Set(prev);
@@ -72,6 +81,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze }: P
         return next;
       });
     }, EXIT_MS);
+    timerIds.current.add(tid);
   }
 
   async function handleSnooze(id: string) {

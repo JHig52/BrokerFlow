@@ -34,6 +34,13 @@ export default function Sheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const idRef = useRef<symbol>(null);
   if (!idRef.current) idRef.current = Symbol("sheet");
+  // Keep onClose in a ref so the Esc handler always has the latest version
+  // without adding it to the focus-trap effect's deps — an inline onClose
+  // from the parent (e.g. FollowUpDrawer) changes identity on every render
+  // (including background refetches), which would fire the focus effect and
+  // yank focus away from the textarea mid-keystroke.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Stack registration + body scroll lock (stays locked as long as any sheet
   // in the stack is open) + Esc to close (topmost sheet only) + focus trap.
@@ -65,7 +72,7 @@ export default function Sheet({
         // Center) would close whichever sheet happened to mount first
         // instead of the one the user is actually looking at.
         if (openStack[openStack.length - 1] !== id) return;
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== "Tab") return;
@@ -89,7 +96,7 @@ export default function Sheet({
       if (openStack.length === 0) document.body.style.overflow = "";
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]); // onClose intentionally omitted — kept in onCloseRef to avoid spurious focus re-fires
 
   if (!open) return null;
 

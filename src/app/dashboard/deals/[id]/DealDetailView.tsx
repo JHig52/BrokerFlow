@@ -133,12 +133,17 @@ export default function DealDetailView({ deal }: Props) {
           <div className="flex items-center gap-3 mb-2">
             <button
               onClick={() => {
-                // A deal can be opened from Pipeline, Contacts, a contact's
-                // deal list, the Command Center, or a Broker agent view —
-                // there's no single correct parent, so return to wherever
-                // the agent actually came from. Only deep-links (no in-app
-                // history) fall back to Pipeline.
-                if (window.history.length > 1) router.back();
+                // Return to the in-app page the agent came from. A deal can
+                // be opened from Pipeline, Contacts, Command Center, etc.
+                // history.length counts ALL prior entries including
+                // cross-origin ones (e.g. Viber, email), so we check the
+                // referrer origin instead: if the previous page was this app,
+                // go back; otherwise fall through to the pipeline so the
+                // Back button never ejects the agent out of BrokerFlow.
+                const fromSameSite =
+                  document.referrer &&
+                  new URL(document.referrer).origin === window.location.origin;
+                if (fromSameSite) router.back();
                 else router.push("/dashboard/pipeline");
               }}
               className="transition-colors p-1 -ml-1 cursor-pointer" style={{ color: "var(--ds-text-subtle)" }} aria-label="Back">
