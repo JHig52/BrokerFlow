@@ -43,7 +43,6 @@ export async function POST(req: NextRequest, { params }: Params) {
       // Already in this team
       return NextResponse.json({ ok: true });
     }
-    await admin.from("inventory").update({ team_visible: false }).eq("user_id", userId);
     await admin
       .from("broker_agent_links")
       .delete()
