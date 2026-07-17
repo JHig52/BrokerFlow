@@ -265,7 +265,7 @@ Typeahead search fires `/api/contacts?q={name}` with 280ms debounce. Zero contac
 
 | Issue | Decision |
 |-------|----------|
-| `src/middleware.ts` missing — CSP-with-nonce not running (`src/proxy.ts` exists but Next.js only loads `middleware.ts`) | Pre-existing, flagged Phase 6B §5 and Phase 7 §9. Requires separate explicitly-authorized session. |
+| ~~`src/middleware.ts` missing~~ — **RETRACTED (9B-12):** Next.js 16 loads `src/proxy.ts` with `export async function proxy` as middleware. The production build shows `ƒ Proxy (Middleware)` and a live `next start` confirms CSP headers and 403 origin-guard responses. The QA report's "known issue" was factually wrong; the security layer IS active. A nonce-based CSP (`unsafe-inline` removal) remains a real open item but is a separate future task. | Corrected by Phase 9C review. |
 | PDF export requires pop-up — blocked by browser in test env | Expected browser behavior. Users allow pop-ups for the domain in production. |
 | Contact typeahead returns empty in dev (no contacts seeded for DEV_USER_ID) | Dev-env artifact. Works in production with real Supabase data. |
 | 9E Inventory Import UI incomplete (CSV preview table, `import_source`, Verify Today button, Share sheet) | Out of scope for Phase 9A QA. Tracked in CLAUDE.md Phase 9E. |
