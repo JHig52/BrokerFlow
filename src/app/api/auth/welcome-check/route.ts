@@ -11,11 +11,15 @@ export async function GET() {
   if (!userId) return NextResponse.json({ showWelcome: false });
 
   const admin = await createAdminClient();
-  const { data } = await admin
+  const { data, error } = await admin
     .from("profiles")
     .select("beta_welcome_seen")
     .eq("id", userId)
     .single();
+
+  // Fail closed: if the query errors (e.g. beta_welcome_seen column not yet
+  // migrated), show no welcome rather than looping the user forever.
+  if (error) return NextResponse.json({ showWelcome: false });
 
   return NextResponse.json({ showWelcome: data?.beta_welcome_seen !== true });
 }

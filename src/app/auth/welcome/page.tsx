@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/redirect";
 
 export default function WelcomePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
   const [loading, setLoading] = useState(false);
 
   async function handleContinue() {
     setLoading(true);
     await fetch("/api/auth/welcome-seen", { method: "POST" }).catch(() => {});
-    router.push("/dashboard/pipeline");
+    router.push(next);
   }
 
   return (

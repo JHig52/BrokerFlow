@@ -92,7 +92,10 @@ export default function VerifyForm() {
     const welcomeCheck = await fetch("/api/auth/welcome-check").catch(() => null);
     const { showWelcome } = welcomeCheck?.ok ? await welcomeCheck.json() : { showWelcome: false };
 
-    router.push(showWelcome ? "/auth/welcome" : next);
+    const welcomeTarget = next !== "/dashboard/pipeline"
+      ? `/auth/welcome?next=${encodeURIComponent(next)}`
+      : "/auth/welcome";
+    router.push(showWelcome ? welcomeTarget : next);
   }, [email, next, router]);
 
   function handleVerify(e: React.FormEvent) {
