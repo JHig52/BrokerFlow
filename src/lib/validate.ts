@@ -157,6 +157,13 @@ export function pickDealFields(
     else return { fields: {}, error: "contact_id must be a valid UUID" };
   }
 
+  if ("lot_category_id" in b) {
+    if (b.lot_category_id === null) { out.lot_category_id = null; }
+    else if (typeof b.lot_category_id === "string" && /^[0-9a-f-]{36}$/.test(b.lot_category_id))
+      out.lot_category_id = b.lot_category_id;
+    else return { fields: {}, error: "lot_category_id must be a valid UUID" };
+  }
+
   if (opts.requireBuyerName) {
     if (typeof out.buyer_name !== "string" || out.buyer_name.length === 0)
       return { fields: {}, error: "buyer_name is required" };
