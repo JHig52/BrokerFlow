@@ -16,7 +16,6 @@ export interface FollowUp {
 
 interface DashboardData {
   followUps: FollowUp[];
-  isFree: boolean;
   loadingBell: boolean;
   /** Remove a single follow-up locally (e.g. after snoozing). */
   removeFollowUp: (id: string) => void;
@@ -33,7 +32,6 @@ export function useDashboardData(): DashboardData {
 export default function DashboardDataProvider({ children }: { children: React.ReactNode }) {
   const [followUps, setFollowUps]     = useState<FollowUp[]>([]);
   const [loadingBell, setLoadingBell] = useState(true);
-  const [isFree, setIsFree]           = useState(false);
 
   const fetchFollowUps = useCallback(async () => {
     try {
@@ -44,12 +42,8 @@ export default function DashboardDataProvider({ children }: { children: React.Re
   }, []);
 
   useEffect(() => {
-    let free = false;
-    fetch("/api/user/plan")
-      .then((r) => r.json())
-      .then((d) => { if (d.isFree) { free = true; setIsFree(true); setLoadingBell(false); } else fetchFollowUps(); })
-      .catch(() => fetchFollowUps());
-    const interval = setInterval(() => { if (!free) fetchFollowUps(); }, 5 * 60 * 1000);
+    fetchFollowUps();
+    const interval = setInterval(fetchFollowUps, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [fetchFollowUps]);
 
@@ -58,7 +52,7 @@ export default function DashboardDataProvider({ children }: { children: React.Re
   }, []);
 
   return (
-    <DashboardDataContext.Provider value={{ followUps, isFree, loadingBell, removeFollowUp }}>
+    <DashboardDataContext.Provider value={{ followUps, loadingBell, removeFollowUp }}>
       {children}
     </DashboardDataContext.Provider>
   );

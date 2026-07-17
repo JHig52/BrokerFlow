@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Sheet from "@/components/ui/Sheet";
+import Card from "@/components/ui/Card";
 
 // Expected CSV columns (case-insensitive match):
 // developer, project_name, unit_type, floor_level, price, status, notes
@@ -105,143 +107,122 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50 cursor-pointer" onClick={onClose} />
+    <Sheet open onClose={onClose} title="Import Inventory CSV" size="lg">
+      <div className="px-5 py-4">
+        <p className="text-xs mb-4" style={{ color: "var(--ds-text-subtle)" }}>
+          Columns: developer, project_name, unit_type, floor_level, price, status
+        </p>
 
-      {/* Sheet / dialog */}
-      <div className="modal-sheet sm:modal-dialog relative w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col">
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
-          <div>
-            <h3 className="text-base font-bold" style={{ color: "var(--ds-text-heading)" }}>
-              Import Inventory CSV
-            </h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              Columns: developer, project_name, unit_type, floor_level, price, status
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 cursor-pointer transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-1"
-            aria-label="Close"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          {done ? (
-            <div className="text-center py-12">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3"
-                style={{ background: "var(--ds-brand-softer, #ede9ff)" }}
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  style={{ color: "var(--ds-brand, #6C47FF)" }}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <p className="font-semibold text-gray-900">Imported {importedCount} items</p>
-            </div>
-          ) : rows.length === 0 ? (
+        {done ? (
+          <div className="text-center py-12">
             <div
-              onClick={() => fileRef.current?.click()}
-              className="border-2 border-dashed border-gray-200 rounded-2xl p-10 text-center cursor-pointer hover:border-[var(--ds-brand-medium,#a78bfa)] transition-colors"
+              className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3"
+              style={{ background: "var(--ds-success-bg)" }}
             >
               <svg
-                className="w-8 h-8 mx-auto mb-3 text-gray-300"
+                className="w-6 h-6"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth={1.5}
+                strokeWidth={2.5}
+                style={{ color: "var(--ds-success)" }}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
-              <p className="text-sm font-semibold text-gray-700">Choose CSV file</p>
-              <p className="text-xs text-gray-400 mt-1">or drag and drop</p>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".csv,text/csv"
-                className="hidden"
-                onChange={handleFile}
-              />
             </div>
-          ) : (
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-semibold text-gray-700">
-                  {rows.length} rows from{" "}
-                  <span className="text-gray-500 font-normal">{fileName}</span>
-                </p>
-                <button
-                  onClick={() => { setRows([]); setFileName(""); }}
-                  className="text-xs text-gray-400 hover:text-gray-600 cursor-pointer transition-colors min-h-[44px] flex items-center"
-                >
-                  Change file
-                </button>
-              </div>
-              <div className="overflow-x-auto rounded-xl border border-gray-100">
+            <p className="font-semibold" style={{ color: "var(--ds-text-heading)" }}>Imported {importedCount} items</p>
+          </div>
+        ) : rows.length === 0 ? (
+          <div
+            onClick={() => fileRef.current?.click()}
+            className="rounded-2xl p-10 text-center cursor-pointer transition-colors pointer-fine:hover:border-[var(--ds-brand-medium)]"
+            style={{ border: "2px dashed var(--ds-border)" }}
+          >
+            <svg
+              className="w-8 h-8 mx-auto mb-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              style={{ color: "var(--ds-text-subtle)" }}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+              />
+            </svg>
+            <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>Choose CSV file</p>
+            <p className="text-xs mt-1" style={{ color: "var(--ds-text-subtle)" }}>or drag and drop</p>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={handleFile}
+            />
+          </div>
+        ) : (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>
+                {rows.length} rows from{" "}
+                <span className="font-normal" style={{ color: "var(--ds-text-subtle)" }}>{fileName}</span>
+              </p>
+              <button
+                onClick={() => { setRows([]); setFileName(""); }}
+                className="text-xs cursor-pointer transition-colors min-h-[44px] flex items-center"
+                style={{ color: "var(--ds-text-subtle)" }}
+              >
+                Change file
+              </button>
+            </div>
+            <Card padding="none" radius="lg">
+              <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="bg-gray-50 text-left">
+                    <tr className="text-left" style={{ background: "var(--ds-bg-soft)" }}>
                       {["Developer", "Project", "Type", "Floor", "Price", "Status"].map((h) => (
-                        <th key={h} className="px-3 py-2 font-semibold text-gray-500">
+                        <th key={h} className="px-3 py-2 font-semibold" style={{ color: "var(--ds-text-subtle)" }}>
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody>
                     {rows.slice(0, 10).map((r, i) => (
-                      <tr key={i} className="hover:bg-gray-50">
-                        <td className="px-3 py-2 text-gray-700 truncate max-w-[100px]">{r.developer}</td>
-                        <td className="px-3 py-2 text-gray-700 truncate max-w-[120px]">{r.project_name}</td>
-                        <td className="px-3 py-2 text-gray-500">{r.unit_type}</td>
-                        <td className="px-3 py-2 text-gray-500">{r.floor_level}</td>
-                        <td className="px-3 py-2 text-gray-500">
+                      <tr key={i} style={{ borderTop: "1px solid var(--ds-border)" }}>
+                        <td className="px-3 py-2 truncate max-w-[100px]" style={{ color: "var(--ds-text-body)" }}>{r.developer}</td>
+                        <td className="px-3 py-2 truncate max-w-[120px]" style={{ color: "var(--ds-text-body)" }}>{r.project_name}</td>
+                        <td className="px-3 py-2" style={{ color: "var(--ds-text-subtle)" }}>{r.unit_type}</td>
+                        <td className="px-3 py-2" style={{ color: "var(--ds-text-subtle)" }}>{r.floor_level}</td>
+                        <td className="px-3 py-2" style={{ color: "var(--ds-text-subtle)" }}>
                           {r.price ? `₱${Number(r.price.replace(/[^0-9.]/g, "")).toLocaleString("en-PH")}` : "—"}
                         </td>
-                        <td className="px-3 py-2 text-gray-500">{r.status}</td>
+                        <td className="px-3 py-2" style={{ color: "var(--ds-text-subtle)" }}>{r.status}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {rows.length > 10 && (
-                  <p className="px-3 py-2 text-xs text-gray-400 bg-gray-50">
+                  <p className="px-3 py-2 text-xs" style={{ color: "var(--ds-text-subtle)", background: "var(--ds-bg-soft)" }}>
                     +{rows.length - 10} more rows
                   </p>
                 )}
               </div>
-            </div>
-          )}
+            </Card>
+          </div>
+        )}
 
-          {error && <p className="text-xs text-red-500 mt-3">{error}</p>}
-        </div>
+        {error && <p className="text-xs mt-3" style={{ color: "var(--ds-danger)" }}>{error}</p>}
 
-        {/* Footer */}
         {rows.length > 0 && !done && (
-          <div className="px-5 py-4 border-t border-gray-100 shrink-0">
+          <div className="pt-4">
             <button
               onClick={handleImport}
               disabled={importing}
-              className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-transform min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:ring-offset-2"
-              style={{ background: "var(--ds-brand, #6C47FF)" }}
+              className="w-full py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-transform min-h-[44px]"
+              style={{ background: "var(--ds-brand)" }}
             >
               {importing ? (
                 <span className="flex items-center justify-center gap-2">
@@ -258,6 +239,6 @@ export default function CSVImportModal({ onClose, onImported }: Props) {
           </div>
         )}
       </div>
-    </div>
+    </Sheet>
   );
 }

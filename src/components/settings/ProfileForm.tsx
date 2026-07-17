@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { TextField } from "@/components/ui/Field";
 
 interface Props {
   initialName:  string;
@@ -50,50 +51,39 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
 
       {/* Email — read-only */}
       <div>
-        <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-gray-400 mb-1">Email</p>
+        <p className="mb-1" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Email</p>
         <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-gray-700 truncate">{email || "—"}</p>
-          <span className="shrink-0 text-[10px] font-semibold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
+          <p className="text-sm font-medium truncate" style={{ color: "var(--ds-text-body)" }}>{email || "—"}</p>
+          <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ color: "var(--ds-text-subtle)", background: "var(--ds-bg-soft)" }}>
             read-only
           </span>
         </div>
       </div>
 
       {/* Full name */}
-      <div>
-        <label htmlFor="profile-name" className="block text-[10px] font-bold tracking-[0.12em] uppercase text-gray-400 mb-1">
-          Full name
-        </label>
-        <input
-          id="profile-name"
-          type="text"
-          autoComplete="name"
-          placeholder="e.g. Jordan Smith"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent focus:bg-white transition-colors"
-        />
-      </div>
+      <TextField
+        label="Full name"
+        value={name}
+        onChange={setName}
+        autoComplete="name"
+        placeholder="e.g. Jordan Smith"
+      />
 
       {/* Phone */}
       <div>
-        <label htmlFor="profile-phone" className="block text-[10px] font-bold tracking-[0.12em] uppercase text-gray-400 mb-1">
-          Phone number
-        </label>
-        <input
-          id="profile-phone"
+        <TextField
+          label="Phone number"
           type="tel"
+          value={phone}
+          onChange={setPhone}
           autoComplete="tel"
           placeholder="e.g. +1 555 000 0000"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent focus:bg-white transition-colors"
         />
-        <p className="mt-1.5 text-xs text-gray-400">Used for account recovery and future notifications</p>
+        <p className="mt-1.5 text-xs" style={{ color: "var(--ds-text-subtle)" }}>Used for account recovery and future notifications</p>
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{error}</p>
+        <p className="text-sm rounded-xl px-3 py-2" style={{ color: "var(--ds-danger)", background: "var(--ds-danger-bg)" }}>{error}</p>
       )}
 
       {/* Save bar — slides in when dirty */}
@@ -103,11 +93,8 @@ export default function ProfileForm({ initialName, initialPhone, email }: Props)
         <button
           onClick={handleSave}
           disabled={saving || !dirty}
-          className={`w-full py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] ${
-            saved
-              ? "bg-green-500 text-white"
-              : "bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] text-white disabled:opacity-50 disabled:cursor-not-allowed"
-          }`}
+          className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] text-white disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+          style={{ background: saved ? "var(--ds-success)" : "var(--ds-brand)" }}
         >
           {saving ? "Saving…" : saved ? "Saved ✓" : "Save changes"}
         </button>

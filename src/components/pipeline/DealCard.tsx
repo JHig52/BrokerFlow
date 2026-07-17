@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
 import type { Deal } from "@/types/deals";
+import { Icon } from "@/components/ui/Icon";
 
 interface Props {
   deal: Deal;
@@ -15,13 +16,14 @@ interface Props {
   searchQuery?: string;
   cardIndex?: number;
   hasOverdueAction?: boolean;
+  animateEntrance?: boolean;
 }
 
-function daysPillClass(days: number, stage: string): string {
-  if (stage === "turned_over") return "bg-gray-100 text-gray-400";
-  if (days < 7)  return "bg-green-50 text-green-700";
-  if (days < 14) return "bg-amber-50 text-amber-700";
-  return "bg-red-50 text-red-700";
+function daysPillStyle(days: number, stage: string): React.CSSProperties {
+  if (stage === "turned_over") return { background: "var(--ds-bg-medium)", color: "var(--ds-text-subtle)" };
+  if (days < 7)  return { background: "var(--ds-success-bg)", color: "var(--ds-success-text)" };
+  if (days < 14) return { background: "var(--ds-warning-bg)", color: "var(--ds-warning-text)" };
+  return { background: "var(--ds-danger-bg)", color: "var(--ds-danger-text)" };
 }
 
 function daysInStage(iso: string): number {
@@ -35,19 +37,26 @@ function highlight(text: string, query: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-yellow-200 text-yellow-900 rounded-sm px-0.5">{text.slice(idx, idx + query.length)}</mark>
+      <mark className="rounded-sm px-0.5" style={{ background: "var(--ds-gold-bg)", color: "var(--ds-gold-text)" }}>{text.slice(idx, idx + query.length)}</mark>
       {text.slice(idx + query.length)}
     </>
   );
 }
 
-export default function DealCard({ deal, isDragging, onDelete, onArchive, onMarkContacted, searchQuery = "", cardIndex = 0, hasOverdueAction = false }: Props) {
+export default function DealCard({ deal, isDragging, onDelete, onArchive, onMarkContacted, searchQuery = "", cardIndex = 0, hasOverdueAction = false, animateEntrance = false }: Props) {
   const {
     attributes, listeners, setNodeRef, transform, transition,
     isDragging: isSortableDragging,
   } = useSortable({ id: deal.id });
 
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   // ── Swipe state ──────────────────────────────────────────────────────────
   const touchStartX = useRef(0);
@@ -104,7 +113,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
       {/* Swipe action hints */}
       {showArchiveHint && (
         <div className="absolute inset-y-0 left-2 flex items-center">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 rounded-xl text-white text-xs font-semibold">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-xs font-semibold" style={{ background: "var(--ds-warning)" }}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
@@ -114,7 +123,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
       )}
       {showContactHint && (
         <div className="absolute inset-y-0 right-2 flex items-center">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 rounded-xl text-white text-xs font-semibold">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-xs font-semibold" style={{ background: "var(--ds-success)" }}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
@@ -125,18 +134,22 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
 
       <div
         ref={setNodeRef}
-        style={{ ...cardStyle, ...swipeStyle }}
+        style={{
+          ...cardStyle,
+          ...swipeStyle,
+          background: "var(--ds-bg)",
+          borderColor: isDragging ? "var(--ds-brand)" : isStale ? "var(--ds-warning-border)" : "var(--ds-border)",
+          ...(animateEntrance ? { animationDelay: `${Math.min(cardIndex, 5) * 40}ms` } : {}),
+        }}
         {...attributes}
         {...(swiping ? {} : listeners)}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        className={`deal-card bg-white rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group ${
-          isDragging
-            ? "is-dragging shadow-xl rotate-1 scale-105 border-[var(--ds-brand)]"
-            : isStale
-            ? "border-amber-200"
-            : "border-gray-100"
+        className={`deal-card rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group ${
+          animateEntrance ? "deal-card-enter" : ""
+        } ${
+          isDragging ? "is-dragging shadow-xl rotate-1 scale-105" : ""
         }`}
       >
         <div className="flex items-start justify-between gap-1">
@@ -146,9 +159,9 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
             onClick={(e) => e.stopPropagation()}
             draggable={false}
           >
-            <p className="font-bold text-sm leading-tight truncate transition-colors" style={{ color: "var(--ds-text-heading)" }}
-               onMouseEnter={(e) => { const p = (e.target as HTMLElement); p.style.color = "var(--ds-brand)"; }}
-               onMouseLeave={(e) => { const p = (e.target as HTMLElement); p.style.color = "var(--ds-text-heading)"; }}
+            <p
+              className="font-bold text-sm leading-tight truncate transition-colors pointer-fine:hover:text-[var(--ds-brand)]"
+              style={{ color: "var(--ds-text-heading)" }}
             >
               {highlight(deal.clientName, searchQuery)}
             </p>
@@ -157,7 +170,8 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
           {/* Overdue action dot */}
           {hasOverdueAction && (
             <span
-              className="shrink-0 w-2 h-2 rounded-full bg-orange-400 mt-1.5"
+              className="shrink-0 w-2 h-2 rounded-full mt-1.5"
+              style={{ background: "var(--ds-warning)" }}
               title="Action overdue"
             />
           )}
@@ -168,23 +182,26 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
               <button
                 onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
                 onPointerDown={(e) => e.stopPropagation()}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 active:bg-gray-100 transition-colors md:opacity-0 md:group-hover:opacity-100 focus:opacity-100"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded transition-colors pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus:opacity-100"
+                style={{ color: "var(--ds-text-subtle)" }}
                 aria-label="Deal options"
               >
-                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                </svg>
+                <Icon name="dots" size={14} />
               </button>
               {menuOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
-                  <div className="absolute right-0 top-7 z-40 w-36 bg-white rounded-xl shadow-lg border border-gray-100 py-1 overflow-hidden">
+                  <div
+                    className="dropdown-menu absolute right-0 top-7 z-40 w-36 py-1 overflow-hidden"
+                    style={{ background: "var(--ds-bg)", border: "1px solid var(--ds-border)", borderRadius: "var(--ds-radius-base)", boxShadow: "var(--shadow-lg)" }}
+                  >
                     {onArchive && (
                       <button
                         onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onArchive(deal.id); }}
-                        className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-gray-700 hover:bg-gray-50 transition-colors min-h-[44px]"
+                        className="w-full flex items-center gap-2 px-3 py-2.5 text-xs transition-colors min-h-[44px] pointer-fine:hover:bg-[var(--ds-bg-medium)]"
+                        style={{ color: "var(--ds-text-body)" }}
                       >
-                        <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="var(--ds-warning)" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                         Archive
@@ -193,7 +210,8 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
                     {onDelete && (
                       <button
                         onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onDelete(deal.id); }}
-                        className="w-full flex items-center gap-2 px-3 py-2.5 text-xs text-red-600 hover:bg-red-50 transition-colors min-h-[44px]"
+                        className="w-full flex items-center gap-2 px-3 py-2.5 text-xs transition-colors min-h-[44px] pointer-fine:hover:bg-[var(--ds-danger-bg)]"
+                        style={{ color: "var(--ds-danger-text)" }}
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -209,19 +227,22 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
         </div>
 
         {deal.property && (
-          <p className="text-xs text-gray-500 mt-1 truncate">
+          <p className="text-xs mt-1 truncate" style={{ color: "var(--ds-text-subtle)" }}>
             {highlight(deal.property, searchQuery)}
           </p>
         )}
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
           {deal.developer ? (
-            <span className="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-2 py-0.5 rounded-full truncate max-w-[110px]">
+            <span
+              className="inline-block text-xs font-medium px-2 py-0.5 rounded-full truncate max-w-[110px]"
+              style={{ background: "var(--ds-bg-medium)", color: "var(--ds-text-body)" }}
+            >
               {highlight(deal.developer, searchQuery)}
             </span>
           ) : <span />}
 
-          <span className={`text-[11px] font-medium px-2 py-0.5 rounded-[6px] shrink-0 ${daysPillClass(days, deal.stage)}`}>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded-[6px] shrink-0" style={daysPillStyle(days, deal.stage)}>
             {days === 0 ? "Today" : days === 1 ? "1 day" : `${days}d`}
           </span>
         </div>

@@ -56,5 +56,6 @@ export default async function BillingPage() {
   }
 
   const profile = await getBillingProfile(userId);
-  return <BillingView profile={profile} />;
+  const freeBetaMode = process.env.NEXT_PUBLIC_FREE_BETA_MODE === "true";
+  return <BillingView profile={profile} freeBetaMode={freeBetaMode} />;
 }

@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { resolveUserId } from "@/lib/auth";
 import TeamDashboard from "@/components/team/TeamDashboard";
 
 export default async function TeamPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/otp");
+  const userId = await resolveUserId();
+  if (!userId) redirect("/auth/otp");
   return <TeamDashboard />;
 }

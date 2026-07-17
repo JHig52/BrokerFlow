@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { InventoryItem, InventoryStatus, InventoryPropertyType, InventoryUnitType } from "@/types/inventory";
 import { formatWithCommas } from "@/lib/format";
+import Sheet from "@/components/ui/Sheet";
+import { TextField, SelectField, TextareaField } from "@/components/ui/Field";
+import { Switch } from "@/components/ui/Switch";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -27,10 +30,10 @@ function statusOptionsFor(pt: InventoryPropertyType): InventoryStatus[] {
 }
 
 const STATUS_COLORS: Record<InventoryStatus, string> = {
-  available: "bg-green-600 text-white border-green-600",
-  reserved:  "bg-amber-500 text-white border-amber-500",
-  sold:      "bg-gray-600 text-white border-gray-600",
-  for_lease: "bg-[var(--ds-brand)] text-white border-[var(--ds-brand)]",
+  available: "var(--ds-success)",
+  reserved:  "var(--ds-warning)",
+  sold:      "var(--ds-text-subtle)",
+  for_lease: "var(--ds-brand)",
 };
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -69,25 +72,6 @@ function AnimatedSection({ show, children }: { show: boolean; children: React.Re
         {children}
       </div>
     </div>
-  );
-}
-
-// ─── Toggle switch ────────────────────────────────────────────────────────────
-
-function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <label className="flex items-center gap-2.5 cursor-pointer select-none">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={value}
-        onClick={() => onChange(!value)}
-        className={`relative w-9 h-5 rounded-full transition-colors duration-150 ${value ? "bg-[var(--ds-brand)]" : "bg-gray-200"}`}
-      >
-        <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-150 ${value ? "translate-x-4" : "translate-x-0.5"}`} />
-      </button>
-      <span className="text-sm text-gray-700">{label}</span>
-    </label>
   );
 }
 
@@ -164,18 +148,12 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
     }
   }, [propertyType, form.status]);
 
-  // ── Focus + scroll lock ───────────────────────────────────────────────────
+  // Sheet owns body-scroll-lock, Esc-to-close, and initial focus-into-panel;
+  // re-focus the Developer input specifically after Sheet's own effect
+  // commits, to keep the exact pre-existing autofocus target.
   useEffect(() => {
     firstInputRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
   }, []);
-
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
 
   useEffect(() => {
     return () => {
@@ -237,6 +215,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
   // ── Submit ────────────────────────────────────────────────────────────────
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return; // Enter-key resubmission while a request is already in flight
     setError("");
     if (!form.developer.trim())    { setError("Developer is required."); return; }
     if (!form.project_name.trim()) { setError("Project name is required."); return; }
@@ -328,9 +307,6 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
     }
   }
 
-  // ─── Styles ──────────────────────────────────────────────────────────────
-  const inputCls = "w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent";
-  const labelCls = "block text-xs font-semibold text-gray-500 mb-1.5";
   const isAutoPrice = (propertyType === "condo" && !!form.unit_area_sqm && !!form.price_per_sqm)
     || (propertyType === "lot" && !!form.lot_area_sqm && !!form.price_per_sqm)
     || (propertyType === "commercial_lot" && !!form.lot_area_sqm && !!form.price_per_sqm);
@@ -341,50 +317,24 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="fixed inset-0 z-50">
-      <div className="modal-backdrop absolute inset-0 bg-black/40" onClick={onClose} />
-
-      <div
-        className={[
-          "modal-sheet sm:modal-dialog absolute bg-white flex flex-col",
-          "bottom-0 left-0 right-0 rounded-t-3xl max-h-[92vh]",
-          "sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
-          "sm:bottom-auto sm:rounded-2xl sm:w-full sm:max-w-md sm:max-h-[90vh]",
-        ].join(" ")}
-      >
-        {/* Drag handle */}
-        <div className="flex justify-center pt-3 pb-1 shrink-0 sm:hidden">
-          <div className="w-10 h-1 bg-gray-300 rounded-full" />
-        </div>
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
-          <h2 className="text-base font-bold text-gray-900">
-            {isEdit ? "Edit Unit" : "Add Inventory Unit"}
-          </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 px-5 py-4">
+    <Sheet open onClose={onClose} title={isEdit ? "Edit Unit" : "Add Inventory Unit"}>
+        <form onSubmit={handleSubmit} className="px-5 py-4">
 
           {/* ── 1. Property Type selector ─────────────────────────────────── */}
           <div className="mb-4">
-            <label className={labelCls}>Property Type</label>
+            <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Property Type</label>
             <div className="flex gap-1.5 flex-wrap">
               {PROPERTY_TYPE_OPTIONS.map(({ value, label }) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setPropertyType(value)}
-                  className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-[background-color,color,border-color] duration-150 active:scale-[0.96] ${
+                  className="text-xs font-medium px-3 py-1.5 rounded-full border transition-[background-color,color,border-color] duration-150 active:scale-[0.96]"
+                  style={
                     propertyType === value
-                      ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
-                      : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"
-                  }`}
+                      ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" }
+                      : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }
+                  }
                 >
                   {label}
                 </button>
@@ -394,26 +344,22 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
           {/* ── 2. Developer (always visible) ────────────────────────────── */}
           <div className="mb-4">
-            <label className={labelCls}>Developer *</label>
-            <input
+            <TextField
               ref={firstInputRef}
-              type="text"
+              label="Developer *"
               value={form.developer}
-              onChange={(e) => set("developer", e.target.value)}
+              onChange={(v) => set("developer", v)}
               placeholder="e.g. Developer name"
-              className={inputCls}
             />
           </div>
 
           {/* ── 3. Project / Building (always visible) ───────────────────── */}
           <div className="mb-4">
-            <label className={labelCls}>Project / Building *</label>
-            <input
-              type="text"
+            <TextField
+              label="Project / Building *"
               value={form.project_name}
-              onChange={(e) => set("project_name", e.target.value)}
+              onChange={(v) => set("project_name", v)}
               placeholder="e.g. Park Central Towers"
-              className={inputCls}
             />
           </div>
 
@@ -421,82 +367,64 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
           <AnimatedSection show={propertyType === "condo"}>
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Unit Type</label>
-                  <select value={form.unit_type} onChange={(e) => set("unit_type", e.target.value)} className={inputCls}>
-                    <option value="">Any</option>
-                    {UNIT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelCls}>Floor Level</label>
-                  <input type="text" value={form.floor_level} onChange={(e) => set("floor_level", e.target.value)} placeholder="e.g. 12F" className={inputCls} />
-                </div>
+                <SelectField
+                  label="Unit Type"
+                  value={form.unit_type}
+                  onChange={(v) => set("unit_type", v)}
+                  options={[{ value: "", label: "Any" }, ...UNIT_TYPES.map((t) => ({ value: t, label: t }))]}
+                />
+                <TextField label="Floor Level" value={form.floor_level} onChange={(v) => set("floor_level", v)} placeholder="e.g. 12F" />
               </div>
             </div>
 
             <div className="mb-4">
-              <label className={labelCls}>Tower</label>
-              <input type="text" value={form.tower} onChange={(e) => set("tower", e.target.value)} placeholder="e.g. Tower A" className={inputCls} />
+              <TextField label="Tower" value={form.tower} onChange={(v) => set("tower", v)} placeholder="e.g. Tower A" />
             </div>
 
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Unit Area (sqm)</label>
-                  <input type="number" inputMode="decimal" min={0} value={form.unit_area_sqm} onChange={(e) => set("unit_area_sqm", e.target.value)} placeholder="e.g. 32" className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls}>Price / sqm (₱)</label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", formatWithCommas(e.target.value))} placeholder="0" className={`${inputCls} pl-7`} />
-                  </div>
-                </div>
+                <TextField label="Unit Area (sqm)" type="number" inputMode="decimal" min={0} value={form.unit_area_sqm} onChange={(v) => set("unit_area_sqm", v)} placeholder="e.g. 32" />
+                <TextField label="Price / sqm (₱)" inputMode="numeric" prefix="₱" value={form.price_per_sqm} onChange={(v) => set("price_per_sqm", formatWithCommas(v))} placeholder="0" />
               </div>
             </div>
 
             <div className="mb-4">
-              <label className={labelCls}>Turnover</label>
+              <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Turnover</label>
               <div className="flex gap-2">
                 <div className="flex gap-1">
                   {(["Q1", "Q2", "Q3", "Q4"] as const).map((q) => (
                     <button key={q} type="button" onClick={() => set("turnover_quarter", form.turnover_quarter === q ? "" : q)}
-                      className={`text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100 ${form.turnover_quarter === q ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white" : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"}`}>
+                      className="text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100"
+                      style={form.turnover_quarter === q ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" } : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}>
                       {q}
                     </button>
                   ))}
                 </div>
-                <input type="number" inputMode="numeric" value={form.turnover_year} onChange={(e) => set("turnover_year", e.target.value)} placeholder="Year" className={`${inputCls} flex-1 min-w-0`} min={2024} max={2040} />
+                <div className="flex-1 min-w-0">
+                  <TextField label="" type="number" inputMode="numeric" value={form.turnover_year} onChange={(v) => set("turnover_year", v)} placeholder="Year" min={2024} max={2040} />
+                </div>
               </div>
             </div>
 
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Parking Slots</label>
-                  <select value={form.parking_slots} onChange={(e) => set("parking_slots", e.target.value)} className={inputCls}>
-                    <option value="">—</option>
-                    <option value="none">None</option>
-                    <option value="1">1 slot</option>
-                    <option value="2">2 slots</option>
-                  </select>
-                </div>
-                <div>
-                  <label className={labelCls}>View</label>
-                  <select value={form.view} onChange={(e) => set("view", e.target.value)} className={inputCls}>
-                    <option value="">—</option>
-                    <option value="City">City</option>
-                    <option value="Amenity">Amenity</option>
-                    <option value="Garden">Garden</option>
-                    <option value="Bay">Bay</option>
-                  </select>
-                </div>
+                <SelectField
+                  label="Parking Slots"
+                  value={form.parking_slots}
+                  onChange={(v) => set("parking_slots", v)}
+                  options={[{ value: "", label: "—" }, { value: "none", label: "None" }, { value: "1", label: "1 slot" }, { value: "2", label: "2 slots" }]}
+                />
+                <SelectField
+                  label="View"
+                  value={form.view}
+                  onChange={(v) => set("view", v)}
+                  options={[{ value: "", label: "—" }, { value: "City", label: "City" }, { value: "Amenity", label: "Amenity" }, { value: "Garden", label: "Garden" }, { value: "Bay", label: "Bay" }]}
+                />
               </div>
             </div>
 
             <div className="mb-4">
-              <Toggle value={form.balcony} onChange={(v) => set("balcony", v)} label="Balcony included" />
+              <Switch on={form.balcony} onToggle={() => set("balcony", !form.balcony)} label="Balcony included" />
             </div>
           </AnimatedSection>
 
@@ -504,17 +432,8 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
           <AnimatedSection show={propertyType === "lot"}>
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Lot Area (sqm)</label>
-                  <input type="number" inputMode="decimal" min={0} value={form.lot_area_sqm} onChange={(e) => set("lot_area_sqm", e.target.value)} placeholder="e.g. 200" className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls}>Price / sqm (₱)</label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", formatWithCommas(e.target.value))} placeholder="0" className={`${inputCls} pl-7`} />
-                  </div>
-                </div>
+                <TextField label="Lot Area (sqm)" type="number" inputMode="decimal" min={0} value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} placeholder="e.g. 200" />
+                <TextField label="Price / sqm (₱)" inputMode="numeric" prefix="₱" value={form.price_per_sqm} onChange={(v) => set("price_per_sqm", formatWithCommas(v))} placeholder="0" />
               </div>
             </div>
           </AnimatedSection>
@@ -523,42 +442,35 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
           <AnimatedSection show={propertyType === "house_lot"}>
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Lot Area (sqm)</label>
-                  <input type="number" inputMode="decimal" min={0} value={form.lot_area_sqm} onChange={(e) => set("lot_area_sqm", e.target.value)} placeholder="e.g. 120" className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls}>Floor Area (sqm)</label>
-                  <input type="number" inputMode="decimal" min={0} value={form.floor_area_sqm} onChange={(e) => set("floor_area_sqm", e.target.value)} placeholder="e.g. 80" className={inputCls} />
-                </div>
+                <TextField label="Lot Area (sqm)" type="number" inputMode="decimal" min={0} value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} placeholder="e.g. 120" />
+                <TextField label="Floor Area (sqm)" type="number" inputMode="decimal" min={0} value={form.floor_area_sqm} onChange={(v) => set("floor_area_sqm", v)} placeholder="e.g. 80" />
               </div>
             </div>
 
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Bedrooms</label>
-                  <select value={form.bedrooms} onChange={(e) => set("bedrooms", e.target.value)} className={inputCls}>
-                    <option value="">—</option>
-                    {["1","2","3","4","5","6"].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelCls}>Bathrooms</label>
-                  <select value={form.bathrooms} onChange={(e) => set("bathrooms", e.target.value)} className={inputCls}>
-                    <option value="">—</option>
-                    {["1","2","3","4","5"].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
+                <SelectField
+                  label="Bedrooms"
+                  value={form.bedrooms}
+                  onChange={(v) => set("bedrooms", v)}
+                  options={[{ value: "", label: "—" }, ...["1","2","3","4","5","6"].map((n) => ({ value: n, label: n }))]}
+                />
+                <SelectField
+                  label="Bathrooms"
+                  value={form.bathrooms}
+                  onChange={(v) => set("bathrooms", v)}
+                  options={[{ value: "", label: "—" }, ...["1","2","3","4","5"].map((n) => ({ value: n, label: n }))]}
+                />
               </div>
             </div>
 
             <div className="mb-4">
-              <label className={labelCls}>Storeys</label>
+              <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Storeys</label>
               <div className="flex gap-2">
                 {(["1", "2", "3+"] as const).map((s) => (
                   <button key={s} type="button" onClick={() => set("storeys", form.storeys === s ? "" : s)}
-                    className={`text-xs font-medium px-4 py-2 rounded-lg border transition-colors duration-100 ${form.storeys === s ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white" : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"}`}>
+                    className="text-xs font-medium px-4 py-2 rounded-lg border transition-colors duration-100"
+                    style={form.storeys === s ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" } : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}>
                     {s}
                   </button>
                 ))}
@@ -567,17 +479,20 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
             <AnimatedSection show={showHLTurnover}>
               <div className="mb-4">
-                <label className={labelCls}>Turnover</label>
+                <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Turnover</label>
                 <div className="flex gap-2">
                   <div className="flex gap-1">
                     {(["Q1","Q2","Q3","Q4"] as const).map((q) => (
                       <button key={q} type="button" onClick={() => set("turnover_quarter", form.turnover_quarter === q ? "" : q)}
-                        className={`text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100 ${form.turnover_quarter === q ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white" : "bg-white border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)]"}`}>
+                        className="text-xs font-medium px-2.5 py-2 rounded-lg border transition-colors duration-100"
+                        style={form.turnover_quarter === q ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" } : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}>
                         {q}
                       </button>
                     ))}
                   </div>
-                  <input type="number" inputMode="numeric" value={form.turnover_year} onChange={(e) => set("turnover_year", e.target.value)} placeholder="Year" className={`${inputCls} flex-1 min-w-0`} min={2024} max={2040} />
+                  <div className="flex-1 min-w-0">
+                    <TextField label="" type="number" inputMode="numeric" value={form.turnover_year} onChange={(v) => set("turnover_year", v)} placeholder="Year" min={2024} max={2040} />
+                  </div>
                 </div>
               </div>
             </AnimatedSection>
@@ -587,27 +502,17 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
           <AnimatedSection show={propertyType === "commercial_lot"}>
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Lot Area (sqm)</label>
-                  <input type="number" inputMode="decimal" min={0} value={form.lot_area_sqm} onChange={(e) => set("lot_area_sqm", e.target.value)} placeholder="e.g. 500" className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls}>Price / sqm (₱)</label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-                    <input type="text" inputMode="numeric" value={form.price_per_sqm} onChange={(e) => set("price_per_sqm", formatWithCommas(e.target.value))} placeholder="0" className={`${inputCls} pl-7`} />
-                  </div>
-                </div>
+                <TextField label="Lot Area (sqm)" type="number" inputMode="decimal" min={0} value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} placeholder="e.g. 500" />
+                <TextField label="Price / sqm (₱)" inputMode="numeric" prefix="₱" value={form.price_per_sqm} onChange={(v) => set("price_per_sqm", formatWithCommas(v))} placeholder="0" />
               </div>
             </div>
 
             <div className="mb-4">
-              <label className={labelCls}>Road Frontage (meters, optional)</label>
-              <input type="number" inputMode="decimal" min={0} value={form.road_frontage} onChange={(e) => set("road_frontage", e.target.value)} placeholder="e.g. 12" className={inputCls} />
+              <TextField label="Road Frontage (meters, optional)" type="number" inputMode="decimal" min={0} value={form.road_frontage} onChange={(v) => set("road_frontage", v)} placeholder="e.g. 12" />
             </div>
 
             <div className="mb-4">
-              <Toggle value={form.corner_lot} onChange={(v) => set("corner_lot", v)} label="Corner lot" />
+              <Switch on={form.corner_lot} onToggle={() => set("corner_lot", !form.corner_lot)} label="Corner lot" />
             </div>
           </AnimatedSection>
 
@@ -615,61 +520,52 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
           <AnimatedSection show={propertyType === "commercial_building"}>
             <div className="mb-4">
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Total Floor Area (sqm)</label>
-                  <input type="number" inputMode="decimal" min={0} value={form.total_floor_area} onChange={(e) => set("total_floor_area", e.target.value)} placeholder="e.g. 2000" className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls}>Number of Floors</label>
-                  <input type="number" inputMode="numeric" min={1} value={form.num_floors} onChange={(e) => set("num_floors", e.target.value)} placeholder="e.g. 5" className={inputCls} />
-                </div>
+                <TextField label="Total Floor Area (sqm)" type="number" inputMode="decimal" min={0} value={form.total_floor_area} onChange={(v) => set("total_floor_area", v)} placeholder="e.g. 2000" />
+                <TextField label="Number of Floors" type="number" inputMode="numeric" min={1} value={form.num_floors} onChange={(v) => set("num_floors", v)} placeholder="e.g. 5" />
               </div>
             </div>
 
             <div className="mb-4">
-              <label className={labelCls}>Usage</label>
-              <select value={form.usage} onChange={(e) => set("usage", e.target.value)} className={inputCls}>
-                <option value="">—</option>
-                <option value="Office">Office</option>
-                <option value="Retail">Retail</option>
-                <option value="Mixed-use">Mixed-use</option>
-                <option value="Warehouse">Warehouse</option>
-              </select>
+              <SelectField
+                label="Usage"
+                value={form.usage}
+                onChange={(v) => set("usage", v)}
+                options={[{ value: "", label: "—" }, { value: "Office", label: "Office" }, { value: "Retail", label: "Retail" }, { value: "Mixed-use", label: "Mixed-use" }, { value: "Warehouse", label: "Warehouse" }]}
+              />
             </div>
           </AnimatedSection>
 
           {/* ── List Price (always visible, auto-computed for some types) ── */}
           <div className="mb-4">
-            <label className={labelCls}>
-              List Price (₱)
-              {isAutoPrice && <span className="ml-1.5 text-[var(--ds-brand)] font-normal">auto-computed</span>}
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">₱</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={form.price}
-                onChange={(e) => set("price", formatWithCommas(e.target.value))}
-                readOnly={isAutoPrice}
-                placeholder="0"
-                className={`${inputCls} pl-7 ${isAutoPrice ? "bg-gray-50 text-gray-500" : ""}`}
-              />
+            <div className="flex items-baseline gap-1.5 mb-1.5">
+              <label className="block" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>List Price (₱)</label>
+              {isAutoPrice && <span className="text-xs font-normal" style={{ color: "var(--ds-brand)" }}>auto-computed</span>}
             </div>
+            <TextField
+              label=""
+              inputMode="numeric"
+              prefix="₱"
+              value={form.price}
+              onChange={(v) => set("price", formatWithCommas(v))}
+              readOnly={isAutoPrice}
+              disabled={isAutoPrice}
+              placeholder="0"
+            />
           </div>
 
           {/* ── Status (always visible, options vary by type) ─────────────── */}
           <div className="mb-4">
-            <label className={labelCls}>Status</label>
+            <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Status</label>
             <div className={`grid gap-2 ${statusOptionsFor(propertyType).length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
               {statusOptionsFor(propertyType).map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => set("status", s)}
-                  className={`py-2.5 rounded-xl text-xs font-medium capitalize border transition-[background-color,color,border-color] duration-150 ${
-                    form.status === s ? STATUS_COLORS[s] : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
-                  }`}
+                  className="py-2.5 rounded-xl text-xs font-medium capitalize border transition-[background-color,color,border-color] duration-150"
+                  style={form.status === s
+                    ? { background: STATUS_COLORS[s], borderColor: STATUS_COLORS[s], color: "#fff" }
+                    : { background: "var(--ds-bg)", borderColor: "var(--ds-border)", color: "var(--ds-text-subtle)" }}
                 >
                   {s === "for_lease" ? "For Lease" : s}
                 </button>
@@ -679,7 +575,7 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
           {/* ── Photos (DO NOT TOUCH) ─────────────────────────────────────── */}
           <div className="mb-4">
-            <label className={labelCls}>Photos ({photos.length}/10)</label>
+            <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Photos ({photos.length}/10)</label>
             {photos.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
                 {photos.map((p, idx) => (
@@ -726,22 +622,25 @@ export default function AddInventoryModal({ onAdded, onClose, editItem }: Props)
 
           {/* ── Notes (DO NOT TOUCH) ──────────────────────────────────────── */}
           <div className="mb-4">
-            <label className={labelCls}>Notes</label>
-            <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2}
+            <TextareaField
+              label="Notes"
+              value={form.notes}
+              onChange={(v) => set("notes", v)}
+              rows={2}
               placeholder="Parking included, pet-friendly floor, corner unit…"
-              className={`${inputCls} resize-none`} />
+            />
           </div>
 
-          {error && <p className="text-xs text-red-500 mb-3">{error}</p>}
+          {error && <p className="text-xs mb-3" style={{ color: "var(--ds-danger)" }}>{error}</p>}
 
           <div className="pb-4">
             <button type="submit" disabled={saving}
-              className="w-full py-3.5 bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm rounded-2xl transition-[transform,background-color] duration-150">
+              className="w-full py-3.5 active:scale-[0.98] disabled:opacity-50 text-white font-semibold text-sm rounded-xl transition-[transform,background-color] duration-150"
+              style={{ background: "var(--ds-brand)" }}>
               {saving ? (isEdit ? "Saving…" : "Adding…") : (isEdit ? "Save Changes" : "Add to Inventory")}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </Sheet>
   );
 }

@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { Deal, StageId, PropertyType } from "@/types/deals";
+import Sheet from "@/components/ui/Sheet";
+import { TextField, SelectField } from "@/components/ui/Field";
+import { Switch } from "@/components/ui/Switch";
 
 interface ContactSuggestion {
   id: string;
@@ -42,18 +45,30 @@ const LOT_CLASSIFICATIONS = [
   { value: "industrial",  label: "Industrial" },
 ];
 
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+// Bespoke rows (typeahead, prefix math, segmented-button groups) that don't
+// fit Field.tsx's TextField/SelectField shape reuse this same label pattern
+// so they read consistently next to the real Field components.
+function FieldRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-500 mb-1">
-        {label} {required && <span className="text-red-500">*</span>}
+      <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>
+        {label} {required && <span style={{ color: "var(--ds-danger-text)" }}>*</span>}
       </label>
       {children}
     </div>
   );
 }
 
-const INPUT = "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent";
+const BESPOKE_INPUT_STYLE: React.CSSProperties = {
+  width: "100%",
+  minHeight: "var(--ds-field-min-h)",
+  borderRadius: "var(--ds-field-radius)",
+  border: "1px solid var(--ds-field-border)",
+  padding: "var(--ds-field-pad-y) var(--ds-field-pad-x)",
+  fontSize: "16px",
+  color: "var(--ds-text-heading)",
+  background: "var(--ds-field-bg)",
+};
 
 const STAGE_LABELS: Record<string, string> = {
   new_lead: "Lead", site_visit_scheduled: "Site Visit", site_visit_done: "Visit Done",
@@ -190,17 +205,14 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     }
   }, [form.lot_area_sqm, form.price_per_sqm, propertyType]);
 
+  // Sheet already owns body-scroll-lock, Esc-to-close, and an initial focus
+  // move — but its "first focusable element" is the Property Type buttons,
+  // not the name field. Re-focus the name input after Sheet's own effect
+  // commits (child effects run before this parent effect) to keep the exact
+  // pre-existing autofocus target.
   useEffect(() => {
     firstInputRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
   }, []);
-
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
 
   function set(field: keyof typeof form, value: string | boolean) {
     setForm((p) => ({ ...p, [field]: value }));
@@ -208,6 +220,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return; // Enter-key resubmission while a request is already in flight
     if (!form.buyer_name.trim()) { setError("Client name is required"); return; }
     setError("");
     setLoading(true);
@@ -268,9 +281,6 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        if (res.status === 402 || json.error === "free_limit_reached") {
-          throw new Error("You've reached the 5-deal free plan limit. Upgrade to add unlimited deals.");
-        }
         throw new Error(json.error ?? "Failed to create deal");
       }
       const data = await res.json();
@@ -294,300 +304,255 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-backdrop absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="modal-sheet sm:modal-dialog relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden flex flex-col sm:max-h-[90vh]">
-        <div className="flex justify-center pt-3 pb-0 sm:hidden">
-          <div className="w-10 h-1 rounded-full bg-gray-200" />
-        </div>
-        <div className="px-5 pt-4 pb-2 flex items-center justify-between">
-          <h2 className="text-base font-bold text-gray-900">New Deal</h2>
-          <button onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+    <Sheet open onClose={onClose} title="New Deal">
+      <form onSubmit={handleSubmit}
+        className="px-5 pt-4 space-y-3.5"
+        style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 16px))" }}>
 
-        <form onSubmit={handleSubmit}
-          className="px-5 space-y-3.5 overflow-y-auto max-h-[80vh] sm:max-h-[70vh]"
-          style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 16px))" }}>
-
-          {/* Property Type */}
-          <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1.5">Property Type</label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {PROPERTY_TYPES.map((pt) => (
-                <button key={pt.value} type="button" onClick={() => setPropertyType(pt.value)}
-                  className={`flex flex-col items-center gap-1 py-2 rounded-xl text-xs font-medium border transition-colors ${
-                    propertyType === pt.value
-                      ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
-                      : "border-gray-200 text-gray-600 hover:border-[var(--ds-brand-medium)] bg-gray-50"
-                  }`}>
-                  <span className="leading-none text-center" style={{ fontSize: "10px" }}>{pt.label}</span>
-                </button>
-              ))}
-            </div>
+        {/* Property Type */}
+        <div>
+          <label className="block mb-1.5" style={{ font: "var(--text-label)", color: "var(--ds-text-heading)" }}>Property Type</label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {PROPERTY_TYPES.map((pt) => (
+              <button key={pt.value} type="button" onClick={() => setPropertyType(pt.value)}
+                className="flex flex-col items-center gap-1 py-2 rounded-xl text-xs font-medium border transition-colors"
+                style={
+                  propertyType === pt.value
+                    ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" }
+                    : { borderColor: "var(--ds-border)", color: "var(--ds-text-body)", background: "var(--ds-bg-soft)" }
+                }>
+                <span className="leading-none text-center" style={{ fontSize: "10px" }}>{pt.label}</span>
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Client Name with contact type-ahead */}
-          <Field label="Client Name" required>
-            <div className="relative">
-              {linkedContact ? (
-                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[var(--ds-brand-medium)] bg-[var(--ds-brand-softer)]">
-                  <div className="w-6 h-6 rounded-full bg-[var(--ds-brand-medium)] flex items-center justify-center shrink-0">
-                    <span className="text-[9px] font-bold text-[var(--ds-brand)]">{initials(linkedContact.full_name)}</span>
-                  </div>
-                  <span className="flex-1 text-sm font-semibold text-[var(--ds-brand)] truncate">{linkedContact.full_name}</span>
-                  <span className="text-[10px] text-[var(--ds-brand)] shrink-0">linked</span>
-                  <button type="button" onClick={unlinkContact}
-                    className="ml-1 text-[var(--ds-brand-medium)] hover:text-[var(--ds-brand)] transition-colors" aria-label="Unlink contact">
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
+        {/* Client Name with contact type-ahead */}
+        <FieldRow label="Client Name" required>
+          <div className="relative">
+            {linkedContact ? (
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border" style={{ borderColor: "var(--ds-brand-medium)", background: "var(--ds-brand-softer)" }}>
+                <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--ds-brand-medium)" }}>
+                  <span className="text-[9px] font-bold" style={{ color: "var(--ds-brand)" }}>{initials(linkedContact.full_name)}</span>
                 </div>
-              ) : (
-                <input
-                  ref={(el) => { (firstInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; (nameInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; }}
-                  type="text" placeholder="e.g. Jordan Smith"
-                  value={form.buyer_name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
-                  className={INPUT} required autoComplete="off" />
-              )}
-
-              {/* Suggestions dropdown */}
-              {showSuggestions && suggestions.length > 0 && (
-                <div ref={suggestionRef}
-                  className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-gray-200 shadow-lg z-50 overflow-hidden">
-                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide px-3 pt-2.5 pb-1">Existing contacts</p>
-                  {suggestions.map((c) => {
-                    const latestDeal = c.deals?.[0];
-                    return (
-                      <button key={c.id} type="button"
-                        onMouseDown={(e) => { e.preventDefault(); selectContact(c); }}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--ds-brand-softer)] transition-colors text-left">
-                        <div className="w-8 h-8 rounded-full bg-[var(--ds-brand-soft)] flex items-center justify-center shrink-0">
-                          <span className="text-xs font-bold text-[var(--ds-brand)]">{initials(c.full_name)}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 truncate">{c.full_name}</p>
-                          <p className="text-xs text-gray-400 truncate">{c.phone ?? c.email ?? "No contact info"}</p>
-                        </div>
-                        {latestDeal && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ds-brand-soft)] text-[var(--ds-brand)] shrink-0">
-                            {STAGE_LABELS[latestDeal.stage] ?? latestDeal.stage}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Duplicate warning */}
-            {dupWarning && !linkedContact && (
-              <p className="mt-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 flex items-start gap-1.5">
-                <svg className="w-3.5 h-3.5 shrink-0 mt-px" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                </svg>
-                {dupWarning}
-              </p>
+                <span className="flex-1 text-sm font-semibold truncate" style={{ color: "var(--ds-brand)" }}>{linkedContact.full_name}</span>
+                <span className="text-[10px] shrink-0" style={{ color: "var(--ds-brand)" }}>linked</span>
+                <button type="button" onClick={unlinkContact}
+                  className="ml-1 transition-colors" style={{ color: "var(--ds-brand-medium)" }} aria-label="Unlink contact">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <input
+                ref={(el) => { (firstInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; (nameInputRef as React.MutableRefObject<HTMLInputElement | null>).current = el; }}
+                type="text" placeholder="e.g. Jordan Smith"
+                value={form.buyer_name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
+                style={BESPOKE_INPUT_STYLE} required autoComplete="off" />
             )}
-          </Field>
 
-          {/* Phone */}
-          <Field label="Phone Number">
-            <input type="tel" placeholder="e.g. +1 555 000 0000"
-              value={form.buyer_phone}
-              onChange={(e) => set("buyer_phone", e.target.value)}
-              readOnly={!!linkedContact}
-              className={`w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ds-brand)] focus:border-transparent ${linkedContact ? "bg-gray-50 text-gray-500" : ""}`} />
-          </Field>
-
-          {/* Developer */}
-          <Field label="Developer">
-            <input type="text" list="dev-list" placeholder="e.g. SMDC, Ayala Land…"
-              value={form.developer} onChange={(e) => set("developer", e.target.value)}
-              className={INPUT} />
-            <datalist id="dev-list">
-              {COMMON_DEVELOPERS.map((d) => <option key={d} value={d} />)}
-            </datalist>
-          </Field>
-
-          {/* Project / Unit */}
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={propertyType === "lot_only" ? "Subdivision" : "Project / Building"}>
-              <input type="text"
-                placeholder={propertyType === "lot_only" ? "e.g. Vermosa" : "e.g. Shore Residences"}
-                value={form.project} onChange={(e) => set("project", e.target.value)}
-                className={INPUT} />
-            </Field>
-            <Field label={propertyType === "lot_only" ? "Block & Lot" : "Unit No."}>
-              <input type="text"
-                placeholder={propertyType === "lot_only" ? "Blk 3 Lot 5" : "e.g. 12B"}
-                value={propertyType === "lot_only" ? form.block_no : form.unit_no}
-                onChange={(e) => set(propertyType === "lot_only" ? "block_no" : "unit_no", e.target.value)}
-                className={INPUT} />
-            </Field>
+            {/* Suggestions dropdown */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div ref={suggestionRef}
+                className="absolute top-full left-0 right-0 mt-1 rounded-xl border overflow-hidden z-50"
+                style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)", boxShadow: "var(--shadow-lg)" }}>
+                <p className="text-[10px] font-semibold uppercase tracking-wide px-3 pt-2.5 pb-1" style={{ color: "var(--ds-text-subtle)" }}>Existing contacts</p>
+                {suggestions.map((c) => {
+                  const latestDeal = c.deals?.[0];
+                  return (
+                    <button key={c.id} type="button"
+                      onMouseDown={(e) => { e.preventDefault(); selectContact(c); }}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 transition-colors text-left pointer-fine:hover:bg-[var(--ds-brand-softer)]">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--ds-brand-soft)" }}>
+                        <span className="text-xs font-bold" style={{ color: "var(--ds-brand)" }}>{initials(c.full_name)}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold truncate" style={{ color: "var(--ds-text-heading)" }}>{c.full_name}</p>
+                        <p className="text-xs truncate" style={{ color: "var(--ds-text-subtle)" }}>{c.phone ?? c.email ?? "No contact info"}</p>
+                      </div>
+                      {latestDeal && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0" style={{ background: "var(--ds-brand-soft)", color: "var(--ds-brand)" }}>
+                          {STAGE_LABELS[latestDeal.stage] ?? latestDeal.stage}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* ── Condo-specific fields ── */}
-          {propertyType === "condo" && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Tower Name">
-                  <input type="text" placeholder="e.g. Tower A" value={form.tower_name}
-                    onChange={(e) => set("tower_name", e.target.value)} className={INPUT} />
-                </Field>
-                <Field label="Floor Level">
-                  <input type="text" placeholder="e.g. 12th Floor" value={form.floor_level}
-                    onChange={(e) => set("floor_level", e.target.value)} className={INPUT} />
-                </Field>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Unit Type">
-                  <select value={form.unit_type} onChange={(e) => set("unit_type", e.target.value)}
-                    className={INPUT}>
-                    <option value="">Select…</option>
-                    {UNIT_TYPES.map((u) => <option key={u} value={u}>{u}</option>)}
-                  </select>
-                </Field>
-                <Field label="Unit Area (sqm)">
-                  <input type="number" inputMode="decimal" placeholder="e.g. 32" value={form.lot_area_sqm}
-                    onChange={(e) => set("lot_area_sqm", e.target.value)} min={0} className={INPUT} />
-                </Field>
-              </div>
-              <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                <div className={`relative w-9 h-5 rounded-full transition-colors ${form.parking_included ? "bg-[var(--ds-brand)]" : "bg-gray-200"}`}
-                  onClick={() => set("parking_included", !form.parking_included)}>
-                  <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.parking_included ? "translate-x-4" : "translate-x-0.5"}`} />
-                </div>
-                <span className="text-sm text-gray-700">Parking slot included</span>
-              </label>
-            </>
+          {/* Duplicate warning */}
+          {dupWarning && !linkedContact && (
+            <p className="mt-1.5 text-xs rounded-lg px-3 py-1.5 flex items-start gap-1.5" style={{ color: "var(--ds-warning-text)", background: "var(--ds-warning-bg)", border: "1px solid var(--ds-warning-border)" }}>
+              <svg className="w-3.5 h-3.5 shrink-0 mt-px" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              {dupWarning}
+            </p>
           )}
+        </FieldRow>
 
-          {/* ── House & Lot fields ── */}
-          {propertyType === "house_lot" && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Lot Area (sqm)">
-                  <input type="number" inputMode="decimal" placeholder="e.g. 120" value={form.lot_area_sqm}
-                    onChange={(e) => set("lot_area_sqm", e.target.value)} min={0} className={INPUT} />
-                </Field>
-                <Field label="Floor Area (sqm)">
-                  <input type="number" inputMode="decimal" placeholder="e.g. 80" value={form.floor_area_sqm}
-                    onChange={(e) => set("floor_area_sqm", e.target.value)} min={0} className={INPUT} />
-                </Field>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <Field label="Bedrooms">
-                  <input type="number" inputMode="numeric" placeholder="3" value={form.bedrooms}
-                    onChange={(e) => set("bedrooms", e.target.value)} min={0} max={20} className={INPUT} />
-                </Field>
-                <Field label="Bathrooms">
-                  <input type="number" inputMode="numeric" placeholder="2" value={form.bathrooms}
-                    onChange={(e) => set("bathrooms", e.target.value)} min={0} max={20} className={INPUT} />
-                </Field>
-                <Field label="Storeys">
-                  <input type="number" inputMode="numeric" placeholder="2" value={form.storeys}
-                    onChange={(e) => set("storeys", e.target.value)} min={1} max={10} className={INPUT} />
-                </Field>
-              </div>
-            </>
-          )}
+        {/* Phone */}
+        <TextField
+          label="Phone Number"
+          type="tel"
+          placeholder="e.g. +1 555 000 0000"
+          value={form.buyer_phone}
+          onChange={(v) => set("buyer_phone", v)}
+          readOnly={!!linkedContact}
+          disabled={!!linkedContact}
+        />
 
-          {/* ── Lot Only fields ── */}
-          {propertyType === "lot_only" && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Lot Area (sqm)">
-                  <input type="number" inputMode="decimal" placeholder="e.g. 200" value={form.lot_area_sqm}
-                    onChange={(e) => set("lot_area_sqm", e.target.value)} min={0} className={INPUT} />
-                </Field>
-                <Field label="Price / sqm (₱)">
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₱</span>
-                    <input type="text" inputMode="decimal" placeholder="0"
-                      value={form.price_per_sqm}
-                      onChange={(e) => set("price_per_sqm", e.target.value.replace(/[^0-9.,]/g, ""))}
-                      className={`${INPUT} pl-7`} />
-                  </div>
-                </Field>
-              </div>
-              <Field label="Lot Classification">
-                <div className="grid grid-cols-3 gap-2">
-                  {LOT_CLASSIFICATIONS.map((lc) => (
-                    <button key={lc.value} type="button" onClick={() => set("lot_classification", lc.value)}
-                      className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
-                        form.lot_classification === lc.value
-                          ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
-                          : "border-gray-300 text-gray-600 hover:border-[var(--ds-brand-medium)]"
-                      }`}>
-                      {lc.label}
-                    </button>
-                  ))}
-                </div>
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="TCT / CCT No. (optional)">
-                  <input type="text" placeholder="e.g. TCT-12345" value={form.tct_cct}
-                    onChange={(e) => set("tct_cct", e.target.value)} className={INPUT} />
-                </Field>
-                <div className="flex items-end pb-0.5">
-                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                    <div className={`relative w-9 h-5 rounded-full transition-colors ${form.corner_lot ? "bg-[var(--ds-brand)]" : "bg-gray-200"}`}
-                      onClick={() => set("corner_lot", !form.corner_lot)}>
-                      <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.corner_lot ? "translate-x-4" : "translate-x-0.5"}`} />
-                    </div>
-                    <span className="text-sm text-gray-700">Corner lot</span>
-                  </label>
-                </div>
-              </div>
-            </>
-          )}
+        {/* Developer */}
+        <div>
+          <TextField
+            label="Developer"
+            list="dev-list"
+            placeholder="e.g. SMDC, Ayala Land…"
+            value={form.developer}
+            onChange={(v) => set("developer", v)}
+          />
+          <datalist id="dev-list">
+            {COMMON_DEVELOPERS.map((d) => <option key={d} value={d} />)}
+          </datalist>
+        </div>
 
-          {/* Financing Type */}
-          <Field label="Financing Type">
-            <div className="grid grid-cols-3 gap-2">
-              {FINANCING_OPTIONS.map((opt) => (
-                <button key={opt.value} type="button" onClick={() => set("financing_type", opt.value)}
-                  className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
-                    form.financing_type === opt.value
-                      ? "bg-[var(--ds-brand)] border-[var(--ds-brand)] text-white"
-                      : "border-gray-300 text-gray-600 hover:border-[var(--ds-brand-medium)]"
-                  }`}>
-                  {opt.label}
-                </button>
-              ))}
+        {/* Project / Unit */}
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            label={propertyType === "lot_only" ? "Subdivision" : "Project / Building"}
+            placeholder={propertyType === "lot_only" ? "e.g. Vermosa" : "e.g. Shore Residences"}
+            value={form.project}
+            onChange={(v) => set("project", v)}
+          />
+          <TextField
+            label={propertyType === "lot_only" ? "Block & Lot" : "Unit No."}
+            placeholder={propertyType === "lot_only" ? "Blk 3 Lot 5" : "e.g. 12B"}
+            value={propertyType === "lot_only" ? form.block_no : form.unit_no}
+            onChange={(v) => set(propertyType === "lot_only" ? "block_no" : "unit_no", v)}
+          />
+        </div>
+
+        {/* ── Condo-specific fields ── */}
+        {propertyType === "condo" && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <TextField label="Tower Name" placeholder="e.g. Tower A" value={form.tower_name}
+                onChange={(v) => set("tower_name", v)} />
+              <TextField label="Floor Level" placeholder="e.g. 12th Floor" value={form.floor_level}
+                onChange={(v) => set("floor_level", v)} />
             </div>
-          </Field>
-
-          {/* Unit Price */}
-          <Field label={propertyType === "lot_only" ? "Total Price (₱, auto-computed)" : "Unit Price (₱)"}>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₱</span>
-              <input type="text" inputMode="decimal" placeholder="0"
-                value={form.unit_price}
-                onChange={(e) => set("unit_price", e.target.value.replace(/[^0-9.,]/g, ""))}
-                readOnly={propertyType === "lot_only" && !!form.lot_area_sqm && !!form.price_per_sqm}
-                className={`${INPUT} pl-7 ${propertyType === "lot_only" && form.lot_area_sqm && form.price_per_sqm ? "bg-gray-50 text-gray-500" : ""}`} />
+            <div className="grid grid-cols-2 gap-3">
+              <SelectField
+                label="Unit Type"
+                value={form.unit_type}
+                onChange={(v) => set("unit_type", v)}
+                options={[{ value: "", label: "Select…" }, ...UNIT_TYPES.map((u) => ({ value: u, label: u }))]}
+              />
+              <TextField label="Unit Area (sqm)" type="number" inputMode="decimal" placeholder="e.g. 32"
+                value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} min={0} />
             </div>
-          </Field>
+            <Switch on={form.parking_included} onToggle={() => set("parking_included", !form.parking_included)} label="Parking slot included" />
+          </>
+        )}
 
-          {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        {/* ── House & Lot fields ── */}
+        {propertyType === "house_lot" && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <TextField label="Lot Area (sqm)" type="number" inputMode="decimal" placeholder="e.g. 120"
+                value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} min={0} />
+              <TextField label="Floor Area (sqm)" type="number" inputMode="decimal" placeholder="e.g. 80"
+                value={form.floor_area_sqm} onChange={(v) => set("floor_area_sqm", v)} min={0} />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <TextField label="Bedrooms" type="number" inputMode="numeric" placeholder="3"
+                value={form.bedrooms} onChange={(v) => set("bedrooms", v)} min={0} max={20} />
+              <TextField label="Bathrooms" type="number" inputMode="numeric" placeholder="2"
+                value={form.bathrooms} onChange={(v) => set("bathrooms", v)} min={0} max={20} />
+              <TextField label="Storeys" type="number" inputMode="numeric" placeholder="2"
+                value={form.storeys} onChange={(v) => set("storeys", v)} min={1} max={10} />
+            </div>
+          </>
+        )}
 
-          <button type="submit" disabled={loading || !form.buyer_name.trim()}
-            className="w-full bg-[var(--ds-brand)] text-white rounded-xl py-3 text-sm font-semibold hover:bg-[var(--ds-brand-strong)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-colors mt-1">
-            {loading ? "Creating…" : "Add to Pipeline"}
-          </button>
-        </form>
-      </div>
-    </div>
+        {/* ── Lot Only fields ── */}
+        {propertyType === "lot_only" && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <TextField label="Lot Area (sqm)" type="number" inputMode="decimal" placeholder="e.g. 200"
+                value={form.lot_area_sqm} onChange={(v) => set("lot_area_sqm", v)} min={0} />
+              <TextField
+                label="Price / sqm (₱)"
+                type="text" inputMode="decimal" placeholder="0" prefix="₱"
+                value={form.price_per_sqm}
+                onChange={(v) => set("price_per_sqm", v.replace(/[^0-9.,]/g, ""))}
+              />
+            </div>
+            <FieldRow label="Lot Classification">
+              <div className="grid grid-cols-3 gap-2">
+                {LOT_CLASSIFICATIONS.map((lc) => (
+                  <button key={lc.value} type="button" onClick={() => set("lot_classification", lc.value)}
+                    className="py-2 rounded-lg text-xs font-medium border transition-colors"
+                    style={
+                      form.lot_classification === lc.value
+                        ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" }
+                        : { borderColor: "var(--ds-border-medium)", color: "var(--ds-text-body)" }
+                    }>
+                    {lc.label}
+                  </button>
+                ))}
+              </div>
+            </FieldRow>
+            <div className="grid grid-cols-2 gap-3 items-end">
+              <TextField label="TCT / CCT No. (optional)" placeholder="e.g. TCT-12345" value={form.tct_cct}
+                onChange={(v) => set("tct_cct", v)} />
+              <div className="pb-3">
+                <Switch on={form.corner_lot} onToggle={() => set("corner_lot", !form.corner_lot)} label="Corner lot" />
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Financing Type */}
+        <FieldRow label="Financing Type">
+          <div className="grid grid-cols-3 gap-2">
+            {FINANCING_OPTIONS.map((opt) => (
+              <button key={opt.value} type="button" onClick={() => set("financing_type", opt.value)}
+                className="py-2 rounded-lg text-xs font-medium border transition-colors"
+                style={
+                  form.financing_type === opt.value
+                    ? { background: "var(--ds-brand)", borderColor: "var(--ds-brand)", color: "#fff" }
+                    : { borderColor: "var(--ds-border-medium)", color: "var(--ds-text-body)" }
+                }>
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </FieldRow>
+
+        {/* Unit Price */}
+        <TextField
+          label={propertyType === "lot_only" ? "Total Price (₱, auto-computed)" : "Unit Price (₱)"}
+          type="text" inputMode="decimal" placeholder="0" prefix="₱"
+          value={form.unit_price}
+          onChange={(v) => set("unit_price", v.replace(/[^0-9.,]/g, ""))}
+          readOnly={propertyType === "lot_only" && !!form.lot_area_sqm && !!form.price_per_sqm}
+          disabled={propertyType === "lot_only" && !!form.lot_area_sqm && !!form.price_per_sqm}
+        />
+
+        {error && <p className="text-sm rounded-lg px-3 py-2" style={{ color: "var(--ds-danger-text)", background: "var(--ds-danger-bg)" }}>{error}</p>}
+
+        <button type="submit" disabled={loading || !form.buyer_name.trim()}
+          className="w-full text-white rounded-xl py-3 text-sm font-semibold active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-colors mt-1"
+          style={{ background: "var(--ds-brand)" }}>
+          {loading ? "Creating…" : "Add to Pipeline"}
+        </button>
+      </form>
+    </Sheet>
   );
 }

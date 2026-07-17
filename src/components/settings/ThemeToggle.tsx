@@ -39,18 +39,17 @@ export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="flex items-center bg-gray-100 rounded-xl p-1 gap-0.5">
+    <div className="flex items-center rounded-xl p-1 gap-0.5" style={{ background: "var(--ds-bg-medium)" }}>
       {OPTIONS.map((opt) => {
         const active = theme === opt.value;
         return (
           <button
             key={opt.value}
             onClick={() => setTheme(opt.value)}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-              active
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500 hover:text-gray-700"
-            }`}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all min-h-[36px]"
+            style={active
+              ? { background: "var(--ds-bg)", color: "var(--ds-text-heading)", boxShadow: "var(--shadow-sm)" }
+              : { color: "var(--ds-text-subtle)" }}
             aria-pressed={active}
           >
             {opt.icon}

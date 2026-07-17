@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Card from "@/components/ui/Card";
 
 interface GCashRow {
   id: string;
@@ -34,46 +35,49 @@ export default function GCashAdminTable({ rows }: Props) {
 
   if (rows.length === 0) {
     return (
-      <div className="text-center py-16 text-sm text-gray-400">
-        No pending GCash verifications.
-      </div>
+      <Card padding="md" radius="lg">
+        <p className="text-center py-8 text-sm" style={{ color: "var(--ds-text-subtle)" }}>
+          No pending GCash verifications.
+        </p>
+      </Card>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-200">
+    <Card padding="none" radius="lg" className="overflow-x-auto">
       <table className="w-full text-sm text-left">
-        <thead className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+        <thead style={{ background: "var(--ds-bg-soft)" }}>
           <tr>
-            <th className="px-4 py-3">Name / Phone</th>
-            <th className="px-4 py-3">GCash Ref #</th>
-            <th className="px-4 py-3">Submitted</th>
-            <th className="px-4 py-3">Action</th>
+            <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold" style={{ color: "var(--ds-text-subtle)" }}>Name / Phone</th>
+            <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold" style={{ color: "var(--ds-text-subtle)" }}>GCash Ref #</th>
+            <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold" style={{ color: "var(--ds-text-subtle)" }}>Submitted</th>
+            <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold" style={{ color: "var(--ds-text-subtle)" }}>Action</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody>
           {rows.map((row) => {
             const status = statuses[row.id] ?? "idle";
             return (
-              <tr key={row.id} className={status === "done" ? "bg-green-50" : "bg-white"}>
+              <tr key={row.id} style={{ borderTop: "1px solid var(--ds-border)", background: status === "done" ? "var(--ds-success-bg)" : "var(--ds-bg)" }}>
                 <td className="px-4 py-3">
-                  <p className="font-medium text-gray-900">{row.full_name ?? "—"}</p>
-                  <p className="text-xs text-gray-400">{row.phone ?? row.id}</p>
+                  <p className="font-medium" style={{ color: "var(--ds-text-heading)" }}>{row.full_name ?? "—"}</p>
+                  <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{row.phone ?? row.id}</p>
                 </td>
-                <td className="px-4 py-3 font-mono text-gray-700">
-                  {row.gcash_reference_number ?? <span className="text-gray-400 italic">none</span>}
+                <td className="px-4 py-3 font-mono" style={{ color: "var(--ds-text-body)" }}>
+                  {row.gcash_reference_number ?? <span className="italic" style={{ color: "var(--ds-text-subtle)" }}>none</span>}
                 </td>
-                <td className="px-4 py-3 text-gray-500 text-xs">{fmtDate(row.created_at)}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ds-text-subtle)" }}>{fmtDate(row.created_at)}</td>
                 <td className="px-4 py-3">
                   {status === "done" ? (
-                    <span className="text-green-600 font-semibold text-xs">Verified ✓</span>
+                    <span className="font-semibold text-xs" style={{ color: "var(--ds-success)" }}>Verified ✓</span>
                   ) : status === "error" ? (
-                    <span className="text-red-500 text-xs">Error: retry</span>
+                    <span className="text-xs" style={{ color: "var(--ds-danger)" }}>Error: retry</span>
                   ) : (
                     <button
                       disabled={status === "loading"}
                       onClick={() => verify(row.id)}
-                      className="text-xs font-semibold bg-[var(--ds-brand)] hover:bg-[var(--ds-brand-strong)] text-white px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
+                      className="text-xs font-semibold text-white px-3 py-2 rounded-lg disabled:opacity-50 transition-colors min-h-[44px]"
+                      style={{ background: "var(--ds-brand)" }}
                     >
                       {status === "loading" ? "Verifying…" : "Mark Verified"}
                     </button>
@@ -84,6 +88,6 @@ export default function GCashAdminTable({ rows }: Props) {
           })}
         </tbody>
       </table>
-    </div>
+    </Card>
   );
 }

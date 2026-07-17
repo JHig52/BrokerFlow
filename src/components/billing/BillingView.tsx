@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import GCashModal from "@/components/billing/GCashModal";
+import Card from "@/components/ui/Card";
 
 export interface BillingProfile {
   is_unlocked: boolean;
@@ -14,33 +15,80 @@ export interface BillingProfile {
 
 interface Props {
   profile: BillingProfile;
+  freeBetaMode?: boolean;
 }
 
 const LS_CHECKOUT_URL = process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? "/checkout";
 
-function statusLabel(profile: BillingProfile): { label: string; cls: string; description: string } {
-  if (!profile.is_unlocked) {
-    return { label: "Locked", cls: "bg-gray-100 text-gray-500", description: "Subscribe to unlock your account." };
-  }
+function statusLabel(profile: BillingProfile): { label: string; bg: string; text: string; description: string } {
   if (profile.subscription_status === "gcash_pending") {
     return {
       label: "Pending Verification",
-      cls: "bg-amber-100 text-amber-700",
+      bg: "var(--ds-warning-bg)",
+      text: "var(--ds-warning)",
       description: profile.payment_verified
         ? "Payment verified."
         : "GCash payment received. Our team will verify within 24 hours.",
     };
   }
-  if (profile.subscription_status === "active") {
-    return { label: "Active", cls: "bg-green-100 text-green-700", description: "Your subscription is active." };
+  if (!profile.is_unlocked) {
+    return { label: "Locked", bg: "var(--ds-bg-soft)", text: "var(--ds-text-subtle)", description: "Subscribe to unlock your account." };
   }
-  return { label: "Inactive", cls: "bg-red-100 text-red-600", description: "Subscription is inactive." };
+  if (profile.subscription_status === "active") {
+    return { label: "Active", bg: "var(--ds-success-bg)", text: "var(--ds-success)", description: "Your subscription is active." };
+  }
+  return { label: "Inactive", bg: "var(--ds-danger-bg)", text: "var(--ds-danger)", description: "Subscription is inactive." };
 }
 
-export default function BillingView({ profile }: Props) {
+export default function BillingView({ profile, freeBetaMode = false }: Props) {
   const [gcashOpen, setGcashOpen] = useState(false);
   const [localProfile, setLocalProfile] = useState(profile);
   const status = statusLabel(localProfile);
+
+  if (freeBetaMode) {
+    return (
+      <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
+        <div className="sticky top-0 z-20" style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}>
+          <div className="max-w-3xl mx-auto px-4 pt-4 pb-4">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard/settings"
+                className="p-1 -ml-1 transition-colors"
+                style={{ color: "var(--ds-text-subtle)" }}
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+              </Link>
+              <div>
+                <h1 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>Billing</h1>
+                <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>Manage your BrokerFlow subscription</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-3xl mx-auto px-4 py-5">
+          <Card padding="md" radius="lg">
+            <span
+              className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-3"
+              style={{
+                color: "var(--ds-info)",
+                background: "var(--ds-info-bg)",
+                border: "1px solid var(--ds-info-border)",
+              }}
+            >
+              Beta · Free
+            </span>
+            <h2 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>Free access — no billing right now</h2>
+            <p className="text-sm mt-1" style={{ color: "var(--ds-text-subtle)" }}>
+              BrokerFlow is free while in beta. There&apos;s nothing to manage here — pricing comes later.
+            </p>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   function handleGCashUnlocked() {
     setGcashOpen(false);
@@ -53,22 +101,23 @@ export default function BillingView({ profile }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-20">
+      <div className="sticky top-0 z-20" style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}>
         <div className="max-w-3xl mx-auto px-4 pt-4 pb-4">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard/settings"
-              className="text-gray-400 hover:text-gray-600 p-1 -ml-1 transition-colors"
+              className="p-1 -ml-1 transition-colors"
+              style={{ color: "var(--ds-text-subtle)" }}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
               </svg>
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Billing</h1>
-              <p className="text-xs text-gray-400">Manage your BrokerFlow subscription</p>
+              <h1 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>Billing</h1>
+              <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>Manage your BrokerFlow subscription</p>
             </div>
           </div>
         </div>
@@ -77,63 +126,64 @@ export default function BillingView({ profile }: Props) {
       <div className="max-w-3xl mx-auto px-4 py-5 space-y-4">
 
         {/* Status card */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5">
+        <Card padding="md" radius="lg">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Account Status</p>
-              <h2 className="text-xl font-bold text-gray-900">BrokerFlow Pro</h2>
-              <p className="text-sm text-gray-500 mt-1">{status.description}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: "var(--ds-text-subtle)" }}>Account Status</p>
+              <h2 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>BrokerFlow Pro</h2>
+              <p className="text-sm mt-1" style={{ color: "var(--ds-text-subtle)" }}>{status.description}</p>
             </div>
-            <span className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${status.cls}`}>
+            <span className="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: status.bg, color: status.text }}>
               {status.label}
             </span>
           </div>
 
           {localProfile.gcash_reference_number && (
-            <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between text-sm">
-              <span className="text-gray-500">GCash Reference</span>
-              <span className="font-mono text-xs text-gray-700 bg-gray-50 px-2 py-0.5 rounded">
+            <div className="mt-4 pt-4 flex justify-between text-sm" style={{ borderTop: "1px solid var(--ds-border)" }}>
+              <span style={{ color: "var(--ds-text-subtle)" }}>GCash Reference</span>
+              <span className="font-mono text-xs px-2 py-0.5 rounded" style={{ color: "var(--ds-text-body)", background: "var(--ds-bg-soft)" }}>
                 {localProfile.gcash_reference_number}
               </span>
             </div>
           )}
 
           {localProfile.subscription_id && (
-            <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between text-sm">
-              <span className="text-gray-500">Subscription ID</span>
-              <span className="font-mono text-xs text-gray-500 truncate max-w-[180px]">
+            <div className="mt-4 pt-4 flex justify-between text-sm" style={{ borderTop: "1px solid var(--ds-border)" }}>
+              <span style={{ color: "var(--ds-text-subtle)" }}>Subscription ID</span>
+              <span className="font-mono text-xs truncate max-w-[180px]" style={{ color: "var(--ds-text-subtle)" }}>
                 {localProfile.subscription_id}
               </span>
             </div>
           )}
-        </div>
+        </Card>
 
         {/* Actions */}
-        <div className="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100">
+        <Card padding="none" radius="lg" className="overflow-hidden">
 
           {!localProfile.is_unlocked && (
             <>
               <a
                 href={LS_CHECKOUT_URL}
-                className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors"
+                className="flex items-center justify-between px-5 py-4 transition-colors"
+                style={{ borderBottom: "1px solid var(--ds-border)" }}
               >
                 <div>
-                  <p className="text-sm font-semibold text-[var(--ds-brand)]">Subscribe (Card / PayPal)</p>
-                  <p className="text-xs text-gray-400 mt-0.5">GCash Virtual Cards accepted · ₱499/month</p>
+                  <p className="text-sm font-semibold" style={{ color: "var(--ds-brand)" }}>Subscribe (Card / PayPal)</p>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>GCash Virtual Cards accepted · ₱499/month</p>
                 </div>
-                <svg className="w-4 h-4 text-[var(--ds-brand-medium)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: "var(--ds-brand-medium)" }}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                 </svg>
               </a>
               <button
                 onClick={() => setGcashOpen(true)}
-                className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors text-left"
+                className="w-full flex items-center justify-between px-5 py-4 transition-colors text-left"
               >
                 <div>
-                  <p className="text-sm font-semibold text-gray-900">Pay via GCash Transfer</p>
-                  <p className="text-xs text-gray-400 mt-0.5">Manual transfer · audited within 24 hours</p>
+                  <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>Pay via GCash Transfer</p>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>Manual transfer · audited within 24 hours</p>
                 </div>
-                <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: "var(--ds-text-subtle)" }}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                 </svg>
               </button>
@@ -142,9 +192,9 @@ export default function BillingView({ profile }: Props) {
 
           {localProfile.is_unlocked && localProfile.subscription_status === "active" && (
             <div className="px-5 py-4">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>
                 Your subscription is managed by Lemon Squeezy. To cancel, contact{" "}
-                <a href="mailto:support@brokerflow.ph" className="text-[var(--ds-brand)] underline">
+                <a href="mailto:support@brokerflow.ph" className="underline" style={{ color: "var(--ds-brand)" }}>
                   support@brokerflow.ph
                 </a>
                 .
@@ -154,20 +204,20 @@ export default function BillingView({ profile }: Props) {
 
           {localProfile.is_unlocked && localProfile.subscription_status === "gcash_pending" && !localProfile.payment_verified && (
             <div className="px-5 py-4 flex items-start gap-3">
-              <div className="mt-0.5 w-4 h-4 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
-                <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <div className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--ds-warning-bg)" }}>
+                <div className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--ds-warning)" }} />
               </div>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm" style={{ color: "var(--ds-text-body)" }}>
                 Your GCash transfer is being audited. Your account is unlocked while we verify.
                 This usually takes less than 24 hours.
               </p>
             </div>
           )}
-        </div>
+        </Card>
 
         {/* Pricing note for locked accounts */}
         {!localProfile.is_unlocked && (
-          <p className="text-xs text-center text-gray-400 px-4">
+          <p className="text-xs text-center px-4" style={{ color: "var(--ds-text-subtle)" }}>
             ₱499/month · Cancel anytime · All major payment methods accepted
           </p>
         )}

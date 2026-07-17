@@ -21,13 +21,17 @@ export async function POST(req: NextRequest) {
 
   const admin = await createAdminClient();
 
+  // Record the reference and mark the account pending. Access is NOT granted
+  // here — an admin flips is_unlocked via /api/admin/gcash-verify after
+  // confirming the GCash payment. Granting access on an unverified, self-typed
+  // reference number is a paywall bypass.
   const { error } = await admin.from("profiles").update({
-    is_unlocked:             true,
+    is_unlocked:             false,
     payment_verified:        false,
     gcash_reference_number:  ref,
     subscription_status:     "gcash_pending",
   }).eq("id", userId);
 
   if (error) return serverError(error, "gcash-unlock");
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, status: "pending_verification" });
 }

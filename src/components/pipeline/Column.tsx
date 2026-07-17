@@ -1,6 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { Stage, Deal } from "@/types/deals";
+import { stageDotColor } from "@/components/ui/StageDot";
 import DealCard from "./DealCard";
 
 interface Props {
@@ -11,17 +12,18 @@ interface Props {
   onMarkContacted?: (id: string) => void;
   searchQuery?: string;
   overdueDealIds?: Set<string>;
+  animateEntrance?: boolean;
 }
 
-export default function Column({ stage, deals, onDelete, onArchive, onMarkContacted, searchQuery, overdueDealIds }: Props) {
+export default function Column({ stage, deals, onDelete, onArchive, onMarkContacted, searchQuery, overdueDealIds, animateEntrance }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   return (
     <div className="flex flex-col min-w-[260px] max-w-[260px] shrink-0 lg:flex-1 lg:min-w-[150px] lg:max-w-none">
       {/* Column header */}
       <div className="flex items-center gap-2 mb-3 px-1">
-        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${stage.color}`} />
-        <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide truncate">
+        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: stageDotColor(stage.id) }} />
+        <h3 className="text-xs font-semibold uppercase tracking-wide truncate" style={{ color: "var(--ds-text-body)" }}>
           {stage.label}
         </h3>
         <span className={`ml-auto text-[11px] font-medium px-1.5 py-0.5 rounded-full shrink-0 ${
@@ -38,7 +40,7 @@ export default function Column({ stage, deals, onDelete, onArchive, onMarkContac
           isOver
             ? "border-2 border-dashed border-[var(--ds-brand)] bg-[var(--ds-brand-softer)]"
             : deals.length === 0
-            ? "border-2 border-dashed border-[var(--ds-border)] hover:border-[var(--ds-brand-medium)] hover:bg-[var(--ds-bg-soft)]"
+            ? "border-2 border-dashed border-[var(--ds-border)] pointer-fine:hover:border-[var(--ds-brand-medium)] pointer-fine:hover:bg-[var(--ds-bg-soft)]"
             : "bg-[var(--ds-bg-medium)]/60"
         }`}
       >
@@ -53,6 +55,7 @@ export default function Column({ stage, deals, onDelete, onArchive, onMarkContac
               onMarkContacted={onMarkContacted}
               searchQuery={searchQuery}
               hasOverdueAction={overdueDealIds?.has(deal.id) ?? false}
+              animateEntrance={animateEntrance}
             />
           ))}
         </SortableContext>

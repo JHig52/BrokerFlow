@@ -1,0 +1,117 @@
+<style>
+  .direction-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:24px; }
+  .direction { border:1px solid #d9dce3; border-radius:18px; overflow:hidden; background:#fff; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+  .direction:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(15,23,42,.10); }
+  .direction.selected { border-color:#1e40af; box-shadow:0 0 0 3px rgba(30,64,175,.12); }
+  .preview { height:330px; padding:14px; overflow:hidden; position:relative; }
+  .direction-copy { padding:16px 18px 18px; border-top:1px solid #e8eaf0; }
+  .direction-copy h3 { margin:0 0 6px; font-size:17px; }
+  .direction-copy p { margin:0; color:#606775; font-size:13px; line-height:1.5; }
+  .tag { display:inline-flex; font-size:10px; font-weight:750; letter-spacing:.04em; padding:4px 8px; border-radius:999px; margin-bottom:10px; }
+  .mini-shell { height:100%; display:grid; grid-template-columns:54px 1fr; border-radius:12px; overflow:hidden; border:1px solid rgba(15,23,42,.12); }
+  .mini-side { padding:12px 8px; display:flex; flex-direction:column; gap:12px; }
+  .mini-logo { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:9px; font-weight:900; }
+  .nav-dot { height:7px; border-radius:99px; opacity:.55; }
+  .mini-main { padding:15px; overflow:hidden; }
+  .mini-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; }
+  .mini-title strong { font-size:15px; }
+  .mini-title button { border:0; border-radius:8px; padding:6px 8px; font-size:8px; font-weight:800; color:white; }
+  .metric-row { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:12px; }
+  .metric { padding:8px; border-radius:9px; border:1px solid; }
+  .metric b { display:block; font-size:14px; }
+  .metric span { font-size:7px; opacity:.65; }
+  .focus { border-radius:10px; padding:10px; margin-bottom:10px; }
+  .focus-head { font-size:9px; font-weight:850; display:flex; justify-content:space-between; margin-bottom:7px; }
+  .person { display:flex; align-items:center; gap:7px; padding:6px 0; border-top:1px solid rgba(100,116,139,.15); font-size:8px; }
+  .avatar { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:7px; font-weight:800; }
+  .person .name { flex:1; }
+  .person em { font-style:normal; font-size:7px; font-weight:700; }
+  .stage-rail { display:flex; gap:4px; }
+  .stage { flex:1; height:46px; border-radius:7px; padding:6px; font-size:6px; font-weight:750; }
+  .notebook { background:#f7f8fa; }
+  .notebook .mini-shell { display:block; max-width:205px; margin:auto; background:#f7f8fa; border-radius:22px; box-shadow:0 12px 28px rgba(15,23,42,.15); }
+  .phone-top { padding:14px 14px 8px; display:flex; justify-content:space-between; align-items:center; }
+  .today-card { margin:8px 12px; background:white; border-radius:14px; padding:12px; box-shadow:0 1px 3px rgba(15,23,42,.07); }
+  .today-card h4 { font-size:11px; margin:0 0 6px; }
+  .action-card { margin:7px 12px; border-radius:12px; padding:10px; font-size:8px; background:white; border:1px solid #e5e7eb; }
+  .phone-nav { position:absolute; bottom:13px; left:50%; transform:translateX(-50%); width:177px; height:36px; border-radius:11px; background:white; border:1px solid #e5e7eb; display:flex; align-items:center; justify-content:space-around; font-size:7px; }
+  .terminal { background:#0b1020; }
+  .terminal .mini-shell { border-color:#25304a; background:#101728; }
+  .terminal .mini-main { color:#e9eefc; }
+  .terminal-table { border:1px solid #27324b; border-radius:8px; overflow:hidden; }
+  .tr { display:grid; grid-template-columns:1.4fr .8fr .65fr; padding:7px 8px; font-size:7px; border-top:1px solid #222c43; }
+  .tr:first-child { border-top:0; color:#8390aa; font-weight:800; }
+  .pulse { width:6px; height:6px; border-radius:50%; display:inline-block; margin-right:4px; }
+  @media(max-width:900px){ .direction-grid{grid-template-columns:1fr;} .preview{height:300px;} }
+</style>
+
+<h2>Which structural direction should define the new BrokerFlow?</h2>
+<p class="subtitle">All three preserve the existing data and features. Choose the product personality and information density that should guide the new system.</p>
+
+<div class="direction-grid">
+  <div class="direction" data-choice="operational-command-center" onclick="toggleSelect(this)">
+    <div class="preview" style="background:#eef3fd">
+      <div class="mini-shell" style="background:#fff">
+        <div class="mini-side" style="background:#13275e">
+          <div class="mini-logo" style="background:#f7c11f;color:#13275e">BF</div>
+          <div class="nav-dot" style="background:#fff;width:32px"></div><div class="nav-dot" style="background:#fff;width:27px"></div><div class="nav-dot" style="background:#fff;width:34px"></div><div class="nav-dot" style="background:#fff;width:25px"></div>
+        </div>
+        <div class="mini-main">
+          <div class="mini-title"><strong>Good morning, James</strong><button style="background:#1e40af">+ Quick deal</button></div>
+          <div class="metric-row">
+            <div class="metric" style="border-color:#f4d56d;background:#fffaf0"><b style="color:#9a6800">3</b><span>NEED FOLLOW-UP</span></div>
+            <div class="metric" style="border-color:#bfd0f4;background:#f6f8ff"><b style="color:#1e40af">₱180K</b><span>EXPECTED COMMISSION</span></div>
+            <div class="metric" style="border-color:#bbf7d0;background:#f0fdf4"><b style="color:#15803d">2</b><span>MOVING THIS WEEK</span></div>
+          </div>
+          <div class="focus" style="background:#f8fafc;border:1px solid #e2e8f0">
+            <div class="focus-head"><span>Today’s attention</span><span style="color:#1e40af">View all</span></div>
+            <div class="person"><div class="avatar" style="background:#dce6fb;color:#1e40af">MC</div><span class="name"><b>Maria Cruz</b><br><small>Reservation docs overdue</small></span><em style="color:#b45309">2d late</em></div>
+            <div class="person"><div class="avatar" style="background:#fef3c7;color:#92400e">JR</div><span class="name"><b>Jose Reyes</b><br><small>Site visit follow-up</small></span><em style="color:#1e40af">Call</em></div>
+          </div>
+          <div class="focus-head"><span>Pipeline movement</span><span style="color:#64748b">8 stages</span></div>
+          <div class="stage-rail"><div class="stage" style="background:#f1f5f9">NEW<br><b>4</b></div><div class="stage" style="background:#dbeafe">VISIT<br><b>3</b></div><div class="stage" style="background:#ede9fe">RESERVE<br><b>2</b></div><div class="stage" style="background:#fef3c7">LOAN<br><b>1</b></div><div class="stage" style="background:#dcfce7">CLOSED<br><b>6</b></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="direction-copy"><span class="tag" style="background:#eef3fd;color:#1e40af">RECOMMENDED</span><h3>A. Operational Command Center</h3><p>Today-first hierarchy, confident navy and restrained gold, numeric emphasis, and a compact pipeline rail. Sharp, reliable, and clearly task-oriented.</p></div>
+  </div>
+
+  <div class="direction" data-choice="field-notebook" onclick="toggleSelect(this)">
+    <div class="preview notebook">
+      <div class="mini-shell">
+        <div class="phone-top"><strong style="font-size:12px">Today</strong><span style="font-size:8px;color:#64748b">Tue, Jul 15</span></div>
+        <div class="today-card" style="background:#17366f;color:white"><small style="font-size:7px;opacity:.7">YOUR MORNING</small><h4 style="font-size:14px;margin-top:4px">3 people need you</h4><span style="font-size:8px;opacity:.78">Clear these before your next site visit.</span></div>
+        <div class="action-card"><b>Call Maria Cruz</b><br><span style="color:#64748b">Reservation deadline tomorrow</span></div>
+        <div class="action-card"><b>Send inventory to Paolo</b><br><span style="color:#64748b">Looking for 2BR in Pasay</span></div>
+        <div class="action-card"><b>Complete Santos documents</b><br><span style="color:#64748b">2 of 6 still missing</span></div>
+        <div class="phone-nav"><b style="color:#1e40af">Today</b><span>Pipeline</span><span>Inventory</span><span>More</span></div>
+      </div>
+    </div>
+    <div class="direction-copy"><span class="tag" style="background:#f1f5f9;color:#475569">MOBILE-LED</span><h3>B. Field Notebook</h3><p>Large touch targets, conversational task cards, and one-thumb navigation. Best in the field, but less powerful and information-dense on desktop.</p></div>
+  </div>
+
+  <div class="direction" data-choice="brokerage-terminal" onclick="toggleSelect(this)">
+    <div class="preview terminal">
+      <div class="mini-shell">
+        <div class="mini-side" style="background:#0a0f1d;border-right:1px solid #25304a">
+          <div class="mini-logo" style="background:#2b5dd7;color:white">BF</div>
+          <div class="nav-dot" style="background:#6b7a98;width:30px"></div><div class="nav-dot" style="background:#6b7a98;width:24px"></div><div class="nav-dot" style="background:#6b7a98;width:33px"></div>
+        </div>
+        <div class="mini-main">
+          <div class="mini-title"><strong>Pipeline / Today</strong><button style="background:#2b5dd7">NEW DEAL</button></div>
+          <div class="metric-row"><div class="metric" style="border-color:#293652;background:#131d31"><b>18</b><span>ACTIVE</span></div><div class="metric" style="border-color:#293652;background:#131d31"><b style="color:#6ea0ff">₱14.2M</b><span>PIPELINE</span></div><div class="metric" style="border-color:#293652;background:#131d31"><b style="color:#f0b85a">6</b><span>STALE</span></div></div>
+          <div class="terminal-table">
+            <div class="tr"><span>CLIENT</span><span>STAGE</span><span>AGE</span></div>
+            <div class="tr"><span><i class="pulse" style="background:#f59e0b"></i>Maria Cruz</span><span>Reservation</span><span>12d</span></div>
+            <div class="tr"><span><i class="pulse" style="background:#60a5fa"></i>Jose Reyes</span><span>Site visit</span><span>4d</span></div>
+            <div class="tr"><span><i class="pulse" style="background:#a78bfa"></i>Ana Santos</span><span>CTS signed</span><span>2d</span></div>
+            <div class="tr"><span><i class="pulse" style="background:#22c55e"></i>Luis Garcia</span><span>RFO</span><span>1d</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="direction-copy"><span class="tag" style="background:#e8edf7;color:#273b63">POWER USER</span><h3>C. Brokerage Terminal</h3><p>Dense, dark, keyboard-friendly workspace with tables and command-driven navigation. Fast for experts, but less welcoming on mobile and closer to enterprise CRM.</p></div>
+  </div>
+</div>
+
+<p style="margin-top:20px;color:#64748b;font-size:13px">Click the direction that feels most like the BrokerFlow you want to build tomorrow.</p>

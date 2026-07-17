@@ -91,8 +91,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Already authed users hitting auth pages → dashboard
-  if (user && pathname.startsWith("/auth")) {
+  // Already authed users hitting auth pages → dashboard.
+  // /auth/welcome is exempt: the OTP flow pushes here immediately after
+  // verifyOtp() sets the session cookies, so the middleware would otherwise
+  // bounce the user to /dashboard before the welcome screen ever renders.
+  const AUTH_EXEMPT = ["/auth/welcome", "/auth/callback"];
+  if (user && pathname.startsWith("/auth") && !AUTH_EXEMPT.includes(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);

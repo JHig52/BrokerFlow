@@ -9,7 +9,7 @@ and get follow-up reminders — all in one place.
 - **Framework:** Next.js 16 (App Router) + TypeScript
 - **Mobile:** Expo (React Native) — build after web is stable
 - **Database + Auth:** Supabase (phone OTP, RLS, real-time)
-- **Payments:** LemonSqueezy (cards/subscriptions) + GCash manual unlock flow
+- **Payments:** LemonSqueezy (cards/subscriptions) + GCash manual unlock flow — **dormant during beta, see Monetization status below**
 - **Notifications:** Supabase Edge Functions + Expo Push
 - **Styling:** Tailwind CSS
 - **PDF Parsing:** Make.com + Google Document AI (external, no code needed)
@@ -33,7 +33,18 @@ CRM layer (contacts, interactions, deal_documents), inventory CSV import, beta c
 `/api/webhooks/lemonsqueezy` handles subscription events. GCash uses honor-system unlock
 with manual admin verification via `profiles.gcash_reference_number`.
 
-**Phases 9E, 9F, and Phase 8 (launch prep) still have open items — see below.**
+**Monetization status: the product is 100% free during beta — no paywall.** `NEXT_PUBLIC_FREE_BETA_MODE=true`
+in `.env.local` makes `getUserPlanId()` (`src/lib/subscription.ts`) return `"pro"` for every authenticated
+user, computed fresh on every call and never written to `profiles.is_unlocked` — unsetting the flag instantly
+restores real per-user gating with no data to revert. All paywall UI (`UpgradeGate`, `BlurGate`,
+`SoftUpgradeModal`, `FreeLimitModal`, `PerDealPrompt`, the Settings "Billing" nav row, the "Free plan" sidebar
+card, the per-deal ₱199 checkout prompt) has been **deleted**, since it was permanently unreachable dead code
+under this flag. The billing/payment backend (checkout page, LemonSqueezy webhook, GCash unlock + admin-verify
+routes, `/dashboard/settings/billing`) is left in place but unlinked from the main app — orphaned, not deleted,
+so gating can be reintroduced post-beta by flipping the flag back and rebuilding the removed UI with current
+pricing. Do not re-add `isFree`/`isUnlocked`/`UpgradeGate`-style gating to any screen while this flag is true.
+
+**Phases 9E and Phase 8 (launch prep) still have open items — see below.**
 
 ---
 
@@ -48,8 +59,8 @@ with manual admin verification via `profiles.gcash_reference_number`.
 - [x] Create `/api/webhooks/lemonsqueezy` to receive subscription events
 - [x] GCash manual unlock via `/api/gcash-unlock` (honor-system, admin verifies `gcash_reference_number`)
 - [x] On successful payment: update `profiles.is_unlocked` in Supabase
-- [x] Gate `/dashboard` behind active subscription check
-- [ ] **Test full loop: login → pay via LemonSqueezy → dashboard unlocks**
+- [x] Gate `/dashboard` behind active subscription check — **currently bypassed app-wide by `NEXT_PUBLIC_FREE_BETA_MODE`, see Monetization status above**
+- [ ] **Test full loop: login → pay via LemonSqueezy → dashboard unlocks** (deferred — not applicable while in free beta)
 
 ### Supabase Schema
 **Source of truth: `supabase/migrations/*.sql`** — do not trust prose schemas; they drift.
@@ -102,10 +113,10 @@ Key facts as implemented:
 
 ---
 
-## Phase 6 — Billing Management ✅
-- [x] `/dashboard/settings/billing` — current plan, next billing date
+## Phase 6 — Billing Management ✅ (dormant — see Monetization status)
+- [x] `/dashboard/settings/billing` — current plan, next billing date — page still exists, unlinked from Settings nav
 - [x] Pause / cancel / resume subscription
-- [x] Per-deal ₱199 charge at `turned_over`
+- [x] Per-deal ₱199 charge at `turned_over` — prompt UI removed, was already unreachable (no route ever set `perDealCheckoutUrl`)
 - [x] Annual plan option (`solo_yearly`) — 2 months free
 
 ---
@@ -173,13 +184,13 @@ Key facts as implemented:
 - [ ] **"Mark all as verified today" button — updates `last_updated` without re-importing**
 - [ ] **Share inventory item — pre-filled share sheet for Viber/Messenger**
 
-### 9F — Monetization Fix 🚧
+### 9F — Monetization Fix ✅ (superseded — product went 100% free during beta)
 - [x] Annual plan option exists (`solo_yearly`)
 - [x] Commission calculator ungated (no BlurGate on Commission tab)
-- [x] **Free tier cap removed** — `FREE_DEAL_LIMIT` check deleted from POST `/api/deals`; deal count UI no longer shows limit; banner gone
-- [ ] **Interaction log is gated behind BlurGate ("unlock with Solo") — decision deferred**
+- [x] **Free tier cap removed** — `FREE_DEAL_LIMIT` check deleted from both POST `/api/deals` and POST `/api/deals/[id]/duplicate`
+- [x] **Interaction log gating decision resolved: not gated.** Nothing is gated — see Monetization status above.
 - [x] **"You've earned ~₱X on this deal"** — `TurnedOverCelebration` modal fires on `turned_over` in both `DealDetailView` and `PipelineBoard`; estimates gross + after-CWT using localStorage preset or 5% default
-- [ ] **Audit which features are actually gated vs. should be free**
+- [x] **Audited which features are gated vs. free — answer: none are gated.** All `UpgradeGate`/`BlurGate`/`SoftUpgradeModal`/`FreeLimitModal`/`PerDealPrompt` call sites and the components themselves were removed as permanently-dead code under `NEXT_PUBLIC_FREE_BETA_MODE`.
 
 ---
 

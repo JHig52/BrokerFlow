@@ -1,6 +1,7 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import GCashAdminTable from "./GCashAdminTable";
+import PageHeader from "@/components/ui/PageHeader";
 
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
 
@@ -20,15 +21,21 @@ export default async function GCashAdminPage() {
 
   if (error) throw new Error(error.message);
 
+  const count = data?.length ?? 0;
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-gray-900">GCash Pending Verification</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {data?.length ?? 0} account{(data?.length ?? 0) !== 1 ? "s" : ""} awaiting manual verification
+    <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
+      <PageHeader
+        eyebrow="Admin"
+        title="GCash Verification"
+      >
+        <p className="text-sm mt-1" style={{ color: "var(--ds-text-subtle)" }}>
+          {count} account{count !== 1 ? "s" : ""} awaiting manual verification
         </p>
+      </PageHeader>
+      <div className="max-w-2xl mx-auto px-4 py-5">
+        <GCashAdminTable rows={data ?? []} />
       </div>
-      <GCashAdminTable rows={data ?? []} />
     </div>
   );
 }

@@ -3,7 +3,6 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import DealDetailView from "./DealDetailView";
 import type { DealDetail } from "@/types/deal-detail";
-import { getUserPlanId, isFree } from "@/lib/subscription";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -84,12 +83,7 @@ async function getDeal(id: string): Promise<{ deal: DealDetail } | null> {
 
 export default async function DealDetailPage({ params }: Props) {
   const { id } = await params;
-  const [result, planId] = await Promise.all([getDeal(id), getUserPlanId()]);
+  const result = await getDeal(id);
   if (!result) notFound();
-  return (
-    <DealDetailView
-      deal={result.deal}
-      isFree={isFree(planId)}
-    />
-  );
+  return <DealDetailView deal={result.deal} />;
 }

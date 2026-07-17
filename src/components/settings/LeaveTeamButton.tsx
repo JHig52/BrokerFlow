@@ -28,7 +28,8 @@ export default function LeaveTeamButton() {
     return (
       <button
         onClick={() => setConfirm(true)}
-        className="text-sm text-red-500 hover:text-red-600 font-medium"
+        className="text-sm font-medium min-h-[44px] flex items-center"
+        style={{ color: "var(--ds-danger)" }}
       >
         Leave team
       </button>
@@ -37,21 +38,23 @@ export default function LeaveTeamButton() {
 
   return (
     <div className="space-y-2">
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      <p className="text-xs text-gray-500">
+      {error && <p className="text-xs" style={{ color: "var(--ds-danger)" }}>{error}</p>}
+      <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>
         Your shared inventory will go back to private. Are you sure?
       </p>
       <div className="flex gap-2">
         <button
           onClick={handleLeave}
           disabled={leaving}
-          className="text-sm text-white bg-red-500 hover:bg-red-600 rounded-lg px-3 py-1.5 font-medium disabled:opacity-50 transition-colors"
+          className="text-sm text-white rounded-lg px-3 py-2 font-medium disabled:opacity-50 transition-colors min-h-[44px]"
+          style={{ background: "var(--ds-danger)" }}
         >
           {leaving ? "Leaving..." : "Confirm leave"}
         </button>
         <button
           onClick={() => setConfirm(false)}
-          className="text-sm text-gray-500 hover:text-gray-700"
+          className="text-sm min-h-[44px] px-2 flex items-center"
+          style={{ color: "var(--ds-text-subtle)" }}
         >
           Cancel
         </button>

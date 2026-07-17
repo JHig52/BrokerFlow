@@ -2,6 +2,10 @@
 
 import { useState, useEffect } from "react";
 import TeamInviteSection from "./TeamInviteSection";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import CountBadge from "@/components/ui/CountBadge";
+import Skeleton from "@/components/ui/Skeleton";
 
 interface Member {
   id:           string;
@@ -50,16 +54,18 @@ export default function TeamDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 pb-24">
-        <header className="bg-white border-b border-gray-100 px-5 pt-8 pb-5">
+      <div className="min-h-screen pb-24" style={{ background: "var(--ds-bg-soft)" }}>
+        <div className="px-5 pt-8 pb-5" style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}>
           <div className="max-w-2xl mx-auto">
-            <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400 mb-1">BrokerFlow</p>
-            <div className="h-7 w-24 bg-gray-100 rounded animate-pulse" />
+            <Skeleton height={10} className="w-20 mb-2" />
+            <Skeleton height={28} className="w-24" />
           </div>
-        </header>
+        </div>
         <div className="max-w-2xl mx-auto px-4 py-5 space-y-3">
           {[1, 2].map((i) => (
-            <div key={i} className="h-24 bg-white rounded-2xl border border-gray-100 animate-pulse" />
+            <Card key={i} padding="md" radius="lg">
+              <Skeleton height={16} className="w-full" />
+            </Card>
           ))}
         </div>
       </div>
@@ -67,56 +73,53 @@ export default function TeamDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-white border-b border-gray-100 px-5 pt-8 pb-5 sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto">
-          <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400 mb-1">BrokerFlow</p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 leading-none">Team</h1>
-        </div>
-      </header>
+    <div className="min-h-screen pb-24" style={{ background: "var(--ds-bg-soft)" }}>
+      <PageHeader title="Team" />
 
       <div className="max-w-2xl mx-auto px-4 py-5 space-y-4">
 
         {/* Invite section — always visible so any agent can start a team */}
-        <section className="bg-white rounded-2xl border border-gray-100 p-5">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400 mb-4">
+        <Card padding="md" radius="lg">
+          <h2 className="mb-4" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>
             Invite Members
           </h2>
           <TeamInviteSection />
-        </section>
+        </Card>
 
         {/* Member list */}
         {data?.isOwner && data.members.length > 0 && (
-          <section className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-            <div className="px-5 pt-4 pb-2">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400">
-                Members ({data.members.length})
+          <Card padding="none" radius="lg" className="overflow-hidden">
+            <div className="px-5 pt-4 pb-2 flex items-center gap-2">
+              <h2 style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>
+                Members
               </h2>
+              <CountBadge count={data.members.length} tone="neutral" />
             </div>
-            <div className="divide-y divide-gray-50">
-              {data.members.map((m) => (
-                <div key={m.id} className="flex items-center justify-between px-5 py-3.5">
+            <div>
+              {data.members.map((m, i) => (
+                <div key={m.id} className="flex items-center justify-between px-5 py-3.5" style={i > 0 ? { borderTop: "1px solid var(--ds-border)" } : undefined}>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">{m.full_name}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>{m.full_name}</p>
+                    <p className="text-xs mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>
                       {m.active_deals} active deal{m.active_deals !== 1 ? "s" : ""} &middot; Joined {formatDate(m.joined_at)}
                     </p>
                   </div>
                   <button
                     onClick={() => removeMember(m.id)}
                     disabled={removing === m.id}
-                    className="text-xs text-red-500 hover:text-red-600 disabled:opacity-50 font-medium"
+                    className="text-xs disabled:opacity-50 font-medium min-h-[44px] min-w-[44px] flex items-center justify-end"
+                    style={{ color: "var(--ds-danger)" }}
                   >
                     {removing === m.id ? "Removing..." : "Remove"}
                   </button>
                 </div>
               ))}
             </div>
-          </section>
+          </Card>
         )}
 
         {data?.isOwner && data.members.length === 0 && (
-          <p className="text-center text-sm text-gray-400 py-4">
+          <p className="text-center text-sm py-4" style={{ color: "var(--ds-text-subtle)" }}>
             No members yet. Share the invite link above to add agents to your team.
           </p>
         )}

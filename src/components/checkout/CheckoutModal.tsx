@@ -92,7 +92,8 @@ export default function CheckoutModal({ plan }: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="bg-[var(--ds-brand)] text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-[var(--ds-brand-strong)] transition-colors"
+        className="text-white px-6 py-2.5 rounded-xl font-semibold text-sm min-h-[44px] pointer-fine:hover:opacity-90 transition-colors"
+        style={{ background: "var(--ds-brand)" }}
       >
         Proceed to Payment →
       </button>
@@ -101,29 +102,31 @@ export default function CheckoutModal({ plan }: Props) {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/50"
             onClick={() => setOpen(false)}
           />
 
           {/* Sheet */}
-          <div className="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-6 shadow-xl">
+          <div className="relative w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-6 shadow-xl" style={{ background: "var(--ds-bg)" }}>
             <div className="flex items-center justify-between mb-5">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">{plan.name} Plan</h2>
-                <p className="text-sm text-gray-500">
+                <h2 className="text-lg font-bold" style={{ color: "var(--ds-text-heading)" }}>{plan.name} Plan</h2>
+                <p className="text-sm" style={{ color: "var(--ds-text-subtle)" }}>
                   {formatPhp(plan.price)}/
                   {plan.interval === "per_deal" ? "deal closed" : plan.interval}
                 </p>
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400"
+                className="p-1.5 rounded-lg min-w-[44px] min-h-[44px] flex items-center justify-center pointer-fine:hover:bg-[var(--ds-bg-soft)] transition-colors"
+                aria-label="Close"
+                style={{ color: "var(--ds-text-subtle)" }}
               >
                 <XIcon className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-sm font-medium text-gray-700 mb-3">Choose payment method</p>
+            <p className="text-sm font-medium mb-3" style={{ color: "var(--ds-text-body)" }}>Choose payment method</p>
 
             <div className="grid grid-cols-2 gap-2 mb-5">
               {PAYMENT_METHODS.map((m) => (
@@ -131,11 +134,12 @@ export default function CheckoutModal({ plan }: Props) {
                   key={m.id}
                   type="button"
                   onClick={() => setMethod(m.id)}
-                  className={`flex flex-col justify-between gap-2 p-3 rounded-xl border-2 text-left transition-all ${
+                  className={`flex flex-col justify-between gap-2 p-3 rounded-xl border-2 text-left transition-all min-h-[44px] ${
                     method === m.id
                       ? "border-[var(--ds-brand)] bg-[var(--ds-brand-softer)]"
-                      : "border-gray-200 hover:border-gray-300"
+                      : "pointer-fine:hover:border-[var(--ds-brand-medium)]"
                   }`}
+                  style={method !== m.id ? { borderColor: "var(--ds-border)" } : undefined}
                 >
                   {/* Logo row */}
                   <div className="h-6 flex items-center">
@@ -164,21 +168,22 @@ export default function CheckoutModal({ plan }: Props) {
                   </div>
                   {/* Label + desc */}
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">{m.label}</p>
-                    <p className="text-xs text-gray-400">{m.desc}</p>
+                    <p className="text-sm font-semibold" style={{ color: "var(--ds-text-heading)" }}>{m.label}</p>
+                    <p className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{m.desc}</p>
                   </div>
                 </button>
               ))}
             </div>
 
             {error && (
-              <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 mb-4">{error}</p>
+              <p className="text-sm rounded-lg px-3 py-2 mb-4" style={{ color: "var(--ds-danger)", background: "var(--ds-danger-bg)" }}>{error}</p>
             )}
 
             <button
               onClick={handlePay}
               disabled={!method || loading}
-              className="w-full bg-[var(--ds-brand)] text-white rounded-xl py-3 font-semibold text-sm hover:bg-[var(--ds-brand-strong)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full text-white rounded-xl py-3 font-semibold text-sm min-h-[44px] pointer-fine:hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              style={{ background: "var(--ds-brand)" }}
             >
               {loading
                 ? "Redirecting to payment…"
@@ -187,7 +192,7 @@ export default function CheckoutModal({ plan }: Props) {
                 : "Select a payment method"}
             </button>
 
-            <p className="mt-3 text-center text-xs text-gray-400">
+            <p className="mt-3 text-center text-xs" style={{ color: "var(--ds-text-subtle)" }}>
               Secured by PayMongo · No card stored on our servers
             </p>
           </div>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { formatPhp } from "@/types/plans";
+import Card from "@/components/ui/Card";
 
 export interface BrokerPayload {
   token: string;
@@ -27,17 +28,6 @@ export interface BrokerPayload {
     is_stale:         boolean;
   }>;
 }
-
-const STAGE_COLORS: Record<string, string> = {
-  new_lead:             "bg-slate-100 text-slate-600",
-  site_visit_scheduled: "bg-sky-100 text-sky-700",
-  site_visit_done:      "bg-blue-100 text-blue-700",
-  reservation_fee_paid: "bg-violet-100 text-violet-700",
-  cts_signed:           "bg-purple-100 text-purple-700",
-  loan_financing:       "bg-amber-100 text-amber-700",
-  rfo:                  "bg-orange-100 text-orange-700",
-  turned_over:          "bg-emerald-100 text-emerald-700",
-};
 
 function daysAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -114,32 +104,33 @@ export default function BrokerView({
   const activeStages = by_stage.filter((s) => s.count > 0);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-4 py-4">
+      <header className="px-4 py-4" style={{ background: "var(--ds-bg)", borderBottom: "1px solid var(--ds-border)" }}>
         <div className="max-w-2xl mx-auto">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-0.5">
+              <p className="text-xs uppercase tracking-wide font-medium mb-0.5" style={{ color: "var(--ds-text-subtle)" }}>
                 Agent Pipeline
               </p>
-              <h1 className="text-xl font-bold text-gray-900">{agent.full_name}</h1>
+              <h1 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>{agent.full_name}</h1>
               {!isAuthenticated && (
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>
                   Live view · Link expires in {expiresIn} day{expiresIn !== 1 ? "s" : ""}
                 </p>
               )}
             </div>
             {!isAuthenticated && <button
               onClick={copyLink}
-              className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 active:scale-95 transition-all"
+              className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm transition-all active:scale-95"
+              style={{ borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
             >
               {copied ? (
                 <>
-                  <svg className="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ color: "var(--ds-success)" }}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-emerald-600 font-medium">Copied!</span>
+                  <span className="font-medium" style={{ color: "var(--ds-success)" }}>Copied!</span>
                 </>
               ) : (
                 <>
@@ -154,7 +145,8 @@ export default function BrokerView({
             {isAuthenticated && (
               <Link
                 href="/dashboard/broker"
-                className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 active:scale-95 transition-all"
+                className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm transition-all active:scale-95"
+                style={{ borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -175,42 +167,42 @@ export default function BrokerView({
             { label: "Turned Over",    value: summary.closed_deals,                  sub: "completed deals"    },
             { label: "Need Follow-up", value: summary.stale_deals,  danger: summary.stale_deals > 0, sub: "3+ days no update" },
           ].map(({ label, value, sub, danger }) => (
-            <div key={label} className="bg-white rounded-xl border border-gray-100 p-3 shadow-sm">
-              <p className="text-xs text-gray-400 font-medium">{label}</p>
-              <p className={`text-xl font-bold mt-0.5 ${danger ? "text-amber-500" : "text-gray-900"}`}>
+            <Card key={label} padding="sm" radius="base">
+              <p className="text-xs font-medium" style={{ color: "var(--ds-text-subtle)" }}>{label}</p>
+              <p className="text-xl font-bold mt-0.5 tnums" style={{ color: danger ? "var(--ds-warning)" : "var(--ds-text-heading)" }}>
                 {value}
               </p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{sub}</p>
-            </div>
+              <p className="text-[10px] mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>{sub}</p>
+            </Card>
           ))}
         </div>
 
         {/* Pipeline by stage */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <Card padding="none" radius="base" className="overflow-hidden">
           <div className="px-4 pt-4 pb-2">
-            <h2 className="text-sm font-semibold text-gray-700">Pipeline Breakdown</h2>
+            <h2 className="text-sm font-semibold" style={{ color: "var(--ds-text-body)" }}>Pipeline Breakdown</h2>
           </div>
-          <div className="divide-y divide-gray-50">
-            {by_stage.map(({ stage, label, count, value }) => {
+          <div>
+            {by_stage.map(({ stage, label, count, value }, i) => {
               const pct = count === 0 ? 0 : Math.round((count / maxCount) * 100);
               return (
-                <div key={stage} className="px-4 py-2.5 flex items-center gap-3">
+                <div key={stage} className="px-4 py-2.5 flex items-center gap-3" style={i > 0 ? { borderTop: "1px solid var(--ds-border)" } : undefined}>
                   <div className="w-28 flex-shrink-0">
-                    <p className="text-xs text-gray-600 leading-tight">{label}</p>
+                    <p className="text-xs leading-tight" style={{ color: "var(--ds-text-body)" }}>{label}</p>
                   </div>
                   <div className="flex-1 flex items-center gap-2">
-                    <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--ds-bg-medium)" }}>
                       <div
-                        className={`h-full rounded-full transition-all ${count > 0 ? "bg-blue-500" : ""}`}
-                        style={{ width: `${pct}%` }}
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${pct}%`, background: count > 0 ? "var(--ds-brand)" : "transparent" }}
                       />
                     </div>
-                    <span className={`text-xs font-semibold w-4 text-right ${count > 0 ? "text-gray-800" : "text-gray-300"}`}>
+                    <span className="text-xs font-semibold w-4 text-right tnums" style={{ color: count > 0 ? "var(--ds-text-heading)" : "var(--ds-text-subtle)" }}>
                       {count}
                     </span>
                   </div>
                   <div className="w-20 text-right">
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-[10px]" style={{ color: "var(--ds-text-subtle)" }}>
                       {value > 0 ? formatPhp(value) : "—"}
                     </span>
                   </div>
@@ -219,82 +211,83 @@ export default function BrokerView({
             })}
           </div>
           {activeStages.length === 0 && (
-            <p className="px-4 pb-4 text-sm text-gray-400">No deals in pipeline yet.</p>
+            <p className="px-4 pb-4 text-sm" style={{ color: "var(--ds-text-subtle)" }}>No deals in pipeline yet.</p>
           )}
-        </section>
+        </Card>
 
         {/* Recent deals */}
         {recent_deals.length > 0 && (
-          <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <Card padding="none" radius="base" className="overflow-hidden">
             <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-700">Recent Deals</h2>
-              <span className="text-xs text-gray-400">{recent_deals.length} shown</span>
+              <h2 className="text-sm font-semibold" style={{ color: "var(--ds-text-body)" }}>Recent Deals</h2>
+              <span className="text-xs" style={{ color: "var(--ds-text-subtle)" }}>{recent_deals.length} shown</span>
             </div>
-            <div className="divide-y divide-gray-50">
-              {recent_deals.map((deal) => (
-                <div key={deal.id} className="px-4 py-3 flex items-start gap-3">
+            <div>
+              {recent_deals.map((deal, i) => (
+                <div key={deal.id} className="px-4 py-3 flex items-start gap-3" style={i > 0 ? { borderTop: "1px solid var(--ds-border)" } : undefined}>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-medium text-gray-900 truncate">{deal.buyer_name}</p>
+                      <p className="text-sm font-medium truncate" style={{ color: "var(--ds-text-heading)" }}>{deal.buyer_name}</p>
                       {deal.is_stale && (
-                        <span className="text-[10px] text-amber-600 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 font-medium flex-shrink-0">
-                          ⚠ Stale
+                        <span className="text-[10px] rounded px-1.5 py-0.5 font-medium flex-shrink-0" style={{ color: "var(--ds-warning)", background: "var(--ds-warning-bg)", border: "1px solid var(--ds-warning)" }}>
+                          Stale
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400 truncate mt-0.5">
+                    <p className="text-xs truncate mt-0.5" style={{ color: "var(--ds-text-subtle)" }}>
                       {[deal.developer, deal.project].filter(Boolean).join(" · ") || "No project"}
                     </p>
-                    <p className="text-[10px] text-gray-400 mt-1">
+                    <p className="text-[10px] mt-1" style={{ color: "var(--ds-text-subtle)" }}>
                       Updated {daysAgo(deal.last_stage_change)}
                     </p>
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${STAGE_COLORS[deal.stage] ?? "bg-gray-100 text-gray-600"}`}>
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: "var(--ds-bg-soft)", color: "var(--ds-text-body)" }}>
                       {deal.stage_label}
                     </span>
                     {deal.unit_price != null && deal.unit_price > 0 && (
-                      <p className="text-xs text-gray-400 mt-1">{formatPhp(deal.unit_price)}</p>
+                      <p className="text-xs mt-1" style={{ color: "var(--ds-text-subtle)" }}>{formatPhp(deal.unit_price)}</p>
                     )}
                   </div>
                 </div>
               ))}
             </div>
-          </section>
+          </Card>
         )}
 
         {/* Team upgrade CTA — only shown to non-authenticated visitors */}
         {!isAuthenticated && (
-          <section className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl p-5 text-white shadow-md">
+          <Card padding="md" radius="base" className="text-white" style={{ background: "var(--ds-brand)" }}>
             <h2 className="text-base font-bold mb-1">Track your whole team in one place</h2>
-            <p className="text-sm text-blue-100 mb-4 leading-relaxed">
+            <p className="text-sm mb-4 leading-relaxed" style={{ color: "rgba(255,255,255,0.85)" }}>
               BrokerFlow Team gives you a live view of all your agents&apos; pipelines, deal progress,
               and follow-up alerts, starting at ₱1,799/month for up to 8 agents.
             </p>
             <a
               href="/checkout?plan=team"
-              className="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-4 py-2.5 rounded-lg hover:bg-blue-50 active:scale-95 transition-all shadow-sm"
+              className="inline-flex items-center gap-2 font-semibold text-sm px-4 py-2.5 rounded-lg active:scale-95 transition-all"
+              style={{ background: "#fff", color: "var(--ds-brand)" }}
             >
               Get BrokerFlow Team
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </a>
-          </section>
+          </Card>
         )}
 
         {/* Save to dashboard — only for unauthenticated visitors */}
         {!isAuthenticated && (
-          <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-            <h2 className="text-sm font-semibold text-gray-800 mb-1">Already on BrokerFlow?</h2>
-            <p className="text-xs text-gray-500 mb-3">
+          <Card padding="md" radius="base">
+            <h2 className="text-sm font-semibold mb-1" style={{ color: "var(--ds-text-heading)" }}>Already on BrokerFlow?</h2>
+            <p className="text-xs mb-3" style={{ color: "var(--ds-text-subtle)" }}>
               Save this agent to your broker dashboard to track their pipeline anytime. No token needed.
             </p>
             {claimMsg && (
-              <p className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2 mb-3">{claimMsg}</p>
+              <p className="text-xs rounded-lg px-3 py-2 mb-3" style={{ color: "var(--ds-danger)", background: "var(--ds-danger-bg)" }}>{claimMsg}</p>
             )}
             {invite.is_claimed ? (
-              <div className="flex items-center gap-2 text-xs text-emerald-600">
+              <div className="flex items-center gap-2 text-xs" style={{ color: "var(--ds-success)" }}>
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -304,18 +297,19 @@ export default function BrokerView({
               <button
                 onClick={claimDashboard}
                 disabled={claiming}
-                className="w-full py-2.5 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 active:scale-95 transition-all disabled:opacity-50"
+                className="w-full py-2.5 rounded-lg border text-sm font-medium transition-all active:scale-95 disabled:opacity-50"
+                style={{ borderColor: "var(--ds-border)", color: "var(--ds-text-body)" }}
               >
                 {claiming ? "Saving…" : "Save to My Dashboard"}
               </button>
             )}
-          </section>
+          </Card>
         )}
 
         {/* Footer */}
-        <p className="text-center text-xs text-gray-400 pb-4">
+        <p className="text-center text-xs pb-4" style={{ color: "var(--ds-text-subtle)" }}>
           Powered by{" "}
-          <Link href="/" className="underline underline-offset-2 hover:text-gray-600">
+          <Link href="/" className="underline underline-offset-2">
             BrokerFlow
           </Link>
           {" "}· Read-only view for brokers
