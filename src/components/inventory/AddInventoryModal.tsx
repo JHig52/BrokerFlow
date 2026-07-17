@@ -96,16 +96,16 @@ export default function AddInventoryModal({ projectId, onClose, onAdded }: Props
         <TextField
           label="Price per sqm"
           value={pricePerSqm}
-          onChange={(v) => setPricePerSqm(v.replace(/[^0-9.,]/g, ""))}
-          inputMode="decimal"
+          onChange={(v) => setPricePerSqm(v)}
           prefix="₱"
+          money
         />
         <TextField
           label="Base Price"
           value={basePrice}
-          onChange={(v) => setBasePrice(v.replace(/[^0-9.,]/g, ""))}
-          inputMode="decimal"
+          onChange={(v) => setBasePrice(v)}
           prefix="₱"
+          money
         />
         {error && <p className="text-sm" style={{ color: "var(--ds-danger-text)" }}>{error}</p>}
         <button

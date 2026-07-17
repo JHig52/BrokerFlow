@@ -139,8 +139,8 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
 
   return (
     <div className="rounded-2xl border p-5" style={{ background: "var(--ds-bg)", borderColor: "var(--ds-border)" }}>
-      <div className="flex items-center justify-between mb-1">
-        <h2 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>Commission Calculator</h2>
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="uppercase" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Commission Calculator</h2>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowPresets((v) => !v)}
@@ -231,10 +231,10 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
         <TextField
           label="Unit Price (₱)"
           prefix="₱"
-          inputMode="numeric"
-          value={unitPrice === 0 ? "" : unitPrice.toLocaleString("en-PH")}
+          money
+          value={unitPrice === 0 ? "" : String(unitPrice)}
           onChange={(v) => {
-            const raw = parseFloat(v.replace(/,/g, ""));
+            const raw = parseFloat(v);
             setUnitPrice(isNaN(raw) ? 0 : raw);
           }}
           placeholder="0"
@@ -312,7 +312,7 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
         )}
         <div className="h-px my-1" style={{ background: "var(--ds-border)" }} />
         <div className="flex items-center justify-between pt-1">
-          <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ds-text-subtle)" }}>Your Take-Home</span>
+          <span className="uppercase" style={{ font: "var(--text-eyebrow)", letterSpacing: "var(--tracking-widest)", color: "var(--ds-text-subtle)" }}>Your Take-Home</span>
           <span
             className="tnums"
             style={{ font: "var(--text-metric-lg)", fontFamily: "var(--font-mono)", color: "var(--ds-brand)" }}
