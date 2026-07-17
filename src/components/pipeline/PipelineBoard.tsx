@@ -8,6 +8,7 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { STAGES, type Deal, type StageId } from "@/types/deals";
+import { isLocalDateDueOrPast } from "@/lib/date";
 import { stageDotColor } from "@/components/ui/StageDot";
 import SummaryStrip from "./SummaryStrip";
 import PipelineToolbar, { type SortKey } from "./PipelineToolbar";
@@ -78,7 +79,7 @@ export default function PipelineBoard({ initialDeals }: Props) {
         .filter((f) => {
           if (f.reason !== "next_action") return false;
           if (!f.next_action_date) return false;
-          return new Date(f.next_action_date) <= today;
+          return isLocalDateDueOrPast(f.next_action_date, today);
         })
         .map((f) => f.id)
     );
