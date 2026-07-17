@@ -211,6 +211,9 @@ export default function PipelineBoard({ initialDeals }: Props) {
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       savedStages.current.set(id, stage);
+      // Re-apply the optimistic move so a Retry (which runs after rollback)
+      // puts the card back in the correct column without a full-page refresh.
+      setDeals((prev) => prev.map((d) => (d.id === id ? { ...d, stage } : d)));
       if (stage === "turned_over") {
         const deal = deals.find((d) => d.id === id);
         setTurnedOverCelebration({ dealName: data.buyer_name ?? "this deal", unitPrice: deal?.unitPrice });
