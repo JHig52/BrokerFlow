@@ -15,6 +15,18 @@ interface ContactSuggestion {
   deals?: { id: string; stage: string; developer?: string; project?: string }[];
 }
 
+interface LotCategoryOption {
+  id: string;
+  label: string;
+}
+
+interface ProjectOption {
+  id: string;
+  developer: string;
+  name: string;
+  lot_categories: LotCategoryOption[];
+}
+
 interface Props {
   onClose: () => void;
   onDealAdded: (deal: Deal) => void;
@@ -95,6 +107,21 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [propertyType, setPropertyType] = useState<PropertyType>("condo");
+
+  // Optional inventory link — lets the agent tie this deal to a real lot
+  // category so its availability count reflects the reservation automatically.
+  const [projectOptions, setProjectOptions] = useState<ProjectOption[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [selectedLotCategoryId, setSelectedLotCategoryId] = useState("");
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: ProjectOption[]) => setProjectOptions(data ?? []))
+      .catch(() => {});
+  }, []);
+
+  const selectedProject = projectOptions.find((p) => p.id === selectedProjectId);
 
   const [form, setForm] = useState({
     buyer_name:     "",
@@ -236,6 +263,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     };
 
     if (linkedContact) payload.contact_id = linkedContact.id;
+    if (selectedLotCategoryId) payload.lot_category_id = selectedLotCategoryId;
 
     if (form.buyer_phone.trim()) {
       const raw = form.buyer_phone.replace(/\D/g, "");
@@ -436,6 +464,32 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
             onChange={(v) => set(propertyType === "lot_only" ? "block_no" : "unit_no", v)}
           />
         </div>
+
+        {/* Optional inventory link — ties this deal to a real lot category so
+            availability reflects the reservation automatically. */}
+        {projectOptions.length > 0 && (
+          <div className="grid grid-cols-2 gap-3">
+            <SelectField
+              label="Link to Inventory (optional)"
+              value={selectedProjectId}
+              onChange={(v) => { setSelectedProjectId(v); setSelectedLotCategoryId(""); }}
+              options={[
+                { value: "", label: "None" },
+                ...projectOptions.map((p) => ({ value: p.id, label: `${p.developer} — ${p.name}` })),
+              ]}
+            />
+            <SelectField
+              label="Lot Type"
+              value={selectedLotCategoryId}
+              onChange={setSelectedLotCategoryId}
+              disabled={!selectedProject}
+              options={[
+                { value: "", label: "None" },
+                ...(selectedProject?.lot_categories ?? []).map((c) => ({ value: c.id, label: c.label })),
+              ]}
+            />
+          </div>
+        )}
 
         {/* ── Condo-specific fields ── */}
         {propertyType === "condo" && (
