@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/redirect";
+import { buildEmailRedirectTo } from "@/lib/auth/emailRedirect";
 
 const RESEND_COOLDOWN = 30;
 
@@ -107,7 +108,13 @@ export default function VerifyForm() {
     if (cooldown > 0 || !email) return;
     setError("");
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: buildEmailRedirectTo(window.location.origin, next),
+      },
+    });
     if (error) {
       setError(error.message);
       return;
