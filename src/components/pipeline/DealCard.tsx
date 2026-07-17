@@ -146,7 +146,7 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        className={`deal-card rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group ${
+        className={`deal-card rounded-2xl border p-3.5 cursor-grab active:cursor-grabbing select-none touch-none transition-[border-color,box-shadow,transform] duration-200 group pointer-fine:hover:shadow-[var(--shadow-md)] ${
           animateEntrance ? "deal-card-enter" : ""
         } ${
           isDragging ? "is-dragging shadow-xl rotate-1 scale-105" : ""
@@ -187,6 +187,17 @@ export default function DealCard({ deal, isDragging, onDelete, onArchive, onMark
               <Icon name="contacts" size={12} />
             </Link>
           )}
+
+          {/* Edit affordance — always faintly visible on touch (no hover to rely on),
+              fades in on hover for mouse/trackpad. Decorative: the whole card is
+              already a Link to the deal, this just signals that. */}
+          <span
+            className="shrink-0 mt-1 pointer-events-none pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity duration-150"
+            style={{ color: "var(--ds-text-subtle)" }}
+            aria-hidden="true"
+          >
+            <Icon name="edit" size={12} />
+          </span>
 
           {/* 3-dot menu */}
           {(onDelete || onArchive) && (
