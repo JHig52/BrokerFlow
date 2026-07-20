@@ -48,7 +48,7 @@ export default function CheckoutPage() {
               You already have full access.
             </h1>
             <p className="text-sm text-gray-500 leading-relaxed">
-              This is a free beta — no card, no GCash needed. Pricing comes later.
+              This is a free beta. No card, no GCash needed. Pricing comes later.
             </p>
             <a
               href="/dashboard"
@@ -156,7 +156,7 @@ export default function CheckoutPage() {
                 ) : (
                   <div className="w-full py-4 bg-gray-50 border border-gray-200 rounded-xl text-center">
                     <p className="text-sm font-semibold text-gray-700">Payments launching soon</p>
-                    <p className="text-xs text-gray-400 mt-1">You&apos;re in the beta — message me directly to get unlocked.</p>
+                    <p className="text-xs text-gray-400 mt-1">You&apos;re in the beta. Message me directly to get unlocked.</p>
                   </div>
                 )}
                 <p className="text-xs text-gray-400 text-center">Free access during the trial period.</p>

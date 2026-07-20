@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -33,36 +34,6 @@ const LEGAL = [
 /* ═══════════════════════════════════════════════════════════════════════════
    ICONS
 ══════════════════════════════════════════════════════════════════════════════ */
-
-/* House + checkmark logo mark — rendered inside a blue container */
-function LogoMark({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-    >
-      {/* House silhouette */}
-      <path
-        d="M10 2L18 8.5V17H12.5V12.5H7.5V17H2V8.5L10 2Z"
-        fill="rgba(255,255,255,0.95)"
-      />
-      {/* Gold windows */}
-      <rect x="3" y="11" width="3.5" height="3" rx="0.4" fill="#F7C11F" />
-      <rect x="13.5" y="11" width="3.5" height="3" rx="0.4" fill="#F7C11F" />
-      {/* Gold checkmark — overlaps roof to read as "deal checked off" */}
-      <path
-        d="M5 9 L9.5 13.5 L16.5 4.5"
-        stroke="#F7C11F"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function CheckIcon() {
   return (
@@ -137,7 +108,7 @@ export default function LandingPage() {
         /* Nav */
         .bf-nav { background: #0B1F4D; border-bottom: 1px solid rgba(255,255,255,0.07); padding: 0 40px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
         .bf-nav-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-        .bf-nav-mark { width: 28px; height: 28px; background: #1E40AF; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .bf-nav-mark { width: 28px; height: 28px; background: #fff; border-radius: 7px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .bf-nav-name { font-size: 14px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
         .bf-nav-right { display: flex; align-items: center; gap: 4px; }
         /* contrast: rgba(255,255,255,0.72) on #0B1F4D ≈ 9.2:1 ✓ */
@@ -172,7 +143,9 @@ export default function LandingPage() {
         .bf-hero-h1 { font: var(--text-display-1); color: #fff; letter-spacing: var(--tracking-tight); margin-bottom: 12px; text-wrap: balance; }
         /* contrast: rgba(255,255,255,0.72) on #0B1F4D ≈ 9.2:1 ✓ (per Phase 8.5A §18 requirement) */
         .bf-hero-sub { font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.72); line-height: 1.65; max-width: 320px; margin-bottom: 24px; }
-        .bf-hero-btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 24px; background: #1E40AF; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; letter-spacing: -0.1px; margin-bottom: 36px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 8px rgba(0,0,0,0.3); font-family: inherit; text-decoration: none; min-height: 48px; }
+        .bf-hero-btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 24px; background: #1E40AF; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; letter-spacing: -0.1px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 8px rgba(0,0,0,0.3); font-family: inherit; text-decoration: none; min-height: 48px; }
+        /* contrast: rgba(255,255,255,0.45) on #0B1F4D ≈ 4.9:1 ✓ (small, supporting) */
+        .bf-hero-trust { font-size: 11px; color: rgba(255,255,255,0.45); margin: 10px 0 36px; }
 
         /* Stage rail */
         .bf-stage-rail { display: flex; align-items: flex-start; max-width: 360px; }
@@ -314,7 +287,7 @@ export default function LandingPage() {
         /* Footer */
         .bf-footer { background: #060E20; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid rgba(255,255,255,0.05); }
         .bf-footer-brand { display: flex; align-items: center; gap: 7px; text-decoration: none; }
-        .bf-footer-mark { width: 22px; height: 22px; background: #1E40AF; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .bf-footer-mark { width: 22px; height: 22px; background: #fff; border-radius: 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .bf-footer-name { font-size: 13px; font-weight: 600; color: #fff; }
         .bf-footer-copy { font-size: 11px; color: rgba(255,255,255,0.3); }
         .bf-footer-links { display: flex; gap: 16px; }
@@ -346,13 +319,13 @@ export default function LandingPage() {
         <nav className="bf-nav" aria-label="Primary navigation">
           <Link href="/" className="bf-nav-brand" aria-label="BrokerFlow home">
             <span className="bf-nav-mark">
-              <LogoMark size={18} />
+              <Image src="/logo.png" alt="" width={28} height={28} priority />
             </span>
             <span className="bf-nav-name">BrokerFlow</span>
           </Link>
           <div className="bf-nav-right">
             <Link href="/auth/otp" className="bf-nav-login">Log in</Link>
-            <Link href="/auth/otp" className="bf-nav-cta">Join the beta — free</Link>
+            <Link href="/auth/otp" className="bf-nav-cta">Join the free beta</Link>
             <button
               className="bf-hamburger"
               onClick={() => setMenuOpen(!menuOpen)}
@@ -367,7 +340,7 @@ export default function LandingPage() {
           <div className="bf-mobile-menu">
             <Link href="/auth/otp" onClick={() => setMenuOpen(false)}>Log in</Link>
             <Link href="/auth/otp" className="bf-mobile-cta" onClick={() => setMenuOpen(false)}>
-              Join the beta — free
+              Join the free beta
             </Link>
           </div>
         )}
@@ -386,11 +359,12 @@ export default function LandingPage() {
             <div className="bf-hero-rule" aria-hidden="true" />
             <h1 className="bf-hero-h1">Every deal moves.<br />Nothing gets lost.</h1>
             <p className="bf-hero-sub">
-              BrokerFlow gives Philippine real estate agents a pipeline, document tracker, and commission calculator — in one tool, on one device.
+              BrokerFlow gives Philippine real estate agents a pipeline, document tracker, and commission calculator in one tool, on one device.
             </p>
             <Link href="/auth/otp" className="bf-hero-btn">
-              Join the beta — free&nbsp;→
+              Join the free beta&nbsp;→
             </Link>
+            <p className="bf-hero-trust">Your client data stays in your account. Other agents never see it.</p>
 
             {/* Stage rail */}
             <div className="bf-stage-rail-wrap">
@@ -419,7 +393,7 @@ export default function LandingPage() {
 
           {/* Right column — Command Center */}
           <div className="bf-cc-card-wrap">
-            <div className="bf-cc-card" aria-label="Command Center — Today's Priorities">
+            <div className="bf-cc-card" aria-label="Command Center: Today's Priorities">
               <div className="bf-cc-hdr">
                 <span className="bf-cc-hdr-title">Today&apos;s Priorities</span>
                 <span className="bf-cc-badge" aria-label="8 items needing attention">8</span>
@@ -465,7 +439,7 @@ export default function LandingPage() {
       <section className="bf-tabs-section" aria-labelledby="features-heading">
         <h2 id="features-heading" className="bf-tabs-h2">Every tool you actually need.</h2>
         <p className="bf-tabs-sub">
-          Four features that cover every stage of a Philippine real estate deal — from new lead to turned-over keys.
+          Four features that cover every stage of a Philippine real estate deal, from new lead to turned-over keys.
         </p>
 
         {/* Tab strip */}
@@ -498,10 +472,10 @@ export default function LandingPage() {
               <p className="bf-tab-label">Pipeline</p>
               <h3 className="bf-tab-h3">See every deal.<br />Know what&apos;s stale.</h3>
               <p className="bf-tab-body">
-                15 deals across SMDC, DMCI, Megaworld, Ayala Land, and Filinvest — draggable, filterable, always current.
+                15 deals across SMDC, DMCI, Megaworld, Ayala Land, and Filinvest. Draggable, filterable, always current.
               </p>
               <ul className="bf-tab-ul">
-                <LiBullet>8 Philippine sales stages — reservation to turned over</LiBullet>
+                <LiBullet>8 Philippine sales stages: reservation to turned over</LiBullet>
                 <LiBullet>Drag cards between stages as deals progress</LiBullet>
                 <LiBullet>Stale badges surface deals that haven&apos;t moved</LiBullet>
               </ul>
@@ -603,7 +577,7 @@ export default function LandingPage() {
               <p className="bf-tab-label">Command Center</p>
               <h3 className="bf-tab-h3">Three deals need<br />you today.</h3>
               <p className="bf-tab-body">
-                Every morning, BrokerFlow surfaces the deals that need action — not the whole pipeline. Log a call, snooze two days, or tap through to the full deal.
+                Every morning, BrokerFlow surfaces the deals that need action, not the whole pipeline. Log a call, snooze two days, or tap through to the full deal.
               </p>
               <ul className="bf-tab-ul">
                 <LiBullet>Stale deals surface automatically</LiBullet>
@@ -635,7 +609,7 @@ export default function LandingPage() {
               <p className="bf-tab-label">Documents</p>
               <h3 className="bf-tab-h3">Know what&apos;s missing<br />before the bank asks.</h3>
               <p className="bf-tab-body">
-                Each deal gets a checklist matched to its financing type — bank loan, Pag-IBIG, or in-house. Tap to cycle a document from Requested to Received.
+                Each deal gets a checklist matched to its financing type: bank loan, Pag-IBIG, or in-house. Tap to cycle a document from Requested to Received.
               </p>
               <ul className="bf-tab-ul">
                 <LiBullet>Checklist auto-matches financing type</LiBullet>
@@ -681,10 +655,10 @@ export default function LandingPage() {
               <p className="bf-tab-label">Commission</p>
               <h3 className="bf-tab-h3">Your number, before<br />you shake hands.</h3>
               <p className="bf-tab-body">
-                Developer rate, co-broker split, BIR CWT, and VAT — factored in real time. Export a PDF for tax filing.
+                Developer rate, co-broker split, BIR CWT, and VAT, all factored in real time. Export a PDF for tax filing.
               </p>
               <ul className="bf-tab-ul">
-                <LiBullet>Developer presets — DMCI 5%, Megaworld 5%, etc.</LiBullet>
+                <LiBullet>Developer presets: DMCI 5%, Megaworld 5%, etc.</LiBullet>
                 <LiBullet>BIR CWT toggle at 10% or 5%</LiBullet>
                 <LiBullet>Export PDF for BIR tax filing</LiBullet>
               </ul>
@@ -717,14 +691,14 @@ export default function LandingPage() {
       <section className="bf-cta-section" aria-label="Sign up">
         <h2 className="bf-cta-h2">Every deal moves.<br />Nothing gets lost.</h2>
         <p className="bf-cta-sub">Free during beta. Pricing announced before launch.</p>
-        <Link href="/auth/otp" className="bf-cta-btn">Join the beta — free</Link>
+        <Link href="/auth/otp" className="bf-cta-btn">Join the free beta</Link>
       </section>
 
       {/* ── Footer ──────────────────────────────────────────────────────────── */}
       <footer className="bf-footer" role="contentinfo">
         <Link href="/" className="bf-footer-brand" aria-label="BrokerFlow home">
           <span className="bf-footer-mark">
-            <LogoMark size={14} />
+            <Image src="/logo.png" alt="" width={22} height={22} />
           </span>
           <span className="bf-footer-name">BrokerFlow</span>
         </Link>

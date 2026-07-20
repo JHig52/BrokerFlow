@@ -6,7 +6,7 @@ export default function BetaBadge() {
       className="flex items-center justify-center py-1.5 text-xs font-semibold"
       style={{ background: "var(--ds-info-bg)", color: "var(--ds-info)" }}
     >
-      Beta · Free access — pricing comes later
+      Beta · Free access · Pricing comes later
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — BrokerFlow",
+  title: "Privacy Policy: BrokerFlow",
 };
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 border-l-4 border-l-indigo-500">
           <h2 className="font-semibold text-indigo-500 mb-2 text-xs uppercase tracking-wider">We never</h2>
           <p className="text-sm text-gray-600 leading-relaxed">
-            Sell your data. Use your deals or client info for advertising. Store your card details —
+            Sell your data. Use your deals or client info for advertising. Store your card details:
             payments go through LemonSqueezy directly.
           </p>
         </div>
@@ -41,13 +41,13 @@ export default function PrivacyPage() {
           analytics (no personal identifiers), and push tokens for your own reminders. Legal basis:
           contract performance. Data is stored on Supabase (AWS, Singapore), encrypted in transit via
           TLS, and protected by row-level security. Retained until account deletion, then purged within
-          30 days. No advertising cookies — anonymous analytics only.
+          30 days. No advertising cookies. Anonymous analytics only.
         </Card>
 
         <Card title="Your rights & third parties">
           You have the right to access, correct, export, restrict, or delete your data at any time
           from Settings. You may also object to processing by contacting us. We use Supabase
-          (database/auth), LemonSqueezy (payments), and Vercel (hosting) — each processes data under
+          (database/auth), LemonSqueezy (payments), and Vercel (hosting). Each processes data under
           their own privacy policies. We will notify you before material changes to this policy.
           Privacy requests: Settings → Message us.
         </Card>

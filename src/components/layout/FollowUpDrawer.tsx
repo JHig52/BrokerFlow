@@ -97,7 +97,7 @@ export default function FollowUpDrawer({ open, followUps, onClose, onSnooze }: P
       dismiss(id);
     } catch {
       toast({
-        message: `Couldn't snooze ${target?.buyer_name ?? "that deal"} — try again.`,
+        message: `Couldn't snooze ${target?.buyer_name ?? "that deal"}. Try again.`,
         variant: "error",
         action: { label: "Retry", onClick: () => handleSnooze(id) },
       });

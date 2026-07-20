@@ -80,9 +80,9 @@ export default function BillingView({ profile, freeBetaMode = false }: Props) {
             >
               Beta · Free
             </span>
-            <h2 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>Free access — no billing right now</h2>
+            <h2 className="text-xl font-bold" style={{ color: "var(--ds-text-heading)" }}>Free access, no billing right now</h2>
             <p className="text-sm mt-1" style={{ color: "var(--ds-text-subtle)" }}>
-              BrokerFlow is free while in beta. There&apos;s nothing to manage here — pricing comes later.
+              BrokerFlow is free while in beta. There&apos;s nothing to manage here. Pricing comes later.
             </p>
           </Card>
         </div>

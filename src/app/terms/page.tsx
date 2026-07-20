@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms of Service — BrokerFlow",
+  title: "Terms of Service: BrokerFlow",
 };
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -34,18 +34,18 @@ export default function TermsPage() {
         </Card>
 
         <Card title="Payments">
-          Free tier is always free. Solo plan is billed via card or GCash — no refunds except where
+          Free tier is always free. Solo plan is billed via card or GCash. No refunds except where
           required by law, 30 days&apos; notice on price changes. We may suspend accounts with unpaid
           balances after notice.
         </Card>
 
         <Card title="Intellectual property, warranties & liability">
-          BrokerFlow owns the platform; you own your data. The service is a productivity tool —
+          BrokerFlow owns the platform; you own your data. The service is a productivity tool,
           not legal or financial advice; commission figures are estimates. Provided &quot;as is&quot; without
           warranties of any kind. Our liability is capped at fees you paid in the last 3 months.
           Either party may terminate at any time; you may export your data within 30 days of
           cancellation. These terms are governed by applicable law. We may update them with 14 days&apos;
-          notice — continued use is acceptance.
+          notice; continued use is acceptance.
         </Card>
 
         <p className="text-xs text-gray-400 text-center pt-1">

@@ -475,7 +475,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
               onChange={(v) => { setSelectedProjectId(v); setSelectedLotCategoryId(""); }}
               options={[
                 { value: "", label: "None" },
-                ...projectOptions.map((p) => ({ value: p.id, label: `${p.developer} — ${p.name}` })),
+                ...projectOptions.map((p) => ({ value: p.id, label: `${p.developer} · ${p.name}` })),
               ]}
             />
             <SelectField

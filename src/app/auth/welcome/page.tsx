@@ -35,7 +35,7 @@ function WelcomeContent() {
         </h1>
 
         <p className="text-sm leading-relaxed" style={{ color: "var(--ds-text-subtle)" }}>
-          BrokerFlow is free during beta — no card, no GCash. Pricing comes later.
+          BrokerFlow is free during beta. No card, no GCash. Pricing comes later.
         </p>
 
         <button
