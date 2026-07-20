@@ -21,11 +21,12 @@ import { useActiveNav } from "./useActiveNav";
  */
 export default function NavShell() {
   const active = useActiveNav();
-  const { followUps, loadingBell, removeFollowUp } = useDashboardData();
+  const { followUps, loadingBell, errorBell, removeFollowUp } = useDashboardData();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const count = followUps.length;
   const showBadge = !loadingBell && count > 0;
+  const showErrorDot = !loadingBell && errorBell;
 
   return (
     <>
@@ -106,6 +107,13 @@ export default function NavShell() {
             </span>
             <span className="flex-1">Follow-ups</span>
             {showBadge && <CountBadge count={count} />}
+            {showErrorDot && (
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ background: "var(--ds-danger-text)" }}
+                title="Couldn't check for new follow-ups — showing the last known list"
+              />
+            )}
           </button>
         </div>
 
@@ -155,6 +163,13 @@ export default function NavShell() {
                 <span className="absolute -top-1.5 -right-1.5">
                   <CountBadge count={count} />
                 </span>
+              )}
+              {showErrorDot && !showBadge && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+                  style={{ background: "var(--ds-danger-text)" }}
+                  title="Couldn't check for new follow-ups"
+                />
               )}
             </span>
             <span className={`text-[10px] leading-none tracking-wide ${drawerOpen ? "font-bold" : "font-medium"}`}>

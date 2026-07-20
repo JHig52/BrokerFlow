@@ -17,6 +17,8 @@ export interface FollowUp {
 interface DashboardData {
   followUps: FollowUp[];
   loadingBell: boolean;
+  /** True when the last follow-up fetch failed — followUps may be stale/incomplete, not "zero". */
+  errorBell: boolean;
   /** Remove a single follow-up locally (e.g. after snoozing). */
   removeFollowUp: (id: string) => void;
 }
@@ -32,12 +34,14 @@ export function useDashboardData(): DashboardData {
 export default function DashboardDataProvider({ children }: { children: React.ReactNode }) {
   const [followUps, setFollowUps]     = useState<FollowUp[]>([]);
   const [loadingBell, setLoadingBell] = useState(true);
+  const [errorBell, setErrorBell]     = useState(false);
 
   const fetchFollowUps = useCallback(async () => {
     try {
       const res = await fetch("/api/followups");
-      if (res.ok) setFollowUps(await res.json());
-    } catch { /* silent */ }
+      if (res.ok) { setFollowUps(await res.json()); setErrorBell(false); }
+      else setErrorBell(true);
+    } catch { setErrorBell(true); }
     finally { setLoadingBell(false); }
   }, []);
 
@@ -52,7 +56,7 @@ export default function DashboardDataProvider({ children }: { children: React.Re
   }, []);
 
   return (
-    <DashboardDataContext.Provider value={{ followUps, loadingBell, removeFollowUp }}>
+    <DashboardDataContext.Provider value={{ followUps, loadingBell, errorBell, removeFollowUp }}>
       {children}
     </DashboardDataContext.Provider>
   );
