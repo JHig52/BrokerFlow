@@ -86,7 +86,7 @@ export async function PATCH(
   return NextResponse.json(data);
 }
 
-// DELETE /api/deals/[id] — soft-delete if migration 008 ran; hard-delete otherwise
+// DELETE /api/deals/[id] — soft-delete via deleted_at
 export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -97,23 +97,11 @@ export async function DELETE(
   const { id } = await params;
   const admin = await createAdminClient();
 
-  // Try soft-delete first (migration 008 adds deleted_at)
   const { error } = await admin
     .from("deals")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", id)
     .eq("user_id", userId);
-
-  if (error?.message?.includes("does not exist")) {
-    // Migration 008 not applied — fall back to hard delete
-    const { error: delError } = await admin
-      .from("deals")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", userId);
-    if (delError) return serverError(delError, "deals/[id]");
-    return NextResponse.json({ ok: true });
-  }
 
   if (error) return serverError(error, "deals/[id]");
   return NextResponse.json({ ok: true });

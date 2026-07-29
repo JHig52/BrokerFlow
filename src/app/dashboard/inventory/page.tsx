@@ -25,17 +25,42 @@ export default function InventoryPage() {
   const [showAddProject, setShowAddProject] = useState(false);
   const [addCategoryProjectId, setAddCategoryProjectId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/projects");
-      if (res.ok) { setProjects(await res.json()); setError(false); }
-      else setError(true);
-    } catch { setError(true); }
-    setLoading(false);
-  }, []);
+  const [reloadToken, setReloadToken] = useState(0);
 
-  useEffect(() => { load(); }, [load]);
+  // Fetch-on-mount, re-run when Retry bumps reloadToken.
+  //
+  // Written as a promise chain rather than an async function called from the
+  // effect body: every state update then lands in a .then/.catch/.finally
+  // continuation instead of synchronously inside the effect, which is what
+  // react-hooks/set-state-in-effect is guarding against.
+  //
+  // The `cancelled` flag is not cosmetic — without it a slow response that
+  // resolves after unmount (or after a second Retry) sets state on a dead
+  // component and can clobber a newer result.
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((data: Project[]) => {
+        if (cancelled) return;
+        setProjects(data);
+        setError(false);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [reloadToken]);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setReloadToken((n) => n + 1);
+  }, []);
 
   const query = search.trim().toLowerCase();
   const filtered = query
@@ -80,7 +105,7 @@ export default function InventoryPage() {
               Failed to load inventory. Check your connection and try again.
             </p>
             <button
-              onClick={() => load()}
+              onClick={retry}
               className="text-sm font-semibold px-4 py-2 rounded-full text-white"
               style={{ background: "var(--ds-brand)" }}
             >

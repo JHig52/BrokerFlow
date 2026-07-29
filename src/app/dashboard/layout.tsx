@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isDevBypassActive } from "@/lib/auth-env";
 import NavShell from "@/components/layout/NavShell";
 import FAB from "@/components/layout/FAB";
 import BetaBadge from "@/components/layout/BetaBadge";
@@ -7,9 +8,7 @@ import DashboardDataProvider from "@/components/providers/DashboardDataProvider"
 import ToastProvider from "@/components/ui/ToastProvider";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const isDev = process.env.NODE_ENV === "development" && !!process.env.DEV_USER_ID;
-
-  if (!isDev) {
+  if (!isDevBypassActive()) {
     // Auth check — unauthenticated users always go to login
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();

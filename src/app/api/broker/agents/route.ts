@@ -34,16 +34,13 @@ export async function GET() {
   const agentIds = links.map((l) => l.agent_user_id);
   const threeDaysAgo = staleCutoffISO();
 
-  // Fetch profiles + deals for all agents in parallel.
-  // Exclude soft-deleted and archived deals (migration 008); fall back if columns missing.
-  const dealsQuery = () =>
-    admin.from("deals").select("id, user_id, stage, unit_price, last_stage_change").in("user_id", agentIds);
-
-  let dealsResult = await dealsQuery().is("deleted_at", null).is("archived_at", null);
-
-  if (dealsResult.error?.message?.includes("does not exist")) {
-    dealsResult = await dealsQuery();
-  }
+  // Exclude soft-deleted and archived deals.
+  const dealsResult = await admin
+    .from("deals")
+    .select("id, user_id, stage, unit_price, last_stage_change")
+    .in("user_id", agentIds)
+    .is("deleted_at", null)
+    .is("archived_at", null);
 
   const [profilesResult] = await Promise.all([
     admin.from("profiles").select("id, full_name").in("id", agentIds),

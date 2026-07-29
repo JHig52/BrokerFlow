@@ -13,8 +13,22 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    // CSP is set dynamically per-request in proxy.ts (middleware) with a nonce.
-    // Only non-CSP security headers are set here as a static baseline.
+    // CSP is set per-request in proxy.ts (middleware); only non-CSP security
+    // headers are set here as a static baseline.
+    //
+    // NOTE: this comment previously claimed the CSP used a nonce. It does not.
+    // There is no nonce anywhere in the codebase. The live policy is
+    // `script-src 'self' 'unsafe-inline' 'unsafe-eval'`, which permits inline
+    // and eval'd script and therefore provides essentially no XSS protection —
+    // the CSP's real value here is `frame-ancestors 'none'` and restricting
+    // connect-src, not script control.
+    //
+    // Adding a nonce is not a comment change: it means generating one per
+    // request in proxy.ts, forwarding it so Next.js stamps its own inline
+    // bootstrap scripts, and only then dropping 'unsafe-inline'. 'unsafe-eval'
+    // additionally needs checking against the dev/Turbopack runtime. Until that
+    // work is done and verified in a browser, this comment describes what
+    // actually ships rather than what was intended.
     const securityHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },

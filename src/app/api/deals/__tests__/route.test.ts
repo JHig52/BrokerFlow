@@ -58,26 +58,20 @@ describe("GET /api/deals", () => {
     expect(mock.forTable("deals")[0].eq).toContainEqual(["user_id", USER_A]);
   });
 
-  it("keeps the ownership filter on the migration-008 fallback path", async () => {
-    // The fallback re-queries without lifecycle columns. It must not drop the
-    // ownership filter along with them.
+  it("surfaces a database error instead of silently degrading", async () => {
+    // This route used to catch /does not exist/ and re-query without the
+    // lifecycle filters — a migration-008 workaround that outlived its
+    // migration and had started swallowing unrelated errors. It is gone; a
+    // failing query must now produce a 500, not a quietly wrong result set.
     mock = createAdminClientMock({
-      results: {
-        deals: [
-          { data: null, error: { message: 'column "archived_at" does not exist' } },
-          { data: [] },
-        ],
-      },
+      results: { deals: { data: null, error: { message: 'column "archived_at" does not exist' } } },
     });
     const { GET } = await import("../route");
 
-    await GET(getRequest());
+    const res = await GET(getRequest());
 
-    const queries = mock.forTable("deals");
-    expect(queries.length, "expected a fallback re-query").toBeGreaterThan(1);
-    for (const q of queries) {
-      expect(q.eq).toContainEqual(["user_id", USER_A]);
-    }
+    expect(res.status).toBe(500);
+    expect(mock.forTable("deals"), "must not re-query on failure").toHaveLength(1);
   });
 
   it("401s without touching the database when unauthenticated", async () => {

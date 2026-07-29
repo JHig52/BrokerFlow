@@ -10,10 +10,6 @@ const DEAL_SELECT = "id, stage, buyer_name, project, developer, unit_no, unit_ty
 
 // GET /api/deals — list all deals for the current user
 // ?archived=1 → return archived deals instead of active ones
-//
-// Resilient to migration 008 not yet applied: if deleted_at / archived_at columns
-// don't exist, falls back to a simple query with no soft-delete/archive filter.
-// Safe because pre-migration all deals are effectively "active" by definition.
 export async function GET(req: NextRequest) {
   const userId = await resolveUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -26,7 +22,6 @@ export async function GET(req: NextRequest) {
 
   const admin = await createAdminClient();
 
-  // ── Try full query with lifecycle columns ─────────────────────────────────
   let query = admin
     .from("deals")
     .select(DEAL_SELECT)
@@ -40,19 +35,6 @@ export async function GET(req: NextRequest) {
   }
 
   const { data, error } = await query.order("updated_at", { ascending: false });
-
-  // ── Fallback: migration 008 not applied yet — skip lifecycle filters ───────
-  if (error?.message?.includes("does not exist")) {
-    const { data: fallback, error: fallbackError } = await admin
-      .from("deals")
-      .select(DEAL_SELECT)
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false });
-
-    if (fallbackError) return serverError(error, "deals");
-    // In fallback mode only return non-archived view (no lifecycle columns to filter on)
-    return NextResponse.json(archived ? [] : fallback);
-  }
 
   if (error) return serverError(error, "deals");
   return NextResponse.json(data);
@@ -72,8 +54,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
-  // Strip any fields that don't yet exist in the DB (migration 008 columns).
-  // If the insert fails with "column … does not exist", retry without those fields.
   const admin = await createAdminClient();
 
   // Every deal should resolve to a real Contact record. If the client didn't
@@ -94,7 +74,7 @@ export async function POST(req: NextRequest) {
     if (matchedId) {
       fields.contact_id = matchedId;
     } else {
-      const { data: newContact } = await admin
+      const { data: newContact, error: contactError } = await admin
         .from("contacts")
         .insert({
           user_id: userId,
@@ -106,30 +86,23 @@ export async function POST(req: NextRequest) {
         })
         .select("id")
         .single();
-      if (newContact) fields.contact_id = newContact.id;
+
+      // Failing here used to be swallowed: contact_id stayed undefined and the
+      // deal was created orphaned from the CRM layer, with no error and no log.
+      // A deal that silently loses its contact link is worse than a failed
+      // create the agent can retry.
+      if (contactError || !newContact) {
+        return serverError(contactError ?? new Error("Contact creation returned no row"), "deals");
+      }
+      fields.contact_id = newContact.id;
     }
   }
 
-  const tryInsert = async (insertFields: Record<string, unknown>) => {
-    const { data, error } = await admin
-      .from("deals")
-      .insert({ ...insertFields, user_id: userId })
-      .select()
-      .single();
-    return { data, error };
-  };
-
-  let { data, error } = await tryInsert(fields);
-
-  // Retry without migration-008/013 columns if they don't exist yet
-  if (error?.message?.includes("does not exist")) {
-    const safeFields = { ...fields };
-    delete (safeFields as Record<string, unknown>).property_type;
-    delete (safeFields as Record<string, unknown>).deleted_at;
-    delete (safeFields as Record<string, unknown>).archived_at;
-    delete (safeFields as Record<string, unknown>).contact_id;
-    ({ data, error } = await tryInsert(safeFields));
-  }
+  const { data, error } = await admin
+    .from("deals")
+    .insert({ ...fields, user_id: userId })
+    .select()
+    .single();
 
   if (error) return serverError(error, "deals");
   return NextResponse.json(data, { status: 201 });

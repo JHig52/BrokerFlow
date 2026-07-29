@@ -1,21 +1,20 @@
-import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import PipelineBoard from "@/components/pipeline/PipelineBoard";
 import { applyActiveDealsFilter } from "@/lib/deals/activeDealsFilter";
 import { mapDealRow } from "@/lib/deals/mapDealRow";
+import { resolveUserId } from "@/lib/auth";
 import type { Deal } from "@/types/deals";
 
-async function getDeals(): Promise<Deal[]> {
-  let userId: string | null = null;
-
-  if (process.env.NODE_ENV === "development" && process.env.DEV_USER_ID) {
-    userId = process.env.DEV_USER_ID;
-  } else {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    userId = user?.id ?? null;
-  }
-
-  if (!userId) return [];
+/**
+ * `loadFailed` distinguishes "the query failed" from "this agent has no deals".
+ * Collapsing the two renders a database outage as an empty pipeline, which is
+ * the most alarming possible way to lie to an agent about their own book.
+ * Commit 6de4e32 fixed this class of bug for inventory and follow-ups; the
+ * pipeline was missed.
+ */
+async function getDeals(): Promise<{ deals: Deal[]; loadFailed: boolean }> {
+  const userId = await resolveUserId();
+  if (!userId) return { deals: [], loadFailed: false };
 
   const admin = await createAdminClient();
   const { data, error } = await applyActiveDealsFilter(
@@ -25,16 +24,19 @@ async function getDeals(): Promise<Deal[]> {
       .eq("user_id", userId)
   ).order("updated_at", { ascending: false });
 
-  if (error || !data) return [];
+  if (error) {
+    console.error("[pipeline] failed to load deals", error);
+    return { deals: [], loadFailed: true };
+  }
 
-  return data.map(mapDealRow);
+  return { deals: (data ?? []).map(mapDealRow), loadFailed: false };
 }
 
 export default async function PipelinePage() {
-  const deals = await getDeals();
+  const { deals, loadFailed } = await getDeals();
   return (
     <div className="min-h-screen" style={{ background: "var(--ds-bg-soft)" }}>
-      <PipelineBoard initialDeals={deals} />
+      <PipelineBoard initialDeals={deals} loadFailed={loadFailed} />
     </div>
   );
 }

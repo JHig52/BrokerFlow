@@ -19,17 +19,13 @@ async function fetchBrokerData(token: string): Promise<BrokerPayload | null> {
 
   const agentId = invite.agent_user_id;
 
-  const dealsBaseQuery = () =>
-    admin
-      .from("deals")
-      .select("id, buyer_name, stage, unit_price, developer, project, last_stage_change, created_at")
-      .eq("user_id", agentId)
-      .order("last_stage_change", { ascending: false });
-
-  let dealsRes = await dealsBaseQuery().is("deleted_at", null).is("archived_at", null);
-  if (dealsRes.error?.message?.includes("does not exist")) {
-    dealsRes = await dealsBaseQuery();
-  }
+  const dealsRes = await admin
+    .from("deals")
+    .select("id, buyer_name, stage, unit_price, developer, project, last_stage_change, created_at")
+    .eq("user_id", agentId)
+    .order("last_stage_change", { ascending: false })
+    .is("deleted_at", null)
+    .is("archived_at", null);
 
   const [profileRes] = await Promise.all([
     admin.from("profiles").select("full_name").eq("id", agentId).maybeSingle(),
