@@ -53,3 +53,5 @@ export function isFree(planId: string | null): boolean {
 export async function isUnlocked(): Promise<boolean> {
   return (await getUserPlanId()) !== null;
 }
+
+export const __ci_gate_canary: number = "deliberately wrong";
