@@ -1,0 +1,22 @@
+{
+  // Source-only typecheck config used by `npm run typecheck` and CI.
+  //
+  // The base tsconfig.json deliberately includes Next's generated route types
+  // (.next/types and .next/dev/types) so the IDE gets typed-route checking.
+  // Those directories are build artifacts: they go stale the moment a route is
+  // added, renamed, or removed — including on any branch switch — and then
+  // `tsc --noEmit` reports TS2307 "cannot find module" errors against files
+  // nobody wrote. That is what made the old advice "run rm -rf .next first".
+  //
+  // Route-type validation is not lost by excluding them here: `next build`
+  // regenerates those types and typechecks against them, where they are
+  // guaranteed fresh. This config only removes the stale-artifact failure mode.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // The base config uses incremental builds; point the cache somewhere
+    // separate so source-only and full runs don't invalidate each other.
+    "incremental": false
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mts"],
+  "exclude": ["node_modules", "supabase/functions", "scripts", ".next", ".claude"]
+}
