@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated / tooling output — not source, and it drowns real findings.
+    "coverage/**",
+    ".claude/**",
   ]),
 ]);
 

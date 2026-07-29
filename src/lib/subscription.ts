@@ -53,8 +53,3 @@ export function isFree(planId: string | null): boolean {
 export async function isUnlocked(): Promise<boolean> {
   return (await getUserPlanId()) !== null;
 }
-
-/** @deprecated No longer used — team features are part of Pro. */
-export function isTeamPlan(_planId: string | null): boolean {
-  return false;
-}

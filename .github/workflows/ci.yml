@@ -1,0 +1,87 @@
+name: CI
+
+# Runs on every PR and on push to main.
+#
+# IMPORTANT — this workflow is ADVISORY, not enforcing.
+# The repo is private on a GitHub Free plan, where the branch-protection and
+# rulesets APIs both return 403. Required status checks therefore cannot be
+# enabled, and `main` auto-deploys to production on push. A red run here does
+# not block a merge or a deploy — a human has to look. That is the whole reason
+# the job summary below is written out loudly rather than left in the logs.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel superseded runs on the same branch/PR.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# NOTE on layout: locally the app sits at BrokerFlow/brokerflow/, and the outer
+# BrokerFlow/ directory is a *separate* git repo (remote:
+# yukonbru0awler8h0/BrokerFlow) holding an unrelated package.json. This repo —
+# JHig52/BrokerFlow — is rooted at brokerflow/, so package.json is at the
+# checkout root here and no working-directory override is needed.
+
+jobs:
+  verify:
+    name: lint · typecheck · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Matches the Vercel project's runtime (Node 24.x).
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # None of the three checks below touch the network or need secrets.
+
+      # NOTE (Phase 3): lint is non-blocking only because it starts at a known
+      # baseline of 5 errors / 19 warnings. Leaving it blocking would make CI
+      # red on day one, and a permanently-red pipeline teaches people to ignore
+      # it. Once Phase 3 takes lint to 0 errors, DELETE the continue-on-error
+      # line below so this becomes a real gate.
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## CI results"
+            echo ""
+            echo "| Check | Result | Gate |"
+            echo "|---|---|---|"
+            echo "| Lint | ${{ steps.lint.outcome }} | advisory — see Phase 3 note in ci.yml |"
+            echo "| Typecheck | ${{ job.status }} | blocking |"
+            echo "| Test | ${{ job.status }} | blocking |"
+            echo ""
+            if [ "${{ steps.lint.outcome }}" != "success" ]; then
+              echo "> **Lint is failing.** Baseline at the time this workflow was added was"
+              echo "> 5 errors / 19 warnings. If you have not just introduced these, they are"
+              echo "> pre-existing and tracked as Phase 3. If you have, please fix them."
+              echo ""
+            fi
+            echo "_Branch protection cannot be enabled on this plan, so this run does not"
+            echo "block merge or deploy. Pushing to \`main\` deploys to production._"
+          } >> "$GITHUB_STEP_SUMMARY"

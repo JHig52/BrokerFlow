@@ -68,7 +68,6 @@ describe("F-04 — stage dot tokens pass 3:1 non-text contrast on white", () => 
       ([name, { text, bg }]) =>
         `${name.padEnd(22)} ${text} on ${bg}  ${contrastRatio(text, bg).toFixed(2)}:1`
     );
-    // eslint-disable-next-line no-console
     console.log(["— stage dots on white —", ...rows, "— semantic text —", ...semantic].join("\n"));
     expect(rows).toHaveLength(8);
   });
