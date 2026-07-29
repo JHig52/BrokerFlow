@@ -1,0 +1,37 @@
+-- 027_drop_inventory_legacy.sql
+--
+-- ⚠️ IRREVERSIBLE. Separated from 026 for exactly that reason: 026 is grants
+-- and policies, each undoable with one statement. This drops a table on a
+-- Free-tier project with no PITR and no automated backups. The only way back
+-- is the hand-taken archive named below.
+--
+--     DO NOT APPLY UNTIL YOU HAVE CONFIRMED THE ARCHIVE EXISTS AND IS READABLE:
+--     ~/BrokerFlow-backups/inventory_legacy_archive_2026-07-30.sql
+--
+-- Why it is safe to drop:
+--   - Superseded by projects + lot_categories in migration 022.
+--   - Zero code references anywhere in src/ (verified 2026-07-30).
+--   - No incoming foreign keys, no views, no triggers depend on it. Only its
+--     own two outgoing FKs to auth.users, which drop with the table.
+--
+-- Why it is worth dropping — it carries a genuine hole. All six of its policies
+-- are PERMISSIVE, therefore OR'd together, and one of them is:
+--     "Authenticated insert inventory"  INSERT  with check (auth.uid() is not null)
+-- which lets any signed-in user insert a row attributed to anyone. Because
+-- permissive policies are OR'd, that defeats the stricter "owner full access"
+-- policy sitting right beside it. Six overlapping policies on a dead table.
+--
+-- ROW COUNT CORRECTION — read this before assuming the drop is trivial.
+-- HANDOFF.md described this table as holding "1 disposable test row". It holds
+-- TWO. The second belongs to another beta user (mariano.drey9194@gmail.com)
+-- and is a real sold listing: Greenfield / Trava, house-and-lot,
+-- price 4134234200 centavos = PHP 41,342,342.00, plus a free-text note about
+-- their client. Only row 1 (developer and project both literally "Test") is
+-- actually disposable.
+--
+-- The archive lives OUTSIDE this repo on purpose. It contains that user's
+-- client note, and git history is permanent — a private repo that later gains
+-- a collaborator would expose it indefinitely. Keeping PII out of version
+-- control is worth the small inconvenience of an out-of-tree file.
+
+drop table if exists public.inventory_legacy;

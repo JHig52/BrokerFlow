@@ -5,6 +5,7 @@ import type { Deal, StageId, PropertyType } from "@/types/deals";
 import Sheet from "@/components/ui/Sheet";
 import { TextField, SelectField } from "@/components/ui/Field";
 import { Switch } from "@/components/ui/Switch";
+import { findMatchingContact } from "@/lib/contacts/matchContact";
 
 interface ContactSuggestion {
   id: string;
@@ -105,6 +106,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [dupWarning, setDupWarning] = useState<string | null>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const phoneTimer  = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [propertyType, setPropertyType] = useState<PropertyType>("condo");
 
@@ -163,24 +165,38 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     } catch { /* silent */ }
   }, [linkedContact]);
 
-  // Check phone for duplicate contact
+  // Check phone for duplicate contact.
+  //
+  // This deliberately fetches the contact list and matches locally rather than
+  // querying `?q=<digits>`. Phone numbers are stored as the agent typed them —
+  // "+63 917 123 4567" alongside "+639128312312" — so the server's ilike
+  // search on a digits-only string matches almost nothing. The previous version
+  // did exactly that and could never fire for any formatted number, which is
+  // worse than no check: a silent miss reads as "no duplicate".
+  //
+  // normalizePhone/findMatchingContact are the same helpers POST /api/deals
+  // uses to auto-link a contact on submit, so this warning now agrees with what
+  // the server will actually do.
+  //
+  // Fetching the whole list is fine at beta scale (tens of contacts) and is
+  // debounced behind a 10-digit minimum. If contact counts grow, move the
+  // normalised comparison into the API instead of widening this fetch.
   const checkPhoneDup = useCallback(async (phone: string) => {
     if (linkedContact || phone.length < 10) { setDupWarning(null); return; }
-    const normalized = phone.replace(/\D/g, "").replace(/^0/, "63").replace(/^(?!63)/, "63");
     try {
-      const res = await fetch(`/api/contacts?q=${encodeURIComponent(normalized)}`);
-      if (res.ok) {
-        const data: ContactSuggestion[] = await res.json();
-        const match = data.find((c) => c.phone?.replace(/\D/g, "").replace(/^0/, "63").replace(/^(?!63)/, "63") === normalized);
-        if (match) {
-          setDupWarning(`Possible duplicate: ${match.full_name} already has this number`);
-          setSuggestions([match]);
-          setShowSuggestions(true);
-        } else {
-          setDupWarning(null);
-        }
+      const res = await fetch("/api/contacts");
+      if (!res.ok) return;
+      const data: ContactSuggestion[] = await res.json();
+      const matchId = findMatchingContact(phone, data);
+      const match = matchId ? data.find((c) => c.id === matchId) : null;
+      if (match) {
+        setDupWarning(`Possible duplicate: ${match.full_name} already has this number`);
+        setSuggestions([match]);
+        setShowSuggestions(true);
+      } else {
+        setDupWarning(null);
       }
-    } catch { /* silent */ }
+    } catch { /* silent — a failed dup check must never block deal entry */ }
   }, [linkedContact]);
 
   function handleNameChange(val: string) {
@@ -189,6 +205,16 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
     setDupWarning(null);
     if (searchTimer.current) clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(() => searchByName(val), 280);
+  }
+
+  // Duplicate-contact detection. checkPhoneDup and the warning it feeds were
+  // both already written, and dupWarning is rendered below — but nothing ever
+  // called it, so the warning could never fire. Debounced like the name search
+  // so it doesn't issue a request per keystroke.
+  function handlePhoneChange(val: string) {
+    set("buyer_phone", val);
+    if (phoneTimer.current) clearTimeout(phoneTimer.current);
+    phoneTimer.current = setTimeout(() => checkPhoneDup(val), 280);
   }
 
   function selectContact(c: ContactSuggestion) {
@@ -430,7 +456,7 @@ export default function AddDealModal({ onClose, onDealAdded }: Props) {
           type="tel"
           placeholder="e.g. +1 555 000 0000"
           value={form.buyer_phone}
-          onChange={(v) => set("buyer_phone", v)}
+          onChange={handlePhoneChange}
           readOnly={!!linkedContact}
           disabled={!!linkedContact}
         />

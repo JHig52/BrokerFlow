@@ -99,6 +99,26 @@ describe("PATCH /api/deals/[id] — ownership isolation", () => {
     expect(update!.eq).toContainEqual(["user_id", USER_A]);
   });
 
+  it("scopes the propagated contact update to the caller", async () => {
+    // PATCH mirrors buyer_* fields onto the linked contact. That update must
+    // carry the ownership filter too: the deal being the caller's does not
+    // prove the contact it points at is. Without this the route is a
+    // cross-tenant write against another agent's CRM record.
+    mock = createAdminClientMock({
+      results: {
+        deals: { data: { id: "d1", contact_id: "contact-owned-by-b" }, error: null },
+        contacts: { data: { id: "contact-owned-by-b" } },
+      },
+    });
+    const { PATCH } = await import("../route");
+
+    await PATCH(jsonRequest({ buyer_name: "Renamed By Attacker" }), params("d1"));
+
+    const contactUpdate = mock.forTable("contacts").find((q) => q.verb === "update");
+    expect(contactUpdate, "expected the buyer-field propagation to run").toBeDefined();
+    expect(contactUpdate!.eq).toContainEqual(["user_id", USER_A]);
+  });
+
   it("never lets the request body write user_id", async () => {
     mock = createAdminClientMock({
       results: { deals: { data: { id: "d1", contact_id: null }, error: null } },
