@@ -81,13 +81,9 @@ export async function GET() {
       .or(`snoozed_until.is.null,snoozed_until.lt.${now}`)
       .order("last_stage_change", { ascending: true });
 
-  let { data: staleDeals, error } = await buildStaleQuery()
+  const { data: staleDeals, error } = await buildStaleQuery()
     .is("deleted_at", null)
     .is("archived_at", null);
-
-  if (error?.message?.includes("does not exist")) {
-    ({ data: staleDeals, error } = await buildStaleQuery());
-  }
 
   if (error) return serverError(error, "followups");
 

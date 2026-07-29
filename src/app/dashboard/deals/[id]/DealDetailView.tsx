@@ -44,7 +44,6 @@ interface Props {
 export default function DealDetailView({ deal }: Props) {
   const router = useRouter();
   const [tab, setTab]                     = useState<TabId>("overview");
-  const contentRef = useRef<HTMLDivElement>(null);
   const [currentStage, setCurrentStage]   = useState<StageId>(deal.stage as StageId);
   const [stageChangedAt, setStageChangedAt] = useState(deal.lastStageChange);
   const [stageLoading, setStageLoading]   = useState(false);

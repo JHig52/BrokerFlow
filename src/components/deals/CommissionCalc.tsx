@@ -105,8 +105,12 @@ export default function CommissionCalc({ defaultUnitPrice, developer }: Props) {
 
   // Calculation order: gross → co-broker → CWT → VAT (src/components/deals/commission.ts).
   // Memoized so typing in unrelated fields (presets, etc.) doesn't re-run the chain.
+  // `agentGross` (gross minus co-broker share) is deliberately not destructured
+  // here: it is an intermediate inside computeCommission — the base for both the
+  // CWT and VAT deductions — and this panel shows gross, each deduction, and net
+  // rather than that midpoint. The chain is complete; nothing is dropped.
   const {
-    grossCommission, coBrokerShare, agentGross,
+    grossCommission, coBrokerShare,
     cwtDeduction, vatDeduction, agentNet, totalDeductions, effRate,
   } = useMemo(
     () => computeCommission({ unitPrice, devRate, coBrokerSplit, cwtEnabled, cwtRate, vatLiable }),

@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isDevBypassActive } from "@/lib/auth-env";
 
+// No nonce is used. `'unsafe-inline' 'unsafe-eval'` in script-src means this
+// policy does NOT meaningfully constrain script execution — treat frame-ancestors
+// and connect-src as the parts doing real work here. See the note in
+// next.config.ts for what adding a nonce would involve.
 function buildCsp(): string {
   return [
     "default-src 'self'",
@@ -82,9 +87,7 @@ export async function proxy(request: NextRequest) {
   // Protected routes
   const protectedPaths = ["/dashboard", "/checkout"];
   const isProtected = protectedPaths.some((p) => pathname.startsWith(p));
-  const isDevBypass = process.env.NODE_ENV === "development" && !!process.env.DEV_USER_ID;
-
-  if (!user && isProtected && !isDevBypass) {
+  if (!user && isProtected && !isDevBypassActive()) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/otp";
     url.searchParams.set("next", pathname);

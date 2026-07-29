@@ -36,20 +36,40 @@ export default function DashboardDataProvider({ children }: { children: React.Re
   const [loadingBell, setLoadingBell] = useState(true);
   const [errorBell, setErrorBell]     = useState(false);
 
-  const fetchFollowUps = useCallback(async () => {
-    try {
-      const res = await fetch("/api/followups");
-      if (res.ok) { setFollowUps(await res.json()); setErrorBell(false); }
-      else setErrorBell(true);
-    } catch { setErrorBell(true); }
-    finally { setLoadingBell(false); }
-  }, []);
-
+  // Poll follow-ups on mount and every 5 minutes.
+  //
+  // Written as a promise chain rather than an async function invoked from the
+  // effect body so that every state update lands in a continuation instead of
+  // synchronously inside the effect (react-hooks/set-state-in-effect).
+  //
+  // `cancelled` matters here beyond unmount: a poll in flight when the provider
+  // tears down would otherwise set state on a dead component.
   useEffect(() => {
-    fetchFollowUps();
-    const interval = setInterval(fetchFollowUps, 5 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, [fetchFollowUps]);
+    let cancelled = false;
+
+    const poll = () => {
+      fetch("/api/followups")
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+        .then((data: FollowUp[]) => {
+          if (cancelled) return;
+          setFollowUps(data);
+          setErrorBell(false);
+        })
+        .catch(() => {
+          if (!cancelled) setErrorBell(true);
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingBell(false);
+        });
+    };
+
+    poll();
+    const interval = setInterval(poll, 5 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
 
   const removeFollowUp = useCallback((id: string) => {
     setFollowUps((prev) => prev.filter((f) => f.id !== id));

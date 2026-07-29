@@ -1,17 +1,20 @@
 /**
  * Centralized auth helper for API routes and server components.
- * The DEV_USER_ID bypass lives ONLY here so it can't drift per-route,
- * and is hard-gated to development builds.
+ *
+ * The DEV_USER_ID bypass is gated by `isDevBypassActive()` in lib/auth-env.ts,
+ * which is the one definition of that gate. Every caller — this helper, the
+ * dashboard layout, and proxy.ts — goes through it, so the rule cannot drift
+ * per-call-site the way it previously had.
  */
 import { createClient } from "@/lib/supabase/server";
+import { isDevBypassActive, warnIfDevUserIdInProduction } from "@/lib/auth-env";
 
 export async function resolveUserId(): Promise<string | null> {
-  if (process.env.NODE_ENV === "development" && process.env.DEV_USER_ID) {
-    return process.env.DEV_USER_ID;
+  if (isDevBypassActive()) {
+    return process.env.DEV_USER_ID as string;
   }
-  if (process.env.NODE_ENV === "production" && process.env.DEV_USER_ID) {
-    console.error("[SECURITY] DEV_USER_ID is set in a production environment — ignoring it");
-  }
+  warnIfDevUserIdInProduction();
+
   const supabase = await createClient();
   const {
     data: { user },

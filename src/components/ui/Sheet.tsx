@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 // Module-level stack shared by every Sheet instance, so that stacked sheets
 // (e.g. QuickLogSheet opened from within the Command Center) behave like a
@@ -32,21 +32,30 @@ export default function Sheet({
   size?: "md" | "lg";
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const idRef = useRef<symbol>(null);
-  if (!idRef.current) idRef.current = Symbol("sheet");
+  // Stable per-instance stack identity. A lazy useState initialiser gives the
+  // same guarantee as the old lazy ref write without touching a ref during
+  // render (react-hooks/refs).
+  const [id] = useState<symbol>(() => Symbol("sheet"));
+
   // Keep onClose in a ref so the Esc handler always has the latest version
   // without adding it to the focus-trap effect's deps — an inline onClose
   // from the parent (e.g. FollowUpDrawer) changes identity on every render
   // (including background refetches), which would fire the focus effect and
   // yank focus away from the textarea mid-keystroke.
+  //
+  // The assignment lives in an effect rather than in the render body: writing
+  // a ref during render is what react-hooks/refs flags. Behaviour is unchanged
+  // because the Esc handler dereferences onCloseRef at *event* time, which is
+  // always after the effect has run for the current render.
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   // Stack registration + body scroll lock (stays locked as long as any sheet
   // in the stack is open) + Esc to close (topmost sheet only) + focus trap.
   useEffect(() => {
     if (!open) return;
-    const id = idRef.current!;
     openStack.push(id);
     document.body.style.overflow = "hidden";
     const panel = panelRef.current;
@@ -96,7 +105,10 @@ export default function Sheet({
       if (openStack.length === 0) document.body.style.overflow = "";
       previouslyFocused?.focus?.();
     };
-  }, [open]); // onClose intentionally omitted — kept in onCloseRef to avoid spurious focus re-fires
+    // `id` is stable for the lifetime of the instance (lazy useState initialiser).
+    // onClose is intentionally omitted — it lives in onCloseRef precisely so an
+    // unstable parent callback can't re-fire this effect and steal focus.
+  }, [open, id]);
 
   if (!open) return null;
 

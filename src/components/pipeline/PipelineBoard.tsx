@@ -50,9 +50,15 @@ function formatPHP(n: number) {
 
 interface Props {
   initialDeals: Deal[];
+  /**
+   * True when the server-side deal query failed. Without this the board cannot
+   * tell "you have no deals" from "we could not read your deals", and silently
+   * renders the second as the first.
+   */
+  loadFailed?: boolean;
 }
 
-export default function PipelineBoard({ initialDeals }: Props) {
+export default function PipelineBoard({ initialDeals, loadFailed = false }: Props) {
   const [deals, setDeals]               = useState<Deal[]>(initialDeals);
   const [activeId, setActiveId]         = useState<string | null>(null);
   const [saving, setSaving]             = useState<Set<string>>(new Set());
@@ -129,12 +135,16 @@ export default function PipelineBoard({ initialDeals }: Props) {
   // list changing (including clearing back to "all") get an entrance fade —
   // never on first paint, and never while a drag is in progress (would
   // fight the DragOverlay's own drop animation).
+  //
+  // This is a latch derived from existing state, not a synchronisation with
+  // anything external, so it is adjusted during render rather than in an
+  // effect — React's documented "adjusting state when props change" pattern.
+  // Doing it in an effect cost an extra render pass on every filter change and
+  // tripped react-hooks/set-state-in-effect.
+  const isFiltering =
+    !!searchQuery.trim() || devFilter !== "all" || stageFilter !== "all" || sortKey !== "date_added";
   const [everFiltered, setEverFiltered] = useState(false);
-  useEffect(() => {
-    if (searchQuery.trim() || devFilter !== "all" || stageFilter !== "all" || sortKey !== "date_added") {
-      setEverFiltered(true);
-    }
-  }, [searchQuery, devFilter, stageFilter, sortKey]);
+  if (isFiltering && !everFiltered) setEverFiltered(true);
   const animateCardEntrance = everFiltered && activeId === null;
 
   const activeDealCount = useMemo(
@@ -348,6 +358,17 @@ export default function PipelineBoard({ initialDeals }: Props) {
                 </span>
               )}
             </div>
+
+            {loadFailed && (
+              <p
+                role="alert"
+                className="text-xs mt-1.5 px-2 py-1.5 rounded-md"
+                style={{ color: "var(--ds-danger-text)", background: "var(--ds-danger-bg)", border: "1px solid var(--ds-danger-border)" }}
+              >
+                Couldn&apos;t load your deals. This is a connection problem, not an empty
+                pipeline — refresh to try again.
+              </p>
+            )}
             <p className="text-xs mt-1" style={{ color: "var(--ds-text-subtle)" }}>
               {hasFilters
                 ? `${visibleDeals.length} of ${deals.length} deal${deals.length !== 1 ? "s" : ""}`
@@ -471,8 +492,12 @@ export default function PipelineBoard({ initialDeals }: Props) {
             </div>
           )}
 
-          {/* ── Empty state ── */}
-          {deals.length === 0 && (
+          {/* ── Empty state ──
+              Suppressed when the load failed: "Your pipeline is empty / Add your
+              first client" is actively false in that case, and telling an agent
+              with a live book that they have no deals is the exact failure this
+              whole change exists to prevent. The error banner speaks instead. */}
+          {deals.length === 0 && !loadFailed && (
             <div className="flex flex-col items-center justify-center py-24 px-6 text-center">
               <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5" style={{ background: "var(--ds-brand-softer)" }}>
                 <svg className="w-7 h-7" style={{ color: "var(--ds-brand-medium)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
