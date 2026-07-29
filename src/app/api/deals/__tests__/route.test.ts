@@ -1,0 +1,175 @@
+/**
+ * Ownership-isolation tests for /api/deals (collection).
+ *
+ * GET must only ever list the caller's deals. POST must stamp the caller's id
+ * and must not let the body override it.
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { createAdminClientMock, type AdminClientMock } from "@/test/supabaseMock";
+
+const USER_A = "aaaaaaaa-0000-0000-0000-000000000001";
+const USER_B = "bbbbbbbb-0000-0000-0000-000000000002";
+const CONTACT_OWNED_BY_B = "cccccccc-cccc-cccc-cccc-cccccccccccb";
+
+let mock: AdminClientMock;
+let currentUser: string | null = USER_A;
+
+vi.mock("@/lib/supabase/server", () => ({
+  createAdminClient: vi.fn(async () => mock.client),
+  createClient: vi.fn(async () => mock.client),
+}));
+
+vi.mock("@/lib/auth", () => ({
+  resolveUserId: vi.fn(async () => currentUser),
+}));
+
+const getRequest = (url = "http://localhost/api/deals") =>
+  ({ url, nextUrl: new URL(url), headers: new Headers() }) as never;
+
+const postRequest = (body: unknown) =>
+  ({
+    url: "http://localhost/api/deals",
+    nextUrl: new URL("http://localhost/api/deals"),
+    headers: new Headers({ "content-type": "application/json" }),
+    json: async () => body,
+  }) as never;
+
+beforeEach(() => {
+  currentUser = USER_A;
+  vi.clearAllMocks();
+});
+
+describe("GET /api/deals", () => {
+  it("filters the list by the calling user", async () => {
+    mock = createAdminClientMock({ results: { deals: { data: [] } } });
+    const { GET } = await import("../route");
+
+    await GET(getRequest());
+
+    expect(mock.forTable("deals")[0].eq).toContainEqual(["user_id", USER_A]);
+  });
+
+  it("keeps the ownership filter on the archived view", async () => {
+    mock = createAdminClientMock({ results: { deals: { data: [] } } });
+    const { GET } = await import("../route");
+
+    await GET(getRequest("http://localhost/api/deals?archived=1"));
+
+    expect(mock.forTable("deals")[0].eq).toContainEqual(["user_id", USER_A]);
+  });
+
+  it("keeps the ownership filter on the migration-008 fallback path", async () => {
+    // The fallback re-queries without lifecycle columns. It must not drop the
+    // ownership filter along with them.
+    mock = createAdminClientMock({
+      results: {
+        deals: [
+          { data: null, error: { message: 'column "archived_at" does not exist' } },
+          { data: [] },
+        ],
+      },
+    });
+    const { GET } = await import("../route");
+
+    await GET(getRequest());
+
+    const queries = mock.forTable("deals");
+    expect(queries.length, "expected a fallback re-query").toBeGreaterThan(1);
+    for (const q of queries) {
+      expect(q.eq).toContainEqual(["user_id", USER_A]);
+    }
+  });
+
+  it("401s without touching the database when unauthenticated", async () => {
+    currentUser = null;
+    mock = createAdminClientMock();
+    const { GET } = await import("../route");
+
+    const res = await GET(getRequest());
+    expect(res.status).toBe(401);
+    expect(mock.queries).toHaveLength(0);
+  });
+});
+
+describe("POST /api/deals", () => {
+  it("stamps the new deal with the caller's id", async () => {
+    mock = createAdminClientMock({
+      results: { contacts: { data: [] }, deals: { data: { id: "d1" } } },
+    });
+    const { POST } = await import("../route");
+
+    await POST(postRequest({ buyer_name: "Maria Santos" }));
+
+    const insert = mock.forTable("deals").find((q) => q.verb === "insert");
+    expect((insert!.payload as Record<string, unknown>).user_id).toBe(USER_A);
+  });
+
+  it("ignores a user_id supplied in the request body", async () => {
+    mock = createAdminClientMock({
+      results: { contacts: { data: [] }, deals: { data: { id: "d1" } } },
+    });
+    const { POST } = await import("../route");
+
+    await POST(postRequest({ buyer_name: "Maria Santos", user_id: USER_B }));
+
+    const insert = mock.forTable("deals").find((q) => q.verb === "insert");
+    expect((insert!.payload as Record<string, unknown>).user_id).toBe(USER_A);
+  });
+
+  it("scopes contact auto-matching to the caller's own contacts", async () => {
+    // Auto-match looks up contacts by phone. If that lookup were unscoped it
+    // would link the new deal to a stranger's contact record.
+    mock = createAdminClientMock({
+      results: { contacts: { data: [] }, deals: { data: { id: "d1" } } },
+    });
+    const { POST } = await import("../route");
+
+    await POST(postRequest({ buyer_name: "Maria Santos", buyer_phone: "+639171234567" }));
+
+    const lookup = mock.forTable("contacts")[0];
+    expect(lookup.eq).toContainEqual(["user_id", USER_A]);
+  });
+
+  it("stamps auto-created contacts with the caller's id", async () => {
+    mock = createAdminClientMock({
+      results: {
+        contacts: [{ data: [] }, { data: { id: "new-contact" } }],
+        deals: { data: { id: "d1" } },
+      },
+    });
+    const { POST } = await import("../route");
+
+    await POST(postRequest({ buyer_name: "Maria Santos", buyer_phone: "+639171234567" }));
+
+    const insert = mock.forTable("contacts").find((q) => q.verb === "insert");
+    expect((insert!.payload as Record<string, unknown>).user_id).toBe(USER_A);
+  });
+
+  /**
+   * KNOWN GAP — see the security note in the Phase 2 PR.
+   *
+   * `contact_id` is client-supplied and validated only as a UUID shape
+   * (src/lib/validate.ts). Nothing checks that the referenced contact belongs
+   * to the caller, so a deal can be created pointing at another agent's contact
+   * row. On its own that is inert. Combined with PATCH /api/deals/[id], which
+   * propagates buyer fields to `contacts` filtered by `.eq("id", contact_id)`
+   * and NOT by user_id, it becomes a cross-tenant WRITE.
+   *
+   * Exploiting it requires knowing a target contact's UUID, which is not
+   * exposed cross-tenant today — so this is defence-in-depth, not an active
+   * breach. Unskip once the ownership check lands.
+   */
+  it.skip("rejects a contact_id belonging to another agent", async () => {
+    mock = createAdminClientMock({
+      results: { contacts: { data: null }, deals: { data: { id: "d1" } } },
+    });
+    const { POST } = await import("../route");
+
+    const res = await POST(
+      postRequest({ buyer_name: "Maria Santos", contact_id: CONTACT_OWNED_BY_B })
+    );
+
+    expect(res.status).toBe(400);
+    expect(mock.forTable("deals").find((q) => q.verb === "insert")).toBeUndefined();
+  });
+});
