@@ -140,20 +140,16 @@ describe("POST /api/deals", () => {
   });
 
   /**
-   * KNOWN GAP — see the security note in the Phase 2 PR.
+   * Closed in migration-026's accompanying code change.
    *
-   * `contact_id` is client-supplied and validated only as a UUID shape
-   * (src/lib/validate.ts). Nothing checks that the referenced contact belongs
-   * to the caller, so a deal can be created pointing at another agent's contact
-   * row. On its own that is inert. Combined with PATCH /api/deals/[id], which
-   * propagates buyer fields to `contacts` filtered by `.eq("id", contact_id)`
-   * and NOT by user_id, it becomes a cross-tenant WRITE.
-   *
-   * Exploiting it requires knowing a target contact's UUID, which is not
-   * exposed cross-tenant today — so this is defence-in-depth, not an active
-   * breach. Unskip once the ownership check lands.
+   * `contact_id` is client-supplied and validated only as a UUID shape by
+   * pickDealFields. Without an ownership check a deal could be created
+   * pointing at another agent's contact row — inert alone, but combined with
+   * PATCH /api/deals/[id]'s buyer-field propagation it became a cross-tenant
+   * WRITE. Both halves are now guarded; this test covers the create half.
    */
-  it.skip("rejects a contact_id belonging to another agent", async () => {
+  it("rejects a contact_id belonging to another agent", async () => {
+    // The ownership pre-check finds no row, because the contact isn't theirs.
     mock = createAdminClientMock({
       results: { contacts: { data: null }, deals: { data: { id: "d1" } } },
     });
@@ -164,6 +160,22 @@ describe("POST /api/deals", () => {
     );
 
     expect(res.status).toBe(400);
-    expect(mock.forTable("deals").find((q) => q.verb === "insert")).toBeUndefined();
+    expect(
+      mock.forTable("deals").find((q) => q.verb === "insert"),
+      "must not create the deal when the contact is not the caller's"
+    ).toBeUndefined();
+  });
+
+  it("scopes the contact_id ownership pre-check to the caller", async () => {
+    mock = createAdminClientMock({
+      results: { contacts: { data: { id: "c1" } }, deals: { data: { id: "d1" } } },
+    });
+    const { POST } = await import("../route");
+
+    await POST(postRequest({ buyer_name: "Maria Santos", contact_id: CONTACT_OWNED_BY_B }));
+
+    const check = mock.forTable("contacts")[0];
+    expect(check.eq).toContainEqual(["user_id", USER_A]);
+    expect(check.eq).toContainEqual(["id", CONTACT_OWNED_BY_B]);
   });
 });

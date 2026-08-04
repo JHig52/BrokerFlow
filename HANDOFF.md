@@ -228,7 +228,7 @@ RLS is enabled on all 15 public tables. Remember §"If you only read one section
 | `profiles` | 10 | Per-user settings + unlock/billing flags | owner: `id = auth.uid()` | `api/profile`; billing cols guarded by trigger |
 | `projects` | 4 | Inventory: developer project | owner: `user_id` | `api/projects/*` |
 | `lot_categories` | 3 | Inventory: lot types within a project | via parent project's `user_id` | `api/projects/[id]/lot-categories` |
-| `inventory_legacy` | **2** | **Deprecated.** Flat inventory, superseded by `projects`+`lot_categories` in migration 022. **One row is another user's real record — see below.** | 6 overlapping policies — see below | nothing in current code |
+| ~~`inventory_legacy`~~ | — | **DROPPED 2026-08-04** by migration 027. Both rows archived to `~/BrokerFlow-backups/inventory_legacy_archive_2026-07-30.sql` (outside the repo — one row held another user's client note). | — | — |
 | `broker_invites` | 5 | Agent → broker invite tokens | owner: `agent_user_id` (fixed in 023) | `api/broker/invite` |
 | `broker_agent_links` | 0 | Broker ↔ agent relationships | broker manages, agent reads own | `api/broker/agents` |
 | `team_invites` | 1 | Team invite tokens | owner: `owner_user_id` | `api/team/invite/*` |
@@ -238,30 +238,29 @@ RLS is enabled on all 15 public tables. Remember §"If you only read one section
 
 **Leave the three zero-policy tables alone.** `audit_events`, `beta_codes`, `beta_redemptions` show up in `get_advisors(security)` as `rls_enabled_no_policy` INFO findings. That is intentional and documented — migration 025 added table `COMMENT`s explaining it, and the comments are live in the database. Zero policies with RLS on means *nobody except the service role can touch it*, which is exactly right for an audit log. Adding a policy here would weaken security, not improve it.
 
-**`inventory_legacy` has a genuine RLS hole.** Its `Authenticated insert inventory` policy is `WITH CHECK (auth.uid() IS NOT NULL)` — any signed-in user can insert a row attributed to any other user. Because Postgres policies are permissive (OR'd), this defeats the stricter `owner full access` policy sitting next to it. No code path writes to the table today, but it's a real hole in a table that still exists, and it's the clearest argument for dropping it.
+**`inventory_legacy` is gone (migration 027, applied 2026-08-04).** It had a genuine RLS hole — its `Authenticated insert inventory` policy was `WITH CHECK (auth.uid() IS NOT NULL)`, letting any signed-in user insert a row attributed to anyone; because permissive policies are OR'd, that defeated the stricter `owner full access` policy beside it. Dropping the table closed the hole and removed 6 overlapping policies and 8 unused indexes with it.
 
 > **Correction (2026-07-29, post-audit).** The original audit recorded this table as having **1 disposable test row**. Direct `count(*)` shows **2**, and the second is **another beta user's real business record** — `mariano.drey9194@gmail.com`, Greenfield / Trava, house-and-lot, status `sold`, `price = 4134234200` centavos (₱41,342,342.00), with a free-text note about their client. Dropping this table on the "just one test row" premise would have destroyed it.
 >
 > Several other counts in the table above were also stale (`deal_activity` 51→103, `broker_invites` 1→5, `subscriptions` 0→1, `beta_codes` 0→1) — they appear to have come from Postgres planner statistics rather than `count(*)`. **Treat every figure in this document as unverified and re-query before acting on it**, especially before anything destructive.
 
-### Migrations — linear, applied, but the tracking has drifted
+### Migrations — 27 applied, history reconciled 2026-08-04
 
-All 25 migrations are applied in order. No schema drift: the live schema matches the files.
-
-**But `supabase migration list --linked` reports 023, 024, 025 as local-only and shows three unfamiliar timestamp versions as remote-only:**
+All 27 migrations are applied in order and the tracking table now agrees with the filenames:
 
 ```
-   023   |                      ← local file, "not applied"
-   024   |
-   025   |
-         | 20260720092459       ← remote, "no local file"
-         | 20260729060857
-         | 20260729061523
+… 022, 023, 024, 025, 026, 027
 ```
 
-They are the same three migrations. 001–022 were applied with `supabase db push` (short numeric versions); 023–025 were applied through the Supabase MCP `apply_migration` tool, which stamps its own timestamp version. The version *numbers* diverged; the *SQL* did not.
+**The drift described in the original audit is fixed.** 023–025 had been applied through the Supabase MCP `apply_migration` tool, which stamps timestamp versions (`20260720092459`, `20260729060857`, `20260729061523`) while the local files are numbered — so `migration list` reported all three as both local-only *and* remote-only. Same SQL, different labels. Those three rows were re-labelled to `023`/`024`/`025` on 2026-08-04, and 026/027 were recorded with their filename-derived versions from the start.
 
-**What this means for you:** running `supabase db push` will try to re-apply 023, 024, and 025. I read all three — they are `drop policy if exists`, `revoke`, `alter function`, and `comment on` statements, all idempotent, so re-application is harmless. But `migration list` will keep lying to you until someone reconciles the history, and the next non-idempotent migration applied this way will not be so forgiving. **Pick one application path and stick to it.** Recommend `supabase db push` for everything going forward.
+**⚠️ `supabase db push` does not work from the maintainer's machine.** TCP to `db.<ref>.supabase.co:5432` connects, but the TLS handshake times out over IPv6 (source is an `fd54::` ULA — a NAT64/CLAT or VPN path). Verified this is not an agent-sandbox artifact; it fails identically outside it. So the audit's "standardise on `db push`" recommendation is **not currently achievable**. Working options:
+
+- the IPv4 session pooler (`aws-0-ap-southeast-1.pooler.supabase.com`, reachable — needs the DB password)
+- the Dashboard SQL editor
+- MCP `apply_migration` — but it stamps timestamp versions, which is what caused the drift
+
+026 and 027 were applied via raw SQL over the Management API, then recorded manually with the version the filename implies — i.e. exactly what `db push` would have written. **If you apply a migration by any route other than `db push`, record it the same way** or the drift comes straight back.
 
 ### Auth settings
 
@@ -311,21 +310,17 @@ Verified in the live database — all four hold.
 
 ### Still open
 
-**1. The 024 RPC revoke was incomplete — but the advisor is a false alarm.** Worth understanding precisely, because you will hit this finding again.
+**1. ~~The 024 RPC revoke was incomplete~~ — FIXED, migration 026 (2026-08-04).** 024 revoked EXECUTE from `anon`/`authenticated` on `handle_auth_user_upsert()` and `rls_auto_enable()`, but both still carried the grant to `PUBLIC` (`=X/postgres`) which those roles inherit through, so the advisor kept firing. 026 revoked from `PUBLIC` as well — and from `guard_profile_billing_columns()`, which 024 had missed entirely. Verified: `has_function_privilege()` now returns false for both roles on all three. Never exploitable (all return trigger/event_trigger, and PostgREST won't expose those as RPC), so this was silencing a true-but-unreachable finding.
 
-Migration 024 ran `revoke execute ... from anon, authenticated` on `handle_auth_user_upsert()` and `rls_auto_enable()`. The ACLs confirm those grants are gone. **But the functions still carry a grant to `PUBLIC`** (`=X/postgres` in the ACL), and `anon`/`authenticated` inherit through it — so `has_function_privilege()` still returns true and the advisor still fires.
+**2. Leaked-password protection disabled.** One dashboard toggle. **Still open** — the only security-advisor finding left.
 
-However: both functions `RETURN trigger` / `RETURN event_trigger`. PostgREST refuses to expose trigger-returning functions as RPC endpoints, and they cannot be called from SQL outside a trigger context. **There is no reachable exploit.** The clean fix is `REVOKE EXECUTE ... FROM PUBLIC`, which costs nothing and silences the advisor permanently. Low priority, zero risk.
+**3. ~~Storage upload policy missing its ownership check~~ — FIXED, migration 026.** The INSERT policy now carries `(storage.foldername(name))[1] = (select auth.uid())::text`, matching the DELETE policy. Note this was purely preventative: there is **no photo-upload code in `src/` at all** (no `.storage` calls, no file inputs) and the bucket holds 0 objects, so nothing could regress.
 
-**2. Leaked-password protection disabled.** One dashboard toggle.
+**4. ~~`inventory_legacy` permissive-insert hole~~ — FIXED, migration 027** (table dropped, §6).
 
-**3. Storage upload policy missing its ownership check** (§6).
+**5. The CSP promises a nonce it never delivers.** *(Comment corrected in Phase 3 to describe what actually ships; the nonce itself is still not implemented.)* `next.config.ts:22` says *"CSP is set dynamically per-request in proxy.ts (middleware) with a nonce."* There is no nonce anywhere in `proxy.ts`. The live CSP is `script-src 'self' 'unsafe-inline' 'unsafe-eval'`, which permits inline script execution — i.e. it provides essentially no XSS protection. The comment describes an intent that was never implemented. Either implement the nonce or fix the comment; right now it actively misleads.
 
-**4. `inventory_legacy` permissive-insert hole** (§6).
-
-**5. The CSP promises a nonce it never delivers.** `next.config.ts:22` says *"CSP is set dynamically per-request in proxy.ts (middleware) with a nonce."* There is no nonce anywhere in `proxy.ts`. The live CSP is `script-src 'self' 'unsafe-inline' 'unsafe-eval'`, which permits inline script execution — i.e. it provides essentially no XSS protection. The comment describes an intent that was never implemented. Either implement the nonce or fix the comment; right now it actively misleads.
-
-**6. Rate limiting is per-instance and effectively decorative.** `lib/rate-limit.ts` uses a module-level `Map`. On Vercel Fluid Compute each instance has its own, and instances scale out — so the "5 requests / 10 min" limit on sensitive endpoints like beta-code redemption is really 5 *per instance*. The file's own comment says "Swap for Upstash Redis on multi-instance," which is exactly the situation it's deployed into. Don't rely on it for brute-force protection.
+**6. Rate limiting is per-instance and effectively decorative.** `lib/rate-limit.ts` uses a module-level `Map`. On Vercel Fluid Compute each instance has its own, and instances scale out — so the "5 requests / 10 min" limit on sensitive endpoints like beta-code redemption is really 5 *per instance*. *(Phase 4 rewrote the file's own documentation to say this plainly rather than implying protection it can't give; the underlying limitation stands until it's backed by shared state.)* Don't rely on it for brute-force protection.
 
 **7. Preview deployments hold the production service-role key** (§5).
 
@@ -353,7 +348,7 @@ Ranked by expected damage, not by effort.
 | 10 | **`resolveUserId()` duplicated in 4 places** despite a comment claiming it lives in exactly one (§1). | Medium | Backend |
 | 11 | **Silent failures** on the pipeline page and in deal→contact creation (§2). | Medium | Frontend |
 | 12 | **5 ESLint errors:** 3× `react-hooks/set-state-in-effect` (`inventory/page.tsx:38`, `PipelineBoard.tsx:135`, `DashboardDataProvider.tsx:49`) causing cascading renders, and 2× `react-hooks/refs` in `Sheet.tsx:36,43` (ref mutation during render). Left unfixed by this audit — the `Sheet.tsx` fix changes focus-trap timing and needs manual UI verification. | Medium | Frontend |
-| 13 | **`inventory_legacy` is a zombie** — **2 rows** (one is another user's real ₱41M record, §6), 6 overlapping RLS policies, 8 unused indexes, one genuine insert hole, and zero code references since migration 022. **Export both rows first**, then drop the table. | Medium | Backend |
+| 13 | ~~**`inventory_legacy` is a zombie**~~ — **RESOLVED 2026-08-04.** Both rows archived outside the repo, table dropped by migration 027. Took its 6 policies, 8 unused indexes and the permissive-insert hole with it. | ~~Medium~~ done | — |
 | 14 | **CSP comment describes a nonce that doesn't exist** (§7). | Medium | Frontend |
 | 15 | **`types/` is hand-maintained**, not generated from the schema. Guaranteed to drift. `supabase gen types typescript` exists. | Medium | Backend |
 | 16 | **`ADMIN_EMAILS` missing from Preview** — admin surface untestable pre-production (§5). | Low | DevEx |

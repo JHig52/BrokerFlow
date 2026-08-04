@@ -77,10 +77,16 @@ export async function PATCH(
     if (dealField in fields) contactUpdates[contactField] = fields[dealField];
   }
   if (data.contact_id && Object.keys(contactUpdates).length > 0) {
+    // The .eq("user_id", userId) here is load-bearing, not belt-and-braces.
+    // data.contact_id comes off the deal row, and contact_id was historically
+    // settable by the client on create — so without this filter a deal pointed
+    // at another agent's contact would overwrite that agent's record. The deal
+    // being owned by the caller does NOT imply the contact is.
     await admin
       .from("contacts")
       .update({ ...contactUpdates, updated_at: now })
-      .eq("id", data.contact_id);
+      .eq("id", data.contact_id)
+      .eq("user_id", userId);
   }
 
   return NextResponse.json(data);

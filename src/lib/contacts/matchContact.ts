@@ -8,9 +8,12 @@ export function normalizePhone(phone: string): string {
   return "63" + digits;
 }
 
+// `phone` is nullable from the DB and optional in the client's ContactSuggestion
+// shape, so both callers — POST /api/deals and AddDealModal's duplicate check —
+// can pass their own row type without a cast.
 export function findMatchingContact(
-  phone: string | null,
-  contacts: { id: string; phone: string | null }[]
+  phone: string | null | undefined,
+  contacts: { id: string; phone?: string | null }[]
 ): string | null {
   if (!phone) return null;
   const target = normalizePhone(phone);

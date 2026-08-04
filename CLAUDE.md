@@ -46,6 +46,11 @@ re-add `isFree`/`isUnlocked`/`UpgradeGate`-style gating to any screen while this
 Core beta features: pipeline, contacts, deal detail, documents, follow-ups, commission
 calculations, and manual inventory. Follow-ups are free — nothing in the current beta is gated.
 
+**Correction (2026-08-04): photo upload does NOT exist in code.** There are zero `.storage` calls,
+zero file inputs, and zero `photo_urls` references anywhere in `src/`, and the `inventory-photos`
+bucket holds 0 objects. Only the bucket and its policies exist. Treat the paragraph below as
+describing CSV import and broker/teams only.
+
 **CSV inventory import, photo upload, and broker invites/teams exist in code and have applied
 migrations, but are slated to be hidden from the beta product** (a separate, not-yet-started
 follow-up pass — see `src/app/dashboard/inventory/page.tsx` for the CSV/photo UI and

@@ -1,10 +1,33 @@
+/**
+ * Best-effort request throttling. **This is not brute-force protection.**
+ *
+ * The store below is a module-level Map, so a limit is enforced per *function
+ * instance*. This app is deployed on Vercel Fluid Compute, which runs many
+ * instances concurrently and scales them out under load — so a documented
+ * "5 requests / 10 minutes" limit is really 5 per instance, and an attacker
+ * who keeps requesting simply lands on fresh instances with empty counters.
+ * Instances are also recycled, which resets counters on their own.
+ *
+ * What it IS good for: damping accidental hammering — a retry loop, a
+ * double-click, a misbehaving client. That is genuinely worth having.
+ *
+ * What it is NOT good for, and must not be relied on: beta-code brute forcing,
+ * credential stuffing, payment-claim abuse, or anything where a determined
+ * caller is the threat. LIMITS.sensitive and LIMITS.bruteForce are named
+ * aspirationally; they do not deliver that guarantee in this deployment.
+ *
+ * To make it real, back it with shared state (Upstash Redis or equivalent) so
+ * the counter is global rather than per-instance. Until then, treat any
+ * security property attributed to this module as unproven.
+ */
 import { NextRequest, NextResponse } from "next/server";
 
 interface WindowStore {
   timestamps: number[];
 }
 
-// In-memory store — single instance only. Swap for Upstash Redis on multi-instance.
+// Per-instance, in-memory. See the module comment: this does NOT give a global
+// limit on Fluid Compute. Swap for Upstash Redis to make the counter shared.
 const store = new Map<string, WindowStore>();
 
 // Prune entries older than 1 hour every 5 minutes to prevent memory bloat.

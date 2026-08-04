@@ -56,6 +56,24 @@ export async function POST(req: NextRequest) {
 
   const admin = await createAdminClient();
 
+  // A client-supplied contact_id is only validated as a UUID *shape* by
+  // pickDealFields — nothing there proves the contact belongs to the caller.
+  // Without this check an agent could link their deal to a stranger's contact
+  // row, and PATCH /api/deals/[id] would then propagate their buyer fields
+  // straight into it. Ownership has to be confirmed before the id is trusted.
+  if (fields.contact_id) {
+    const { data: ownedContact } = await admin
+      .from("contacts")
+      .select("id")
+      .eq("id", fields.contact_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (!ownedContact) {
+      return NextResponse.json({ error: "contact_id not found" }, { status: 400 });
+    }
+  }
+
   // Every deal should resolve to a real Contact record. If the client didn't
   // explicitly link one (AddDealModal's typeahead), match by phone against
   // this agent's existing contacts, or create a new one from the buyer
