@@ -1,27 +1,30 @@
-# Phase 5 — Infrastructure: prepared package
+# Phase 5 — Infrastructure
 
-Prepared 2026-08-21. **Status: PREPARED / BLOCKED ON APPROVAL** for all five items.
-Nothing in this phase has been executed. No Vercel setting, Supabase setting, or
-production deployment was changed while preparing it.
+Prepared 2026-08-21. **Decisions made the same day** — recorded under each item.
 
 Phase 5's own rule: *"None of these are code changes. Prepare each, explain the
 tradeoff, and let the human execute or approve."* Item 5 is the exception — it is a
 code change, and the plan asks for it on its own PR with a manual smoke test.
 
-Three of the five items have moved since the plan was written on 2026-07-29. Those
+Three of the five items had moved since the plan was written on 2026-07-29. Those
 corrections are called out inline.
 
 ---
 
-## Summary and recommended order
+## Decisions (James, 2026-08-21)
 
-| # | Item | Available? | Recommendation |
-|---|------|-----------|----------------|
-| 5 | Bump `next` | ✅ prepared, verified | **Do first.** Branch is ready; needs a preview smoke test. |
-| 1 | Functions → `sin1` | ✅ available on Hobby | **Do second.** One setting, ~250–560 ms off every API call. |
-| 4 | Populate `development` env | ⚠️ partially | Add the non-secret vars only. **Do not** put the service-role key there. |
-| 2 | Separate preview from production | ⚠️ mostly blocked | Already better than the audit said. Decide: Supabase Pro, or accept. |
-| 3 | `ADMIN_EMAILS` → Preview | ✅ trivial | **Skip.** It configures code Phase 6 is going to delete. |
+**Standing context: BrokerFlow is a proof of concept / MVP.** James accepted the
+Supabase Free tier and its consequences deliberately, rather than by omission. That
+resolves item 2 and keeps the Phase 0 backup posture as-is. Do not re-open either
+without new information.
+
+| # | Item | Decision | State |
+|---|------|----------|-------|
+| 5 | Bump `next` to 16.3.1 | **Do it** | Branch pushed, PR open, awaiting the manual smoke test below |
+| 1 | Functions → `sin1` | **Do it**, via committed `vercel.json` | On this branch; takes effect on merge to `main` |
+| 4 | Populate `development` env | **Partial** — non-secret variables only | Applied |
+| 2 | Separate preview from production | **Accept as-is, change nothing** | Closed |
+| 3 | `ADMIN_EMAILS` → Preview | **Skip** | Closed |
 
 ---
 
@@ -101,9 +104,14 @@ Takes effect on the next deployment.
 }
 ```
 
-**Recommend (b).** The recurring theme of the whole audit is settings that live only
-in a dashboard and drift silently. This one is reviewable, survives project
-recreation, and applies to preview builds too.
+**Chose (b)** — committed as `vercel.json` on this branch. The recurring theme of the
+whole audit is settings that live only in a dashboard and drift silently. This one is
+reviewable, survives project recreation, and applies to preview builds too.
+
+`vercel.json` overrides the project's `serverlessFunctionRegion: "iad1"` setting, so
+the dashboard value can be left alone. **The change takes effect on the next
+deployment** — meaning preview builds from this branch already run in `sin1`, and
+production switches when this branch merges to `main`.
 
 ### Tradeoffs
 
@@ -206,6 +214,24 @@ and change nothing here.** Protection plus fork protection already close the
 outsider path, and option (d) trades a modest security gain for the loss of
 pre-merge functional testing on a repo whose `main` deploys straight to production.
 
+### Decision — accept as-is, change nothing (2026-08-21)
+
+James declined the Pro upgrade, on the grounds that BrokerFlow is a proof of concept
+he demos rather than a business running on live customer data. Nothing was changed
+for this item.
+
+What that accepts, stated plainly so it is not rediscovered as a surprise:
+
+- Preview builds keep an RLS-bypassing key against the production database. Anyone
+  who can push a branch can run code with it. Today that is one person.
+- The production database still has **no daily backups and no PITR** (Phase 0). The
+  only snapshot is `~/BrokerFlow-backups/2026-07-29T14-20-38Z/`, which predates the
+  2026-08-04 Phase 4 migrations and is therefore not a clean restore point.
+
+If BrokerFlow stops being a POC — a paying user, a second collaborator, or client
+data someone would miss — both of these become real, and Supabase Pro closes both.
+**Re-take a manual snapshot before any further destructive migration** regardless.
+
 ---
 
 ## Item 3 — Add `ADMIN_EMAILS` to the Preview environment
@@ -220,7 +246,7 @@ Two consumers, both fail closed when it is unset:
 
 So preview is safe today, just untestable. The audit's read is correct.
 
-### Recommend: skip it
+### Decision — skipped (2026-08-21)
 
 Both consumers are on the deletion list. Phase 0 decision #2 was to **delete the
 dormant billing surface entirely**, explicitly naming `/dashboard/admin/gcash` and
